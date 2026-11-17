@@ -1,0 +1,4 @@
+# Optional, later: vector retrieval. Verify wheels for each teammate's platform.
+-r requirements.txt
+faiss-cpu
+sentence-transformers

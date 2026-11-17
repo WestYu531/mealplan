@@ -1,0 +1,10 @@
+# Initial dependency candidates; not installed or compatibility-verified yet.
+# Freeze tested versions after the first successful installation.
+streamlit
+pandas
+pyarrow
+numpy
+requests
+python-dotenv
+pydantic
+scikit-learn
