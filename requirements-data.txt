@@ -1,0 +1,4 @@
+# Minimal, locally verified data-preparation environment (Python 3.12).
+pyarrow==17.0.0
+numpy==2.5.5
+python-dotenv==1.2.4

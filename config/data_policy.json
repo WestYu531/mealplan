@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "non_food_categories": ["Bath/Beauty", "Household Cleaner", "Homeopathy/Remedies"],
+  "excluded_lunch_labels": [
+    "Dessert", "Desserts", "Desserts Fruit", "Frozen Desserts", "Ice Cream",
+    "Cheesecake", "Pie", "Pies", "Apple Pie", "Key Lime Pie", "Peanut Butter Pie",
+    "Coconut Cream Pie", "Lemon Cake", "Tarts", "Candy", "Candies", "Cookies",
+    "Bar Cookie", "Drop Cookies", "Chocolate Chip Cookies", "Gelatin",
+    "Beverages", "Beverage", "Punch Beverage", "Smoothies", "Shakes", "Margarita",
+    "Breakfast", "Breakfast Eggs", "Breakfast Casseroles", "Brunch",
+    "Sauces", "Salad Dressings", "Spreads", "Stocks", "Chutneys", "Jellies",
+    "Canning", "Breads", "Quick Breads", "Yeast Breads", "Sourdough Breads",
+    "Wheat Bread", "Scones", "Buttermilk Biscuits", "Bread Pudding", "Snacks Sweet"
+  ],
+  "notes": "Lunch candidates are a heuristic retrieval subset, not verified complete or nutritionally balanced meals. Labels are matched exactly after text normalization. Missing category or tags require review."
+}

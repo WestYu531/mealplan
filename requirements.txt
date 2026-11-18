@@ -8,3 +8,6 @@ requests
 python-dotenv
 pydantic
 scikit-learn
+
+# Google Cloud client verified during connection setup.
+google-genai==3.4.0

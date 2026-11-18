@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = [
     'pip', 'streamlit', 'pandas', 'pyarrow', 'numpy', 'requests',
     'python-dotenv', 'pydantic', 'scikit-learn', 'faiss-cpu',
-    'sentence-transformers',
+    'sentence-transformers', 'google-genai', 'google-auth',
 ]
 
 
@@ -53,10 +53,12 @@ def main():
         'tools': {key: shutil.which(key) for key in ['git', 'docker', 'uv']},
         'packages': packages,
         'configuration_presence_only': {key: configured(key) for key in [
-            'LLM_PROVIDER', 'LLM_API_KEY', 'LLM_MODEL', 'USDA_API_KEY',
+            'LLM_PROVIDER', 'LLM_API_KEY', 'LLM_MODEL', 'LLM_AUTH_METHOD', 'USDA_API_KEY',
+            'GOOGLE_CLOUD_PROJECT', 'GOOGLE_CLOUD_LOCATION',
             'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GOOGLE_API_KEY', 'GEMINI_API_KEY',
         ]},
         'local_env_exists': config_path.is_file(),
+        'google_adc_file_exists': (Path(os.environ.get('CLOUDSDK_CONFIG', str(Path.home() / '.config/gcloud'))) / 'application_default_credentials.json').is_file(),
         'data': data,
         'free_disk_gib': round(shutil.disk_usage(ROOT).free / 1024**3, 1),
     }

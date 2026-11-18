@@ -4,7 +4,7 @@ CS 6120 Natural Language Processing 四人课程项目。
 
 通过对话了解用户的食材库存、饮食偏好、营养目标和时间安排，检索真实食谱，生成可修改的多日饮食与备餐计划。
 
-> 当前状态：项目初始化。仓库已包含目录结构、依赖清单、配置模板和环境检查脚本；聊天网页、模型调用、食谱检索及规划功能尚未实现。
+> 当前状态：已完成数据清洗、本地食材检索、多日午餐候选计划和合并购物清单；Google Cloud 模型连接已通过脚本验证。聊天网页、自然语言规划和菜单修改仍待实现。
 
 ## 项目目标
 
@@ -47,8 +47,8 @@ CS 6120 Natural Language Processing 四人课程项目。
                            用户修改后重新检查
 ```
 
-- **LLM**：理解需求、提出澄清问题、组织工具调用和解释结果；服务商及模型待确定。
-- **检索**：先实现关键词检索，后续比较向量或混合检索；可选使用 Sentence Transformers 和 FAISS。
+- **LLM**：理解需求、提出澄清问题、组织工具调用和解释结果；当前本机已接通 Google Cloud 的 `gemini-3.8-flash`，应用层对话和工具调度待开发。
+- **检索**：已实现 SQLite 食材倒排检索与显式别名匹配，后续比较向量或混合检索；可选使用 Sentence Transformers 和 FAISS。
 - **Python 工具**：处理份量、营养估算、食材需求与约束，避免由模型直接编造数值。
 - **Streamlit**：计划用于对话与结果展示，当前尚无网页入口。
 
@@ -112,7 +112,7 @@ python -m pip install -r requirements-retrieval.txt
 | `USDA_DATA_PATH` | USDA 数据压缩包位置 |
 | `USDA_API_KEY` | 仅后续在线访问 USDA API 时需要；本地文件读取无需配置 |
 
-这些是项目当前的配置约定，模型服务适配器尚未实现。不要将 `.env` 或真实 API Key 提交到仓库。
+Google Cloud 本地开发使用 ADC 登录，无需填写 `LLM_API_KEY`；连接脚本已验证，应用层适配仍待实现。详见 [Google Cloud 配置说明](docs/google-cloud-setup.md)。不要将 `.env`、真实 API Key 或 Google 登录凭证提交到仓库。
 
 ### 4. 下载数据并检查环境
 
@@ -183,7 +183,7 @@ mealplan/
 ├── requirements-retrieval.txt
 ├── scripts/
 │   └── check_environment.py
-├── src/meal_agent/       # 待开发：对话、检索、规划与检查
+├── src/meal_agent/       # 已有清洗、检索和规则规划；对话和菜单修改待开发
 ├── data/
 │   ├── README.md
 │   ├── raw/             # 本地原始数据
@@ -211,4 +211,54 @@ mealplan/
 比较直接 LLM、RAG 规划器，以及加入结构化状态、计算与约束检查的完整 Agent。主要检查约束违反率、营养目标偏差、采购清单一致性及多轮修改后的要求保留情况。
 
 开发案例与正式测试场景分开；目前尚未实施对比实验，也没有性能结果。
+
+
+
+## Google Cloud 连接检查
+
+本机已使用 ADC 接通 Gemini。运行 `python scripts/check_google_model.py` 可发起一次真实连接测试，可能产生少量费用。完整步骤与组员配置说明见 [docs/google-cloud-setup.md](docs/google-cloud-setup.md)。
+
+## 数据清洗（已实现）
+
+安装最小数据依赖，并从原始食谱生成统一格式：
+
+```bash
+python -m pip install -r requirements-data.txt
+python scripts/prepare_recipes.py
+```
+
+生成 `data/processed/foodcom/recipes_clean.parquet`、`recipes_lunch.parquet`、质量报告及人工检查样本。已有结果时默认拒绝覆盖；确认重新生成时使用 `--overwrite`。
+
+午餐文件只是类别和标签规则筛选的候选库，不代表经过人工核验的完整午餐。当前记录均标记为不可直接精确计算，原始数量与食材列表分别保留，没有猜补单位和营养口径。
+
+字段和运行约定见 [数据接口说明](docs/data-schema.md)。边界测试：
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+数据清洗、本地检索和规则菜单规划不调用模型，不消耗模型额度。
+
+## 本地食谱检索（新增）
+
+已支持根据食材名称列表检索午餐候选，显示缺少食材、制作步骤和来源时间。第一次使用先建立索引，之后直接搜索：
+
+```bash
+cd ~/Desktop/meal-planning-agent
+source .venv/bin/activate
+python scripts/build_recipe_index.py
+python scripts/search_recipes.py --ingredients "鸡胸肉, 西兰花, 鸡蛋" --top-k 3 --max-minutes 30
+```
+
+此命令用于按食材种类检索，不包含精确库存扣减或营养计算。无需模型调用。使用方式与匹配边界见 [docs/recipe-search.md](docs/recipe-search.md)。
+
+## 多日午餐与合并购物清单（新增）
+
+已有索引后，直接运行：
+
+```bash
+python scripts/plan_meals.py --ingredients "鸡胸肉, 西兰花, 鸡蛋" --days 3 --max-minutes 30
+```
+
+生成逐日菜单草案、原文做法和按食材种类去重的购物清单，自动保存至 `data/processed/plans/时间戳/meal-plan.md` 和 `meal-plan.json`。重复运行会保留旧计划。支持 1–7 天，默认 3 天、对象 1 人；来源份数尚未缩放，尚不计算克数、热量或库存消耗。候选不足时明确列出未安排的日期。详见 [docs/meal-planning.md](docs/meal-planning.md)。
 

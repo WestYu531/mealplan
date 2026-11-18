@@ -9,3 +9,7 @@ USDA food data: https://fdc.nal.usda.gov/download-datasets/ . The initial local 
 Copy `.env.example` to `.env` and adjust paths as needed. Dataset completeness and field quality must be checked before precise inventory or nutrition calculations.
 
 Verified planning records belong in `data/verified/`. Do not add API keys or personal health information.
+
+## Prepared data
+
+After installing `requirements-data.txt`, run `python scripts/prepare_recipes.py` from the project root. Outputs are written to `data/processed/foodcom/` and excluded from Git. Field meanings, quality flags and limitations are documented in [docs/data-schema.md](../docs/data-schema.md). Lunch candidates are heuristic, not manually verified meals. No exact quantities or per-serving nutrient basis are inferred.
