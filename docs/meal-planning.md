@@ -33,9 +33,27 @@ python scripts/plan_meals.py --ingredients "鸡胸肉, 西兰花, 鸡蛋" --days
 
 ## 当前边界
 
-这是午餐候选草案；候选库可能包含配菜，未保证每一餐是完整午餐。虽然目标为单人，来源份数和做法原样保留，尚未自动缩放；原食材用量缺少可靠单位，不能承诺单人克数或热量。来源总时间不等于已核验的实际耗时。没有实现忌口/过敏认证、营养目标、周末备餐安排、自然语言对话或替换某一天。
+这是午餐候选草案；候选库可能包含配菜，未保证每一餐是完整午餐。虽然目标为单人，来源份数和做法原样保留，尚未自动缩放；原食材用量缺少可靠单位，不能承诺单人克数或热量。来源总时间不等于已核验的实际耗时。没有实现忌口/过敏认证、营养目标、周末备餐安排或自然语言对话。
 
-Python 接口：`meal_agent.planning.plan_lunches(connection, ingredients, aliases, days=3, max_minutes=None)`。组装与渲染可独立调用 `assemble_plan`、`render_plan`。后续修改菜单时应重算整份购物清单，不能仅编辑显示文本。
+Python 接口：`meal_agent.planning.plan_lunches(connection, ingredients, aliases, days=3, max_minutes=None)`。组装与渲染可独立调用 `assemble_plan`、`render_plan`。购物汇总统一使用 `summarize_meals`，换菜时从最终食材表重新计算整份清单。
+
+## 替换指定一天
+
+用已有计划的 JSON 路径替换第二天，原计划文件保持不变：
+
+```bash
+python scripts/replace_meal.py --plan data/processed/plans/demo-three-lunches/meal-plan.json --day 2
+```
+
+上面的路径是本机已生成示例。新克隆仓库的组员需先运行规划命令，然后用自己输出目录下的 `meal-plan.json` 路径。成功时自动在 `data/processed/plans/时间戳-revised/` 保存新版 JSON 和 Markdown，也可通过 `--save-dir` 指定尚不存在的目录。无需重建索引或调用模型。
+
+换菜保留原来的食材、天数、人数和来源时间上限，其他天的餐次记录保持相同。只替换已经安排的日期，不补填原本空缺的日期。候选排除当前菜单中的 ID、相同标题和相同食材组合；历史中换掉的菜谱 ID 也不再使用。仍只在前 50 条检索候选内选择，不保证菜系多样性，也不代表全库没有其他选择。
+
+购物清单从新版所有餐次的原始食材名重新合并：旧菜独有种类移除，新菜独有种类加入，其他天需要的种类保留并更新使用日期。每次成功把换菜记录与新增/移除购物项追加到 `replacement_history`，可读菜单展示最近一次修改。继续换菜时，需要将 `--plan` 指向**新版 JSON**，这样才会保留修改历史。
+
+找不到替代菜时 `status=no_alternative`，退出码 3，不创建新版文件，原菜单和清单不变。成功退出码 0；文件或输入错误退出码 2。`--json` 输出操作结果对象（status、day、message、plan、change、candidate_pool_size），其中 plan 字段才是完整计划；默认保存的 `meal-plan.json` 直接保存完整计划，可继续使用。
+
+Python 接口：`meal_agent.replacement.replace_lunch(connection, plan, day, aliases)`。可控候选测试接口：`replace_from_candidates(plan, day, candidates, aliases)`。输入计划和候选均不被修改；已保存计划需要符合 schema 1.0 单人午餐格式。
 
 ## 验证
 
@@ -43,4 +61,4 @@ Python 接口：`meal_agent.planning.plan_lunches(connection, ingredients, alias
 python -m unittest discover -s tests -v
 ```
 
-测试覆盖跨日购物去重与日期、别名、不同菜选择、库存覆盖、候选不足、时间限制不放宽、原文/份数保留、过期检索标记重算和输出防覆盖。真实菜单仍需人工评估适口性、完整性和所需份量。
+测试覆盖跨日购物去重与日期、别名、不同菜选择、库存覆盖、候选不足、时间限制不放宽、原文/份数保留、过期检索标记重算、输出防覆盖，以及换菜后其他天不变、共享购物项保留、连续换菜历史和失败原计划不变。真实菜单仍需人工评估适口性、完整性和所需份量。

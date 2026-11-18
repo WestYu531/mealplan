@@ -4,7 +4,7 @@ CS 6120 Natural Language Processing 四人课程项目。
 
 通过对话了解用户的食材库存、饮食偏好、营养目标和时间安排，检索真实食谱，生成可修改的多日饮食与备餐计划。
 
-> 当前状态：已完成数据清洗、本地食材检索、多日午餐候选计划和合并购物清单；Google Cloud 模型连接已通过脚本验证。聊天网页、自然语言规划和菜单修改仍待实现。
+> 当前状态：已完成数据清洗、食材检索、多日午餐候选计划、单日换菜、购物清单重算和自然语言终端对话。Google 模型理解需求，本地工具生成和修改菜单。聊天网页仍待实现。
 
 ## 项目目标
 
@@ -47,7 +47,7 @@ CS 6120 Natural Language Processing 四人课程项目。
                            用户修改后重新检查
 ```
 
-- **LLM**：理解需求、提出澄清问题、组织工具调用和解释结果；当前本机已接通 Google Cloud 的 `gemini-3.8-flash`，应用层对话和工具调度待开发。
+- **LLM**：通过 Google Cloud 的 `gemini-3.8-flash` 提取结构化意图；本地对话状态负责澄清、保留条件并调用规划或换菜工具。
 - **检索**：已实现 SQLite 食材倒排检索与显式别名匹配，后续比较向量或混合检索；可选使用 Sentence Transformers 和 FAISS。
 - **Python 工具**：处理份量、营养估算、食材需求与约束，避免由模型直接编造数值。
 - **Streamlit**：计划用于对话与结果展示，当前尚无网页入口。
@@ -112,7 +112,7 @@ python -m pip install -r requirements-retrieval.txt
 | `USDA_DATA_PATH` | USDA 数据压缩包位置 |
 | `USDA_API_KEY` | 仅后续在线访问 USDA API 时需要；本地文件读取无需配置 |
 
-Google Cloud 本地开发使用 ADC 登录，无需填写 `LLM_API_KEY`；连接脚本已验证，应用层适配仍待实现。详见 [Google Cloud 配置说明](docs/google-cloud-setup.md)。不要将 `.env`、真实 API Key 或 Google 登录凭证提交到仓库。
+Google Cloud 本地开发使用 ADC 登录，无需填写 `LLM_API_KEY`；已有连接测试脚本及自然语言对话入口。详见 [Google Cloud 配置说明](docs/google-cloud-setup.md)。不要将 `.env`、真实 API Key 或 Google 登录凭证提交到仓库。
 
 ### 4. 下载数据并检查环境
 
@@ -183,7 +183,7 @@ mealplan/
 ├── requirements-retrieval.txt
 ├── scripts/
 │   └── check_environment.py
-├── src/meal_agent/       # 已有清洗、检索和规则规划；对话和菜单修改待开发
+├── src/meal_agent/       # 清洗、检索、规则规划、换菜和结构化对话
 ├── data/
 │   ├── README.md
 │   ├── raw/             # 本地原始数据
@@ -261,4 +261,26 @@ python scripts/plan_meals.py --ingredients "鸡胸肉, 西兰花, 鸡蛋" --days
 ```
 
 生成逐日菜单草案、原文做法和按食材种类去重的购物清单，自动保存至 `data/processed/plans/时间戳/meal-plan.md` 和 `meal-plan.json`。重复运行会保留旧计划。支持 1–7 天，默认 3 天、对象 1 人；来源份数尚未缩放，尚不计算克数、热量或库存消耗。候选不足时明确列出未安排的日期。详见 [docs/meal-planning.md](docs/meal-planning.md)。
+
+## 替换某一天（新增）
+
+将 `--plan` 改成自己已生成的计划 JSON 路径：
+
+```bash
+python scripts/replace_meal.py --plan data/processed/plans/demo-three-lunches/meal-plan.json --day 2
+```
+
+保留其他餐次和原条件，重新计算整份购物清单，成功后另存新版。没有符合条件的替代菜时保留原计划；连续换菜时使用新版 JSON，可避免重新选回已换掉的菜。无需模型调用。测试生成的计划不纳入 GitHub。
+
+## 自然语言对话（新增）
+
+完成数据索引和个人 Google 配置后：
+
+```bash
+source .venv/bin/activate
+python -m pip install -r requirements-chat.txt
+python scripts/chat.py --session my-test
+```
+
+输入“我有鸡胸肉、西兰花和鸡蛋，安排三天午餐，每天30分钟以内”，然后说“第二天换一道菜”。信息不足会先追问。`/show` 查看已有菜单，`/quit` 退出；再次使用同名会话会恢复进度。普通文字调用 Google 模型，可能计费，菜单仍来自本地真实食谱。会话和生成文件不纳入 GitHub。完整说明和当前边界见 [docs/conversation.md](docs/conversation.md)。
 

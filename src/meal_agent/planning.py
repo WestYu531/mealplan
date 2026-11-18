@@ -2,6 +2,7 @@
 
 Source portions are never scaled and quantities are never inferred.
 """
+import copy
 import math
 
 from .data_prep import normalized_text
@@ -17,6 +18,50 @@ def validate_request(days, max_minutes):
 
 def ingredient_types(record, aliases):
     return {canonical(x, aliases) for x in record["ingredient_names"] if normalized_text(x)}
+
+
+def make_meal(record, day, inventory, aliases):
+    available = set(inventory)
+    types = ingredient_types(record, aliases)
+    names = {}
+    for name in record["ingredient_names"]:
+        key = canonical(name, aliases)
+        if key:
+            names.setdefault(key, name)
+    meal = copy.deepcopy(record)
+    meal.update(day=day, meal="lunch", target_people=1,
+                matched_ingredients=[name for key, name in names.items() if key in available],
+                missing_ingredients=[name for key, name in names.items() if key not in available],
+                matched_type_count=len(types & available), missing_type_count=len(types - available),
+                unused_query_ingredients=[name for name in inventory if name not in types],
+                portions_scaled=False)
+    return meal
+
+
+def summarize_meals(meals, inventory, aliases):
+    """Recompute shopping and coverage from raw ingredient lists, not old annotations."""
+    shopping, covered = {}, set()
+    available = set(inventory)
+    for meal in sorted(meals, key=lambda meal: meal["day"]):
+        covered |= ingredient_types(meal, aliases) & available
+        names = {}
+        for name in meal["ingredient_names"]:
+            key = canonical(name, aliases)
+            if key and key not in available:
+                names.setdefault(key, name)
+        for key, name in names.items():
+            item = shopping.setdefault(key, {"ingredient": key, "source_names": [],
+                                             "needed_on_days": [], "recipe_ids": [],
+                                             "quantity": None, "unit": None})
+            if name not in item["source_names"]:
+                item["source_names"].append(name)
+            item["needed_on_days"].append(meal["day"])
+            item["recipe_ids"].append(meal["recipe_id"])
+    return {
+        "shopping_list": [shopping[key] for key in sorted(shopping)],
+        "used_inventory_ingredients": [x for x in inventory if x in covered],
+        "unused_inventory_ingredients": [x for x in inventory if x not in covered],
+    }
 
 
 def assemble_plan(candidates, ingredients, aliases, days=3, max_minutes=None):
@@ -63,36 +108,13 @@ def assemble_plan(candidates, ingredients, aliases, days=3, max_minutes=None):
                     record["recipe_id"])
 
         record, types = min(options, key=priority)
-        names = {}
-        for name in record["ingredient_names"]:
-            key = canonical(name, aliases)
-            if key:
-                names.setdefault(key, name)
-        meal = dict(record)
-        # Recompute instead of trusting annotations from upstream retrieval.
-        meal.update(day=len(meals) + 1, meal="lunch", target_people=1,
-                    matched_ingredients=[name for key, name in names.items() if key in available],
-                    missing_ingredients=[name for key, name in names.items() if key not in available],
-                    matched_type_count=len(types & available), missing_type_count=len(types - available),
-                    unused_query_ingredients=[name for name in inventory if name not in types],
-                    portions_scaled=False)
+        meal = make_meal(record, len(meals) + 1, inventory, aliases)
         meals.append(meal)
         selected_titles.add(normalized_text(record["title"]))
         selected_sets.add(frozenset(types))
         covered |= types & available
         shopping_types |= types - available
 
-    shopping = {}
-    for meal in meals:
-        for name in meal["missing_ingredients"]:
-            key = canonical(name, aliases)
-            item = shopping.setdefault(key, {"ingredient": key, "source_names": [],
-                                             "needed_on_days": [], "recipe_ids": [],
-                                             "quantity": None, "unit": None})
-            if name not in item["source_names"]:
-                item["source_names"].append(name)
-            item["needed_on_days"].append(meal["day"])
-            item["recipe_ids"].append(meal["recipe_id"])
     complete = len(meals) == days
     return {
         "schema_version": "1.0", "status": "draft" if complete else "insufficient_candidates",
@@ -100,9 +122,7 @@ def assemble_plan(candidates, ingredients, aliases, days=3, max_minutes=None):
         "target_people": 1, "meal_type": "lunch", "inventory_ingredients": inventory,
         "max_minutes": max_minutes, "candidate_pool_size": len(candidates),
         "eligible_candidate_count": len(eligible), "meals": meals,
-        "shopping_list": [shopping[key] for key in sorted(shopping)],
-        "used_inventory_ingredients": [x for x in inventory if x in covered],
-        "unused_inventory_ingredients": [x for x in inventory if x not in covered],
+        **summarize_meals(meals, inventory, aliases),
         "inventory_quantities_checked": False, "nutrition_checked": False,
         "warnings": [
             "这是候选菜单草案；食谱可能只是配菜，尚未核验为完整午餐或营养均衡。",
@@ -133,6 +153,12 @@ def render_plan(plan):
         lines.append(f"来源标注总时间上限：{plan['max_minutes']:g} 分钟（时间未核验）。")
     if plan.get("unrecognized_ingredients"):
         lines.append("未识别的食材名称：" + ", ".join(plan["unrecognized_ingredients"]))
+    if plan.get("replacement_history"):
+        change = plan["replacement_history"][-1]
+        lines.extend(["", "## 最近一次换菜", "",
+                      f"第 {change['day']} 天：{change['old_title']} → {change['new_title']}", "",
+                      "购物新增：" + (", ".join(change["shopping_added"]) or "无"), "",
+                      "购物移除：" + (", ".join(change["shopping_removed"]) or "无")])
     lines.extend(["", "## 使用范围", ""])
     lines.extend("- " + warning for warning in plan["warnings"])
     for meal in plan["meals"]:
