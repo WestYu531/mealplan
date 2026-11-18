@@ -114,22 +114,63 @@ python -m pip install -r requirements-retrieval.txt
 
 这些是项目当前的配置约定，模型服务适配器尚未实现。不要将 `.env` 或真实 API Key 提交到仓库。
 
-### 4. 放置数据并检查环境
+### 4. 下载数据并检查环境
 
-默认数据路径相对于项目根目录：
+#### 为什么仓库里没有原始数据？
+
+食谱文件 `recipes.parquet` 为 178,723,234 字节（约 170.4 MiB），超过 GitHub 普通 Git 仓库的单文件 100 MiB 限制。可以使用 Git LFS 或外部存储分发，但本项目目前采用从来源下载的方式。[GitHub 文件大小说明](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
+
+USDA 初始数据包仅约 697 KB，并非因为太大而无法上传；目前为了统一数据获取方式，同样未纳入仓库。克隆仓库不会自动获得这些数据。
+
+#### A. 下载 Food.com 食谱
+
+1. 打开 [Food.com Recipes and Reviews（Kaggle）](https://www.kaggle.com/datasets/irkaal/foodcom-recipes-and-reviews)；若页面要求登录，先登录或注册 Kaggle。
+2. 在数据文件列表中选择 **`recipes.parquet`** 并下载。初期不需要 `recipes.csv`、`reviews.csv` 或 `reviews.parquet`；不要选择名称相似的其他 Food.com 数据集。
+3. 如果下载结果是 ZIP，先解压，找到里面的 `recipes.parquet`；不要仅将 ZIP 改名成 Parquet。
+4. 在项目中创建 `data/raw/diet-data-check/`，将食谱文件放入其中。
+
+本次检查使用的 `recipes.parquet` 为 178,723,234 字节，包含 522,517 条记录。数据发布方更新版本时，文件大小与条数可能变化，需要重新核验。
+
+#### B. 下载 USDA 营养数据
+
+1. 打开 [USDA FoodData Central 下载页](https://fdc.nal.usda.gov/download-datasets/)。
+2. 选择 **Foundation Foods → October 2026 → JSON**。不需要下载完整全库或 Branded 数据；页面更新后可在历史版本中查找。
+3. 也可以使用该版本的[官方 ZIP 下载链接](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_json_2026-10-29.zip)。
+4. 将下载的 ZIP 重命名为 `usda_sample.zip`，放入 `data/raw/diet-data-check/`。**这里保留 ZIP，不需要解压。**
+
+该文件原名为 `FoodData_Central_foundation_food_json_2026-10-29.zip`。本次检查的文件为 696,866 字节，解析出 424 条食品记录；这是 Foundation Foods 的这个版本，不是完整 USDA 数据库。下载和读取本地文件不需要 USDA API Key。
+
+#### C. 确认目录与配置
+
+准备完成后，目录应为：
 
 ```text
-data/raw/diet-data-check/recipes.parquet
-data/raw/diet-data-check/usda_sample.zip
+mealplan/
+└── data/
+    └── raw/
+        └── diet-data-check/
+            ├── recipes.parquet
+            └── usda_sample.zip
 ```
 
-从 Food.com 数据页面获取 `recipes.parquet`；从 USDA 下载相应数据包。使用其他位置或文件名时修改 `.env`。详细说明见 [data/README.md](data/README.md)。
+`.env` 中的数据配置应为：
+
+```dotenv
+RECIPE_DATA_PATH=data/raw/diet-data-check/recipes.parquet
+USDA_DATA_PATH=data/raw/diet-data-check/usda_sample.zip
+```
+
+如果使用其他位置或文件名，请修改上述配置，不要提交本机 `.env`。已有数据的成员无需重复下载；之前的审计结果、网页元数据和原始下载包不是运行环境检查的必要文件。
+
+激活独立环境后，在项目根目录运行：
 
 ```bash
 python scripts/check_environment.py
 ```
 
-脚本报告 Python 环境、依赖版本、配置是否填写及数据路径是否存在，不输出 Key 值。依赖未安装或数据未下载时会显示缺失；它不是菜单功能测试，也不会自动安装或下载内容。
+输出中 `data.RECIPE_DATA_PATH.exists` 和 `data.USDA_DATA_PATH.exists` 都应为 `true`。若为 `false`，检查文件位置、文件名及 `.env` 配置。
+
+脚本只检查路径是否存在、依赖版本和配置是否填写，不验证文件内容或菜单功能，也不会自动下载或安装内容。更换数据版本后，仍需重新做数据质量检查。
 
 ## 仓库结构
 
