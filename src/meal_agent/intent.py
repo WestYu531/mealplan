@@ -2,10 +2,17 @@
 import json
 import math
 import os
+import re
+
+
+class IntentResponseError(ValueError):
+    """Safe user-facing error; never expose malformed model output."""
 
 FIELDS = {
     "intent": {"type": "string", "enum": ["plan", "replace", "show", "clarify", "unsupported"]},
     "ingredients": {"anyOf": [{"type": "array", "items": {"type": "string"}, "maxItems": 50}, {"type": "null"}]},
+    "ingredient_context": {"type": ["string", "null"], "enum": ["inventory", "preference", None]},
+    "ingredient_categories": {"anyOf": [{"type": "array", "items": {"type": "string"}, "maxItems": 10}, {"type": "null"}]},
     "days": {"type": ["integer", "null"]},
     "max_minutes": {"type": ["number", "null"]},
     "clear_time_limit": {"type": "boolean"},
@@ -21,6 +28,7 @@ INTENT_SCHEMA = {"type": "object", "properties": FIELDS, "required": list(FIELDS
 
 def empty_intent(action="clarify"):
     return {"intent": action, "ingredients": None, "days": None, "max_minutes": None,
+            "ingredient_context": None, "ingredient_categories": None,
             "clear_time_limit": False, "replace_day": None, "people": None, "meal_type": None,
             "unsupported_constraints": [], "drop_unsupported_constraints": False, "question": ""}
 
@@ -43,11 +51,24 @@ Unspecified fields must be null, not invented defaults. Do not copy retained slo
 ingredients=null means keep prior inventory. When the user explicitly supplies inventory, translate it
 to conservative English ingredient names. Preserve raw/cooked/frozen/fresh and qualifiers; never turn
 'chicken' into 'chicken breast', 'chicken broth' into 'chicken', or 'rice' into 'cooked rice'.
+Distinguish desired food from owned stock. '我想吃鸡肉、牛肉和一些蔬菜' is preference, NOT inventory.
+Set ingredient_context='preference' for wanting/recommending foods and 'inventory' ONLY for explicit
+ownership such as '我现在有'. Otherwise null retains the prior context. Never infer ownership from preference.
+Put SPECIFIC names such as chicken and beef in ingredients, and broad unresolved categories such as
+vegetables, seafood or meat in ingredient_categories, never in ingredients. Category names are not
+unrecognized inventory. ingredient_categories=null retains unresolved categories; [] clears them ONLY
+when the user names concrete choices, explicitly removes them, or (in preference mode) explicitly asks
+the assistant to choose. For explicit delegation in preference mode, choose a small set of common foods
+and include those concrete names in the FULL updated ingredients list; never invent owned inventory.
+If changing from preference to explicit inventory, the newly stated owned list replaces the preferences
+and clears prior unresolved preference categories. Do not keep asking about a prior preference category.
+In a short answer like '安排三天', keep ingredients/context/categories null; local state retains them.
 If they ADD or REMOVE inventory, return the FULL updated inventory using the pending/current inventory.
 An exclusion like '不要蘑菇' is an unsupported dietary constraint unless clearly removing inventory.
 If the ingredient identity is ambiguous, ask a short clarifying question instead of guessing.
 clear_time_limit=true ONLY when explicitly removing the time cap, otherwise false.
 unsupported_constraints lists newly mentioned unsupported needs, not conditions the user withdrew.
+Write each unsupported condition as a short Chinese phrase for the user interface.
 drop_unsupported_constraints=true ONLY when the user explicitly agrees to drop prior unsupported needs
 (e.g. '先不考虑热量，只按食材规划'); never interpret silence or a day/time answer as agreement.
 people and meal_type reflect explicit requests, otherwise null. question is a short Chinese question
@@ -69,18 +90,44 @@ def validate_intent(value):
     minutes = value["max_minutes"]
     if minutes is not None and (type(minutes) not in [int, float] or not math.isfinite(minutes)):
         raise ValueError("Invalid intent time")
-    for key, count in [("ingredients", 50), ("unsupported_constraints", 20)]:
+    for key, count in [("ingredients", 50), ("ingredient_categories", 10), ("unsupported_constraints", 20)]:
         items = value[key]
-        if key == "ingredients" and items is None:
+        if key in ["ingredients", "ingredient_categories"] and items is None:
             continue
         if not isinstance(items, list) or len(items) > count or any(
                 not isinstance(x, str) or not x.strip() or len(x) > 150 for x in items):
             raise ValueError("Invalid intent ingredient or constraint list")
     if value["meal_type"] not in [None, "lunch", "other"]:
         raise ValueError("Invalid intent meal type")
+    if value["ingredient_context"] not in [None, "inventory", "preference"]:
+        raise ValueError("Invalid ingredient context")
     if not isinstance(value["question"], str) or len(value["question"]) > 500:
         raise ValueError("Invalid clarification question")
     return value
+
+
+def decode_response(raw, finish_reason=None):
+    """Accept complete JSON (optionally fenced), never repair or execute text."""
+    reason = getattr(finish_reason, "value", finish_reason)
+    if reason and reason != "STOP":
+        raise IntentResponseError("这次回复未能完整解析，之前的条件和菜单已保留。请重发这条消息。")
+    if not isinstance(raw, str) or not raw.strip() or len(raw) > 20000:
+        raise IntentResponseError("这次没有收到完整的理解结果，之前的条件和菜单已保留。请重试。")
+    text = raw.lstrip("\ufeff").strip()
+    fenced = re.fullmatch(r"```(?:json)?\s*\n?(.*?)\n?```", text, re.DOTALL | re.IGNORECASE)
+    if fenced:
+        text = fenced.group(1).strip()
+    def unique_object(pairs):
+        value = {}
+        for key, item in pairs:
+            if key in value:
+                raise ValueError("Duplicate model field")
+            value[key] = item
+        return value
+    try:
+        return validate_intent(json.loads(text, object_pairs_hook=unique_object))
+    except (ValueError, TypeError, RecursionError) as exc:
+        raise IntentResponseError("这次没有完整理解你的消息，之前的条件和菜单已保留。请重发或换个说法。") from exc
 
 
 def context_for_model(state):
@@ -89,6 +136,8 @@ def context_for_model(state):
         "pending": state.get("pending"),
         "current_plan": None if plan is None else {
             "inventory_ingredients": plan["inventory_ingredients"],
+            "planning_mode": plan.get("planning_mode", "inventory"),
+            "preferred_ingredients": plan.get("preferred_ingredients", []),
             "requested_days": plan["requested_days"], "max_minutes": plan["max_minutes"],
             "meals": [{"day": meal["day"], "title": meal["title"]} for meal in plan["meals"]],
         },
@@ -117,12 +166,12 @@ class GeminiIntentParser:
                 model=self.model,
                 contents=json.dumps({"context": context_for_model(state), "user_message": text}, ensure_ascii=False),
                 config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, temperature=0,
-                    max_output_tokens=2048, response_mime_type="application/json",
+                    max_output_tokens=4096, response_mime_type="application/json",
+                    thinking_config=types.ThinkingConfig(thinking_level="LOW"),
                     response_json_schema=INTENT_SCHEMA),
             )
-        raw = response.text or ""
-        if not raw or len(raw) > 20000:
-            raise ValueError("模型没有返回有效的需求，请重试或简化表达。")
-        parsed = validate_intent(json.loads(raw))
+        candidates = response.candidates or []
+        finish_reason = candidates[0].finish_reason if candidates else None
+        parsed = decode_response(response.text or "", finish_reason)
         usage = response.usage_metadata
         return parsed, {"total_tokens": usage.total_token_count if usage else None}

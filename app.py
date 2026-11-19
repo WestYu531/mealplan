@@ -11,7 +11,8 @@ import streamlit as st
 
 SOURCE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(SOURCE_ROOT / "src"))
-from meal_agent.intent import GeminiIntentParser, empty_intent
+from meal_agent.intent import GeminiIntentParser, empty_intent, IntentResponseError
+from meal_agent.conversation import unsupported_labels
 from meal_agent.planning import render_plan
 from meal_agent.retrieval import check_index, load_aliases, open_index
 from meal_agent.service import execute_turn
@@ -46,24 +47,42 @@ def checkbox_key(name, ingredient):
     return f"shopping:{name}:{ingredient}"
 
 
+def inventory_unconfirmed(plan):
+    return plan.get("planning_mode") == "preference" and plan.get("inventory_status") == "unconfirmed"
+
+
 def start_session(name):
     session_path(ROOT, name)  # Validate before using a URL-supplied value.
     st.query_params["session"] = name
-    for key in ["active_session", "meal_state", "notice", "last_change"]:
+    for key in ["active_session", "meal_state", "notice", "last_change", "last_action_feedback"]:
         st.session_state.pop(key, None)
 
 
 def run_action(text, connection, aliases, name, direct_intent=None):
     before = st.session_state["meal_state"]
+    target_day = direct_intent.get("replace_day") if direct_intent and direct_intent.get("intent") == "replace" else None
+    st.session_state["last_change"] = None
+    st.session_state.pop("last_action_feedback", None)
+
+    def feedback(kind, message):
+        st.session_state["notice"] = (kind, message)
+        if target_day is not None:
+            st.session_state["last_action_feedback"] = {"day": target_day, "kind": kind, "message": message}
+
     try:
         with st.spinner("正在整理菜单与购物清单…" if direct_intent else "正在理解你的需求…"):
             outcome = execute_turn(text, before, LazyParser(), connection, aliases, ROOT,
                                    session_path(ROOT, name), direct_intent=direct_intent)
+    except IntentResponseError as exc:
+        feedback("warning", str(exc))
+        return
     except (OSError, ValueError, sqlite3.Error) as exc:
-        st.session_state["notice"] = ("error", "本轮没有更新菜单：" + str(exc))
+        feedback("error", "本轮没有更新菜单：" + str(exc))
         return
     except Exception as exc:
-        st.session_state["notice"] = ("error", f"模型暂时无法连接或处理失败（{type(exc).__name__}），原菜单已保留。请检查本机 Google 登录后重试。")
+        message = (f"本次本地操作未完成（{type(exc).__name__}），原菜单已保留。请重试。" if direct_intent else
+                   f"模型暂时无法连接或处理失败（{type(exc).__name__}），原菜单已保留。请检查本机 Google 登录后重试。")
+        feedback("error", message)
         return
     after = outcome["state"]
     if outcome["plan_changed"]:
@@ -73,7 +92,10 @@ def run_action(text, connection, aliases, name, direct_intent=None):
             st.session_state.pop(checkbox_key(name, ingredient), None)
     st.session_state["meal_state"] = after
     kind = "success" if outcome["status"] in ["planned", "replaced", "shown"] else "warning"
-    st.session_state["notice"] = (kind, outcome["message"])
+    message = outcome["message"]
+    if outcome["status"] == "replaced":
+        message = f"第 {outcome['change']['day']} 天已换成：{outcome['change']['new_title']}。其他日期保持不变，清单已更新。"
+    feedback(kind, message)
     st.session_state["last_change"] = outcome["change"]
 
 
@@ -108,7 +130,7 @@ def render_sidebar(name, aliases):
 def render_chat(connection, aliases, name):
     st.subheader("一起安排午餐")
     st.caption("告诉我你有什么，或说说想怎么调整。")
-    with st.container(height=430, border=True):
+    with st.container(height=430, border=True, autoscroll=True):
         messages = st.session_state["meal_state"]["messages"]
         if not messages:
             with st.chat_message("assistant"):
@@ -138,6 +160,11 @@ def render_meals(plan, connection, aliases, name):
             st.write("在左侧说出已有食材和天数，菜单会出现在这里。")
             st.caption("比如：我有鸡胸肉、西兰花、鸡蛋，规划三天午餐，每天 30 分钟以内。")
         return
+    pending = st.session_state["meal_state"].get("pending") or {}
+    blockers = pending.get("unsupported_constraints", [])
+    if blockers:
+        st.warning("换菜已暂停：你之前提出“" + "、".join(unsupported_labels(blockers)) + "”，目前还不能可靠满足。原菜单没有变化。")
+        st.caption("请在左侧对话里明确调整或撤回这些要求，再继续换菜；按钮不会自动忽略它们。")
     if plan["unfilled_days"]:
         st.warning("暂未安排：第 " + "、".join(map(str, plan["unfilled_days"])) + " 天。可增加食材或重新调整时间条件。")
     for meal in plan["meals"]:
@@ -148,20 +175,28 @@ def render_meals(plan, connection, aliases, name):
             st.caption(f"来源时间：{f'{minutes:g} 分钟' if minutes is not None else '未知'} · 来源份数：{meal['servings'] or '未知'}（尚未缩放）")
             if minutes is not None and meal.get("instruction_time_floor", 0) > minutes:
                 st.warning("做法中标出的单个操作或等待时间超过来源总时间，请核对实际耗时。")
-            st.write("**已有食材**　" + "、".join(meal["matched_ingredients"]))
-            st.caption(f"还需补充 {meal['missing_type_count']} 类食材，已并入右侧清单。")
+            preference_mode = plan.get("planning_mode") == "preference"
+            unconfirmed = inventory_unconfirmed(plan)
+            st.write(("**符合偏好的食材**　" + "、".join(meal.get("matched_preferred_ingredients", []))) if preference_mode
+                     else "**已有食材**　" + "、".join(meal["matched_ingredients"]))
+            st.caption(f"{meal['missing_type_count']} 类所需食材已列入右侧，库存待核对。" if unconfirmed
+                       else f"还需补充 {meal['missing_type_count']} 类食材，已并入右侧清单。")
             if meal.get("possible_unlisted_ingredients"):
                 st.warning("步骤中疑似另含：" + "、".join(meal["possible_unlisted_ingredients"])
                            + "。来源食材表未匹配到，尚未自动加入购物清单，请核对。")
-            if st.button("换这一天", key=f"replace_{meal['day']}", width="stretch"):
+            if st.button("换这一天", key=f"replace_{meal['day']}", width="stretch", disabled=bool(blockers),
+                         help="请先在左侧处理菜单上方列出的未支持要求。" if blockers else "只替换这一天，并更新食材清单；不调用模型。"):
                 intent = empty_intent("replace")
                 intent["replace_day"] = meal["day"]
                 run_action(f"替换第{meal['day']}天午餐，保留原来的条件。", connection, aliases, name, intent)
                 st.rerun()
+            attempt = st.session_state.get("last_action_feedback")
+            if attempt and attempt["day"] == meal["day"]:
+                getattr(st, attempt["kind"])(attempt["message"])
             with st.expander("查看食材与做法"):
                 st.write("**全部食材**")
                 st.write("、".join(meal["ingredient_names"]))
-                st.write("**仍需补充**")
+                st.write("**所需食材 · 库存待核对**" if unconfirmed else "**仍需补充**")
                 st.write("、".join(meal["missing_ingredients"]) or "无（仅按食材名称）")
                 st.write("**做法 · 来源原文**")
                 for step, instruction in enumerate(meal["instructions"], 1):
@@ -173,7 +208,8 @@ def render_meals(plan, connection, aliases, name):
 
 
 def shopping_text(plan):
-    return "购物清单（仅食材种类，购买量待确认）\n\n" + "\n".join(
+    heading = "所需食材核对清单（库存尚未确认，不代表全部都需购买）" if inventory_unconfirmed(plan) else "购物清单（仅食材种类，购买量待确认）"
+    return heading + "\n\n" + "\n".join(
         f"- {item['ingredient']}（第 {'、'.join(map(str, item['needed_on_days']))} 天）"
         for item in plan["shopping_list"])
 
@@ -184,6 +220,8 @@ def render_shopping(plan, name):
     if plan is None:
         st.info("生成菜单后，这里会列出需要补充的食材。")
         return
+    if inventory_unconfirmed(plan):
+        st.info("库存尚未确认：以下列出全部所需种类，请核对哪些已经有，不代表全部都要购买。")
     if not plan["shopping_list"]:
         st.info("当前候选的食材表没有列出额外购买项；库存是否足量仍需确认。")
     state = st.session_state["meal_state"]
@@ -268,11 +306,14 @@ def main():
             a, b, c, d = st.columns(4)
             a.metric("午餐安排", f"{plan['planned_days']} / {plan['requested_days']} 天")
             b.metric("规划对象", "1 人")
-            c.metric("已有食材", f"{len(plan['inventory_ingredients'])} 类")
-            d.metric("还需补充", f"{len(plan['shopping_list'])} 类")
+            preference_mode = plan.get("planning_mode") == "preference"
+            c.metric("偏好食材" if preference_mode else "已有食材", f"{len(plan.get('preferred_ingredients', [])) if preference_mode else len(plan['inventory_ingredients'])} 类")
+            d.metric("待核对" if inventory_unconfirmed(plan) else "还需补充", f"{len(plan['shopping_list'])} 类")
             st.caption("候选草案 · 食材与做法保留英文来源 · 原份数未缩放 · 未核验营养、忌口与实际用时")
             with st.expander("查看已确认的食材与时间条件"):
-                st.write("已有食材：" + "、".join(plan["inventory_ingredients"]))
+                st.write(("想吃的食材：" + "、".join(plan["preferred_ingredients"]) + ("；库存尚未确认" if inventory_unconfirmed(plan)
+                           else "；已确认库存：" + "、".join(plan["inventory_ingredients"]))) if preference_mode
+                         else "已有食材：" + "、".join(plan["inventory_ingredients"]))
                 st.write(f"来源时间上限：{plan['max_minutes']:g} 分钟" if plan["max_minutes"] is not None else "未设置时间上限")
         st.divider()
         chat_column, menu_column, shopping_column = st.columns([1, 1.55, 1], gap="large")

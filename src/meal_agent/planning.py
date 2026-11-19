@@ -23,7 +23,7 @@ def ingredient_types(record, aliases):
     return {canonical(x, aliases) for x in record["ingredient_names"] if normalized_text(x)}
 
 
-def make_meal(record, day, inventory, aliases):
+def make_meal(record, day, inventory, aliases, preferred=None):
     available = set(inventory)
     types = ingredient_types(record, aliases)
     names = {}
@@ -40,6 +40,8 @@ def make_meal(record, day, inventory, aliases):
                 portions_scaled=False, dish_family=dish_family(record),
                 possible_unlisted_ingredients=possible_unlisted_ingredients(record),
                 instruction_time_floor=instruction_time_floor(record))
+    if preferred is not None:
+        meal["matched_preferred_ingredients"] = [name for key, name in names.items() if key in set(preferred)]
     return meal
 
 
@@ -143,11 +145,36 @@ def plan_lunches(connection, ingredients, aliases, days=3, max_minutes=None):
     return plan
 
 
+def preference_coverage(meals, preferred, aliases):
+    used = set().union(*(ingredient_types(meal, aliases) for meal in meals))
+    return {"used_preferred_ingredients": [name for name in preferred if name in used],
+            "unused_preferred_ingredients": [name for name in preferred if name not in used]}
+
+
+def plan_preferred_lunches(connection, preferred, aliases, days=3, max_minutes=None, inventory=None):
+    """Use desired food as retrieval seeds without claiming any is owned."""
+    plan = plan_lunches(connection, preferred, aliases, days, max_minutes)
+    preferred = plan["inventory_ingredients"][:]
+    owned = list(dict.fromkeys(canonical(x, aliases) for x in inventory)) if inventory is not None else []
+    plan.update(planning_mode="preference", inventory_status="unconfirmed" if inventory is None else "confirmed",
+                preferred_ingredients=preferred, inventory_ingredients=owned)
+    plan["meals"] = [make_meal(meal, meal["day"], owned, aliases, preferred=preferred) for meal in plan["meals"]]
+    plan.update(summarize_meals(plan["meals"], owned, aliases))
+    plan.update(preference_coverage(plan["meals"], preferred, aliases))
+    plan["warnings"].append("这是按想吃的食材推荐，库存尚未确认；清单列出全部所需种类供核对，不代表全部都要购买。" if inventory is None
+                            else "这是按想吃的食材推荐，并沿用已确认的库存种类；仍未核对库存数量。")
+    return plan
+
+
 def render_plan(plan):
     """Readable Markdown, retaining original source instructions."""
     lines = [f"# {plan['requested_days']} 天午餐候选计划", "",
              f"已安排 {plan['planned_days']}/{plan['requested_days']} 天；对象：1 人；份量尚未缩放。",
-             "", "已有食材：" + ", ".join(plan["inventory_ingredients"])]
+             "", "已有食材：" + (", ".join(plan["inventory_ingredients"]) or "尚未确认")]
+    preference_mode = plan.get("planning_mode") == "preference"
+    unconfirmed = preference_mode and plan.get("inventory_status") == "unconfirmed"
+    if preference_mode:
+        lines.append("想吃的食材：" + ", ".join(plan["preferred_ingredients"]))
     if plan["max_minutes"] is not None:
         lines.append(f"来源标注总时间上限：{plan['max_minutes']:g} 分钟（时间未核验）。")
     if plan.get("unrecognized_ingredients"):
@@ -165,8 +192,9 @@ def render_plan(plan):
         lines.extend(["", f"## 第 {meal['day']} 天午餐：{meal['title']}", "",
                       f"食谱 ID：{meal['recipe_id']}；来源份数：{meal['servings'] or '未知'}；"
                       f"来源总时间：{str(minutes) + ' 分钟' if minutes is not None else '未知'}。",
-                      "", "可使用的已有食材：" + ", ".join(meal["matched_ingredients"]), "",
-                      "需要补充：" + (", ".join(meal["missing_ingredients"]) or "无（仅按名称）"),
+                      "", ("符合偏好的食材：" + ", ".join(meal.get("matched_preferred_ingredients", [])) if preference_mode
+                             else "可使用的已有食材：" + ", ".join(meal["matched_ingredients"])), "",
+                      ("所需食材（请核对库存）：" if unconfirmed else "需要补充：") + (", ".join(meal["missing_ingredients"]) or "无（仅按名称）"),
                       "", "做法（来源原文，尚未按单人份调整）：", ""])
         if meal.get("possible_unlisted_ingredients"):
             lines.extend(["步骤中疑似提到未列出的食材（仅提示，未自动加入购物清单）："
@@ -175,10 +203,12 @@ def render_plan(plan):
         lines.extend(["", "来源链接（构造地址，未逐条核验）：" + meal["source_url"]])
     if plan["unfilled_days"]:
         lines.extend(["", "未安排的天数：" + ", ".join(map(str, plan["unfilled_days"]))])
-    lines.extend(["", "## 合并购物清单（仅食材种类，用量待确认）", ""])
+    lines.extend(["", "## " + ("所需食材核对清单（库存未确认）" if unconfirmed else "合并购物清单（仅食材种类，用量待确认）"), ""])
     for item in plan["shopping_list"]:
-        lines.append(f"- {item['ingredient']} — 第 {', '.join(map(str, item['needed_on_days']))} 天使用；购买量未计算")
+        lines.append(f"- {item['ingredient']} — 第 {', '.join(map(str, item['needed_on_days']))} 天使用；" + ("请核对是否已有，用量未计算" if unconfirmed else "购买量未计算"))
     if not plan["shopping_list"]:
         lines.append("已选食谱的食材表未列出需要补充的种类；这不代表库存量足够或配料表完整。")
     lines.extend(["", "计划未用到的已有食材：" + (", ".join(plan["unused_inventory_ingredients"]) or "无"), ""])
+    if preference_mode:
+        lines.extend(["这次未用到的偏好食材：" + (", ".join(plan["unused_preferred_ingredients"]) or "无"), ""])
     return "\n".join(lines)

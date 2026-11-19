@@ -3,7 +3,7 @@ import copy
 import math
 
 from .data_prep import normalized_text
-from .planning import ingredient_types, make_meal, summarize_meals, validate_request
+from .planning import ingredient_types, make_meal, summarize_meals, validate_request, preference_coverage
 from .retrieval import canonical, search
 from .menu_quality import POLICY_VERSION, non_meal_reason, preference_key, substantive_types, exceeds_time_evidence
 
@@ -17,11 +17,19 @@ def validate_saved_plan(plan, aliases):
         if plan["target_people"] != 1 or plan["meal_type"] != "lunch":
             raise ValueError("Only single-person lunch plans are currently supported")
         inventory = plan["inventory_ingredients"]
-        if not isinstance(inventory, list) or not 1 <= len(inventory) <= 50 or any(
+        preference_mode = plan.get("planning_mode") == "preference"
+        if not isinstance(inventory, list) or not (0 if preference_mode else 1) <= len(inventory) <= 50 or any(
                 not isinstance(x, str) or not normalized_text(x) for x in inventory):
             raise ValueError("Plan must contain a nonempty ingredient inventory")
         if inventory != list(dict.fromkeys(canonical(x, aliases) for x in inventory)):
             raise ValueError("Saved ingredient names no longer match the alias rules; regenerate the plan")
+        if preference_mode:
+            preferred = plan["preferred_ingredients"]
+            if (plan.get("inventory_status") not in ["unconfirmed", "confirmed"]
+                    or inventory and plan.get("inventory_status") == "unconfirmed" or not isinstance(preferred, list)
+                    or not 1 <= len(preferred) <= 50 or any(not isinstance(x, str) or not x for x in preferred)
+                    or preferred != list(dict.fromkeys(canonical(x, aliases) for x in preferred))):
+                raise ValueError("Preference plan must retain explicit preferences and unconfirmed inventory")
         if not isinstance(plan["meals"], list):
             raise ValueError("Plan meals must be a list")
         if not isinstance(plan["warnings"], list) or any(not isinstance(x, str) for x in plan["warnings"]):
@@ -78,7 +86,9 @@ def replace_from_candidates(plan, day, candidates, aliases):
     if old is None:
         raise ValueError("That day has no existing meal to replace")
     inventory = plan["inventory_ingredients"]
-    available = set(inventory)
+    preferred = plan.get("preferred_ingredients") if plan.get("planning_mode") == "preference" else None
+    selection_ingredients = preferred if preferred is not None else inventory
+    available = set(selection_ingredients)
     other_meals = [meal for meal in plan["meals"] if meal["day"] != day]
     banned_ids = {meal["recipe_id"] for meal in plan["meals"]}
     for item in plan.get("replacement_history", []):
@@ -102,7 +112,7 @@ def replace_from_candidates(plan, day, candidates, aliases):
             continue
         if exceeds_time_evidence(candidate, plan["max_minutes"]):
             continue
-        score = preference_key(candidate, inventory, other_meals, aliases)
+        score = preference_key(candidate, selection_ingredients, other_meals, aliases)
         options.append((score, candidate))
     if not options:
         return {"status": "no_alternative", "day": day, "plan": copy.deepcopy(plan), "change": None,
@@ -113,10 +123,12 @@ def replace_from_candidates(plan, day, candidates, aliases):
     updated["selection_policy"] = POLICY_VERSION
     for position, meal in enumerate(updated["meals"]):
         if meal["day"] == day:
-            updated["meals"][position] = make_meal(chosen, day, inventory, aliases)
+            updated["meals"][position] = make_meal(chosen, day, inventory, aliases, preferred=preferred)
             break
     before = {item["ingredient"] for item in summarize_meals(plan["meals"], inventory, aliases)["shopping_list"]}
     updated.update(summarize_meals(updated["meals"], inventory, aliases))
+    if preferred is not None:
+        updated.update(preference_coverage(updated["meals"], preferred, aliases))
     after = {item["ingredient"] for item in updated["shopping_list"]}
     change = {"day": day, "old_recipe_id": old["recipe_id"], "old_title": old["title"],
               "new_recipe_id": chosen["recipe_id"], "new_title": chosen["title"],
@@ -129,6 +141,7 @@ def replace_from_candidates(plan, day, candidates, aliases):
 
 def replace_lunch(connection, plan, day, aliases):
     validate_saved_plan(plan, aliases)
-    retrieved = search(connection, plan["inventory_ingredients"], aliases, limit=50,
+    seeds = plan["preferred_ingredients"] if plan.get("planning_mode") == "preference" else plan["inventory_ingredients"]
+    retrieved = search(connection, seeds, aliases, limit=50,
                        max_minutes=plan["max_minutes"])
     return replace_from_candidates(plan, day, retrieved["results"], aliases)

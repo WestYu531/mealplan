@@ -66,6 +66,60 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(second["state"]["plan"]["inventory_ingredients"], ["egg", "tofu"])
         self.assertEqual(second["state"]["plan"]["max_minutes"], 30)
 
+    def test_desired_food_and_vegetable_category_survive_day_followup(self):
+        first = self.turn(new_state(), intent("plan", ingredients=["egg", "tofu"],
+                                            ingredient_context="preference", ingredient_categories=["vegetables"]))
+        self.assertEqual(first["status"], "clarification")
+        self.assertIn("蔬菜", first["message"])
+        second = self.turn(first["state"], intent("plan", days=3))
+        self.assertEqual(second["status"], "clarification")
+        self.assertIn("蔬菜", second["message"])
+        self.assertNotIn("没有精确匹配", second["message"])
+        self.assertEqual(second["state"]["pending"]["slots"]["days"], 3)
+        self.assertEqual(second["state"]["pending"]["slots"]["ingredients"], ["egg", "tofu"])
+        third = self.turn(second["state"], intent("plan", ingredients=["egg", "tofu", "broccoli"], ingredient_categories=[]))
+        self.assertEqual(third["status"], "planned")
+        plan = third["state"]["plan"]
+        self.assertEqual(plan["planning_mode"], "preference")
+        self.assertEqual(plan["inventory_ingredients"], [])
+        required = {name for meal in plan["meals"] for name in meal["ingredient_names"]}
+        self.assertEqual({x["ingredient"] for x in plan["shopping_list"]}, required)
+        self.assertTrue(all(not meal["matched_ingredients"] for meal in plan["meals"]))
+        self.assertIn("库存尚未确认", third["message"])
+        before = copy.deepcopy(plan)
+        replacement = self.turn(third["state"], intent("replace", replace_day=2))
+        self.assertEqual(replacement["status"], "replaced")
+        after = replacement["state"]["plan"]
+        self.assertEqual([m for m in before["meals"] if m["day"] != 2], [m for m in after["meals"] if m["day"] != 2])
+        self.assertEqual(after["inventory_ingredients"], [])
+        from meal_agent.replacement import validate_saved_plan
+        validate_saved_plan(after, self.aliases)
+
+    def test_legacy_generic_token_is_clarified_and_explicit_inventory_replaces_preference(self):
+        first = self.turn(new_state(), intent("plan", ingredients=["egg", "vegetables"], days=3))
+        self.assertEqual(first["status"], "clarification")
+        self.assertIn("蔬菜", first["message"])
+        second = self.turn(first["state"], intent("plan", ingredients=["egg", "tomato"], ingredient_context="inventory"))
+        self.assertEqual(second["status"], "planned")
+        self.assertEqual(second["state"]["plan"]["inventory_ingredients"], ["egg", "tomato"])
+        self.assertFalse(second["state"]["pending"])
+
+    def test_preference_change_keeps_previously_confirmed_owned_stock(self):
+        state = self.ready()
+        result = self.turn(state, intent("plan", ingredients=["egg", "broccoli"], ingredient_context="preference"))
+        self.assertEqual(result["status"], "planned")
+        plan = result["state"]["plan"]
+        self.assertEqual(plan["inventory_status"], "confirmed")
+        self.assertEqual(plan["inventory_ingredients"], ["egg", "tofu"])
+        self.assertNotIn("egg", [item["ingredient"] for item in plan["shopping_list"]])
+        self.assertNotIn("tofu", [item["ingredient"] for item in plan["shopping_list"]])
+        from meal_agent.replacement import validate_saved_plan
+        validate_saved_plan(plan, self.aliases)
+
+    def test_clarification_intent_with_extracted_fields_does_not_lose_them(self):
+        result = self.turn(new_state(), intent("clarify", ingredients=["egg"], ingredient_context="preference", ingredient_categories=["vegetables"]))
+        self.assertEqual(result["state"]["pending"]["slots"]["ingredients"], ["egg"])
+
     def test_replace_asks_day_then_keeps_other_days(self):
         state = self.ready()
         original = copy.deepcopy(state)

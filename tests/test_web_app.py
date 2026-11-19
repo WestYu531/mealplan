@@ -86,6 +86,8 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual([m for m in current["plan"]["meals"] if m["day"] != 2],
                          [m for m in state["plan"]["meals"] if m["day"] != 2])
         self.assertEqual(current["plan"]["shopping_list"], expected["plan"]["shopping_list"])
+        self.assertEqual(app.session_state["last_action_feedback"]["day"], 2)
+        self.assertTrue(any("第 2 天已换成" in item.value for item in app.success))
         self.assertIn(retained, current["shopping_checked"])
         self.assertNotIn(removed, current["shopping_checked"])
         self.assertTrue(app.checkbox(key=f"shopping:{name}:{retained}").value)
@@ -150,12 +152,77 @@ class WebAppTests(unittest.TestCase):
         app.chat_input[0].set_value("第二天换成不含蘑菇的").run()
         self.assert_no_exception(app)
         self.assertEqual(app.session_state["meal_state"]["plan"], before)
-        app.button(key="replace_2").click().run()
+        self.assertTrue(app.button(key="replace_2").disabled)
+        app.run()
         self.assert_no_exception(app)
         self.assertEqual(app.session_state["meal_state"]["plan"], before)
         self.assertEqual(set((self.root / "data/processed/plans").iterdir()), versions)
         self.assertEqual(self.mock_model.call_count, 1)
         self.assertTrue(any("不吃蘑菇" in item.value for item in app.warning))
+        self.assertTrue(app.button(key="replace_2").disabled)
+        self.assertTrue(any("换菜已暂停" in item.value for item in app.warning))
+        allowed = empty_intent("replace")
+        allowed.update(replace_day=2, drop_unsupported_constraints=True)
+        self.mock_model.return_value = (allowed, {"total_tokens": 20})
+        app.chat_input[0].set_value("先不要求不含蘑菇，换第二天").run()
+        self.assert_no_exception(app)
+        self.assertFalse(app.button(key="replace_2").disabled)
+        self.assertIsNone(app.session_state["meal_state"]["pending"])
+        self.assertEqual(len(app.session_state["meal_state"]["plan"]["replacement_history"]), 1)
+
+    def test_saved_meat_requirement_disables_buttons_with_visible_reason(self):
+        from meal_agent.storage import save_session
+        app = self.app()
+        app.button(key="try_example").click().run()
+        state = copy.deepcopy(app.session_state["meal_state"])
+        state["pending"] = {"action": "replace", "day": 1, "unsupported_constraints": ["each meal must have meat"]}
+        name = app.session_state["active_session"]
+        path = self.root / "data/processed/sessions" / (name + ".json")
+        save_session(path, state)
+        before = path.read_bytes()
+        restored = self.AppTest.from_file(str(ROOT / "app.py"), default_timeout=20)
+        restored.query_params["session"] = name
+        restored.run()
+        self.assert_no_exception(restored)
+        self.assertTrue(all(restored.button(key=f"replace_{day}").disabled for day in [1, 2, 3]))
+        self.assertTrue(any("每餐都要有肉" in item.value and "换菜已暂停" in item.value for item in restored.warning))
+        self.assertEqual(path.read_bytes(), before)
+        self.mock_model.assert_not_called()
+
+    def test_no_alternative_has_feedback_near_the_attempted_day(self):
+        app = self.app()
+        app.button(key="try_example").click().run()
+        original = copy.deepcopy(app.session_state["meal_state"]["plan"])
+        response = {"status": "no_alternative", "day": 2, "plan": original, "change": None,
+                    "message": "本次候选中没有符合原条件的新菜，原菜单和购物清单保持不变。", "candidate_pool_size": 5}
+        with patch("meal_agent.conversation.replace_lunch", return_value=response):
+            app.button(key="replace_2").click().run()
+        self.assert_no_exception(app)
+        self.assertEqual(app.session_state["meal_state"]["plan"], original)
+        self.assertEqual(app.session_state["last_action_feedback"]["day"], 2)
+        self.assertGreaterEqual(sum("没有符合原条件的新菜" in item.value for item in app.warning), 2)
+        self.mock_model.assert_not_called()
+
+    def test_preference_plan_labels_and_friendly_parse_failure_preserve_state(self):
+        from meal_agent.intent import IntentResponseError
+        app = self.app()
+        parsed = empty_intent("plan")
+        parsed.update(ingredient_context="preference", ingredients=["chicken breast", "broccoli", "egg"], days=3)
+        self.mock_model.side_effect = None
+        self.mock_model.return_value = (parsed, {"total_tokens": 20})
+        app.chat_input[0].set_value("我想吃鸡胸肉、西兰花和鸡蛋，安排三天").run()
+        self.assert_no_exception(app)
+        state = copy.deepcopy(app.session_state["meal_state"])
+        self.assertEqual(state["plan"]["inventory_ingredients"], [])
+        self.assertTrue(any("库存尚未确认" in message.value for message in app.info))
+        self.assertIn("偏好食材", [metric.label for metric in app.metric])
+        self.assertNotIn("已有食材", [metric.label for metric in app.metric])
+        self.mock_model.side_effect = IntentResponseError("这次没有完整理解你的消息，之前的条件和菜单已保留。请重发。")
+        app.chat_input[0].set_value("安排三天").run()
+        self.assert_no_exception(app)
+        self.assertEqual(app.session_state["meal_state"], state)
+        self.assertTrue(any("已保留" in message.value for message in app.warning))
+        self.assertFalse(app.error)
 
     def test_missing_index_is_actionable_and_never_calls_model(self):
         (self.root / "indexes/recipes.sqlite").unlink()
