@@ -1,75 +1,31 @@
 #!/usr/bin/env python3
 """Terminal conversation: Gemini extracts intent; local code runs meal tools."""
 import argparse
-from datetime import datetime
-import json
-import os
 from pathlib import Path
 import re
 import sqlite3
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from meal_agent.conversation import handle_intent, new_state
-from meal_agent.intent import GeminiIntentParser, empty_intent
+from meal_agent.conversation import new_state
+from meal_agent.intent import GeminiIntentParser
 from meal_agent.planning import render_plan
-from meal_agent.replacement import validate_saved_plan
 from meal_agent.retrieval import check_index, load_aliases, open_index
-from plan_meals import save_plan
-
-
-def save_session(path, state):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, temporary = tempfile.mkstemp(prefix=".session-", dir=path.parent)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            json.dump(state, stream, ensure_ascii=False, indent=2, allow_nan=False)
-        os.replace(temporary, path)
-    finally:
-        Path(temporary).unlink(missing_ok=True)
-
-
-def load_session(path, aliases):
-    if not path.exists():
-        return new_state()
-    state = json.loads(path.read_text(encoding="utf-8"))
-    if (not isinstance(state, dict) or state.get("schema_version") != "1.0"
-            or not all(key in state for key in ["plan", "pending", "messages", "plan_path"])
-            or not isinstance(state["messages"], list)
-            or state["pending"] is not None and not isinstance(state["pending"], dict)):
-        raise ValueError("会话文件格式不正确，请使用新的 --session 名称。")
-    if state["plan"] is not None:
-        validate_saved_plan(state["plan"], aliases)
-    return state
+from meal_agent.service import execute_turn
+from meal_agent.storage import load_session, save_session
 
 
 def process_turn(text, state, parser, connection, aliases, session_path):
-    if not text.strip() or len(text) > 4000:
-        raise ValueError("请输入 1–4000 个字符的需求。")
-    if text.strip() == "/show":
-        intent, usage = empty_intent("show"), None
-    else:
-        intent, usage = parser.parse(text, state)
-    outcome = handle_intent(connection, state, intent, aliases)
+    outcome = execute_turn(text, state, parser, connection, aliases, ROOT, session_path)
     next_state = outcome["state"]
-    if outcome["plan_changed"]:
-        destination = ROOT / "data/processed/plans" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-chat")
-        save_plan(next_state["plan"], destination)
-        next_state["plan_path"] = str(destination / "meal-plan.json")
-    next_state["messages"] = (state["messages"] + [
-        {"role": "user", "text": text[:1500]},
-        {"role": "assistant", "text": outcome["message"][:1500]},
-    ])[-8:]
-    save_session(session_path, next_state)
     print("\n助手：" + outcome["message"])
     if outcome["plan_changed"] or outcome["status"] == "shown":
         print(render_plan(next_state["plan"]))
         if next_state["plan_path"]:
             print("计划文件：" + next_state["plan_path"])
-    if usage:
-        print(f"本轮模型 token 用量：{usage['total_tokens']}", file=sys.stderr)
+    if outcome["usage"]:
+        print(f"本轮模型 token 用量：{outcome['usage']['total_tokens']}", file=sys.stderr)
     return next_state, outcome["status"]
 
 

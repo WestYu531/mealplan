@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from meal_agent.planning import render_plan
 from meal_agent.replacement import replace_lunch
 from meal_agent.retrieval import check_index, load_aliases, open_index
-from plan_meals import save_plan
+from meal_agent.storage import save_plan
 
 
 def main():

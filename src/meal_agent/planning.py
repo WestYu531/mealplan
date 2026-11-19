@@ -7,6 +7,9 @@ import math
 
 from .data_prep import normalized_text
 from .retrieval import canonical, search
+from .menu_quality import (POLICY_VERSION, dish_family, non_meal_reason, preference_key,
+                           substantive_types, possible_unlisted_ingredients,
+                           exceeds_time_evidence, instruction_time_floor)
 
 
 def validate_request(days, max_minutes):
@@ -34,7 +37,9 @@ def make_meal(record, day, inventory, aliases):
                 missing_ingredients=[name for key, name in names.items() if key not in available],
                 matched_type_count=len(types & available), missing_type_count=len(types - available),
                 unused_query_ingredients=[name for name in inventory if name not in types],
-                portions_scaled=False)
+                portions_scaled=False, dish_family=dish_family(record),
+                possible_unlisted_ingredients=possible_unlisted_ingredients(record),
+                instruction_time_floor=instruction_time_floor(record))
     return meal
 
 
@@ -67,15 +72,15 @@ def summarize_meals(meals, inventory, aliases):
 def assemble_plan(candidates, ingredients, aliases, days=3, max_minutes=None):
     """Select from a finite retrieved pool; return shortages instead of repeats.
 
-    Greedy priority: cover unused inventory types, reuse available types, add
-    fewer new shopping types, then fewer total missing types and shorter time.
-    This is a heuristic, not nutritional optimization or a feasibility proof.
+    Soft preferences balance coverage, shopping effort and dish similarity.
+    Explicit side/condiment titles and pantry-only matches are excluded.
     """
     validate_request(days, max_minutes)
     inventory = list(dict.fromkeys(canonical(x, aliases) for x in ingredients if normalized_text(x)))
     if not inventory or len(inventory) > 50:
         raise ValueError("Provide between 1 and 50 ingredients")
     available = set(inventory)
+    meaningful_inventory = substantive_types(available)
     eligible = []
     seen_ids = set()
     for record in candidates:
@@ -84,13 +89,15 @@ def assemble_plan(candidates, ingredients, aliases, days=3, max_minutes=None):
         seen_ids.add(record["recipe_id"])
         types = ingredient_types(record, aliases)
         minutes = record["total_minutes"]
-        if not types & available:
+        if not types & meaningful_inventory or non_meal_reason(record):
             continue
         if max_minutes is not None and (minutes is None or minutes > max_minutes):
             continue
+        if exceeds_time_evidence(record, max_minutes):
+            continue
         eligible.append((record, types))
 
-    meals, covered, shopping_types = [], set(), set()
+    meals = []
     selected_titles, selected_sets = set(), set()
     while len(meals) < days:
         options = [(record, types) for record, types in eligible
@@ -99,21 +106,11 @@ def assemble_plan(candidates, ingredients, aliases, days=3, max_minutes=None):
         if not options:
             break
 
-        def priority(item):
-            record, types = item
-            missing = types - available
-            return (-len((types & available) - covered), -len(types & available),
-                    len(missing - shopping_types), len(missing),
-                    record["total_minutes"] if record["total_minutes"] is not None else math.inf,
-                    record["recipe_id"])
-
-        record, types = min(options, key=priority)
+        record, types = min(options, key=lambda item: preference_key(item[0], inventory, meals, aliases))
         meal = make_meal(record, len(meals) + 1, inventory, aliases)
         meals.append(meal)
         selected_titles.add(normalized_text(record["title"]))
         selected_sets.add(frozenset(types))
-        covered |= types & available
-        shopping_types |= types - available
 
     complete = len(meals) == days
     return {
@@ -122,6 +119,7 @@ def assemble_plan(candidates, ingredients, aliases, days=3, max_minutes=None):
         "target_people": 1, "meal_type": "lunch", "inventory_ingredients": inventory,
         "max_minutes": max_minutes, "candidate_pool_size": len(candidates),
         "eligible_candidate_count": len(eligible), "meals": meals,
+        "selection_policy": POLICY_VERSION,
         **summarize_meals(meals, inventory, aliases),
         "inventory_quantities_checked": False, "nutrition_checked": False,
         "warnings": [
@@ -131,7 +129,8 @@ def assemble_plan(candidates, ingredients, aliases, days=3, max_minutes=None):
             "来源食材表可能漏项，步骤可能另含配料；来源总时间可能漏算等待时间。",
             "中文只支持显式别名词表；尚未核验忌口、过敏、储存或集中备餐适宜性。",
             "菜单来自有限的检索候选；相同标题或完全相同食材组合不重复安排，但仍可能有相似菜。",
-        ] + ([] if complete else ["候选不足以填满所有天数；请增加食材、放宽时间或扩大后续检索范围。未自动重复菜谱或放宽条件。"]),
+        ] + ([] if meaningful_inventory else ["目前只有调料或基础烹饪用品，请补充至少一种主要食材后再规划。"])
+          + ([] if complete else ["候选不足以填满所有天数；请增加食材、放宽时间或扩大后续检索范围。未自动重复菜谱或放宽条件。"]),
     }
 
 
@@ -169,6 +168,9 @@ def render_plan(plan):
                       "", "可使用的已有食材：" + ", ".join(meal["matched_ingredients"]), "",
                       "需要补充：" + (", ".join(meal["missing_ingredients"]) or "无（仅按名称）"),
                       "", "做法（来源原文，尚未按单人份调整）：", ""])
+        if meal.get("possible_unlisted_ingredients"):
+            lines.extend(["步骤中疑似提到未列出的食材（仅提示，未自动加入购物清单）："
+                          + ", ".join(meal["possible_unlisted_ingredients"]), ""])
         lines.extend(f"{step}. {instruction}" for step, instruction in enumerate(meal["instructions"], 1))
         lines.extend(["", "来源链接（构造地址，未逐条核验）：" + meal["source_url"]])
     if plan["unfilled_days"]:

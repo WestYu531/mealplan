@@ -5,6 +5,7 @@ import math
 from .data_prep import normalized_text
 from .planning import ingredient_types, make_meal, summarize_meals, validate_request
 from .retrieval import canonical, search
+from .menu_quality import POLICY_VERSION, non_meal_reason, preference_key, substantive_types, exceeds_time_evidence
 
 
 def validate_saved_plan(plan, aliases):
@@ -84,9 +85,6 @@ def replace_from_candidates(plan, day, candidates, aliases):
         banned_ids.update([item["old_recipe_id"], item["new_recipe_id"]])
     banned_titles = {normalized_text(meal["title"]) for meal in plan["meals"]}
     banned_sets = {frozenset(ingredient_types(meal, aliases)) for meal in plan["meals"]}
-    covered = set().union(*(ingredient_types(meal, aliases) & available for meal in other_meals))
-    other_summary = summarize_meals(other_meals, inventory, aliases)
-    other_shopping = {item["ingredient"] for item in other_summary["shopping_list"]}
     options, seen = [], set()
     for candidate in candidates:
         identifier = candidate["recipe_id"]
@@ -95,16 +93,16 @@ def replace_from_candidates(plan, day, candidates, aliases):
         seen.add(identifier)
         types = ingredient_types(candidate, aliases)
         minutes = candidate["total_minutes"]
-        if not types & available or normalized_text(candidate["title"]) in banned_titles or frozenset(types) in banned_sets:
+        if (not types & substantive_types(available) or non_meal_reason(candidate)
+                or normalized_text(candidate["title"]) in banned_titles or frozenset(types) in banned_sets):
             continue
         if minutes is not None and (not math.isfinite(minutes) or minutes < 0):
             continue
         if plan["max_minutes"] is not None and (minutes is None or minutes > plan["max_minutes"]):
             continue
-        missing = types - available
-        score = (-len((types & available) - covered), -len(types & available),
-                 len(missing - other_shopping), len(missing),
-                 minutes if minutes is not None else math.inf, identifier)
+        if exceeds_time_evidence(candidate, plan["max_minutes"]):
+            continue
+        score = preference_key(candidate, inventory, other_meals, aliases)
         options.append((score, candidate))
     if not options:
         return {"status": "no_alternative", "day": day, "plan": copy.deepcopy(plan), "change": None,
@@ -112,6 +110,7 @@ def replace_from_candidates(plan, day, candidates, aliases):
                 "message": "本次候选中没有符合原条件的新菜，原菜单和购物清单保持不变。"}
     chosen = min(options, key=lambda item: item[0])[1]
     updated = copy.deepcopy(plan)
+    updated["selection_policy"] = POLICY_VERSION
     for position, meal in enumerate(updated["meals"]):
         if meal["day"] == day:
             updated["meals"][position] = make_meal(chosen, day, inventory, aliases)

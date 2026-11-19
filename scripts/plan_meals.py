@@ -6,26 +6,12 @@ import json
 from pathlib import Path
 import sqlite3
 import sys
-import tempfile
-import os
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from meal_agent.planning import plan_lunches, render_plan
 from meal_agent.retrieval import check_index, load_aliases, open_index, parse_ingredients
-
-
-def save_plan(plan, destination):
-    """Publish both files together; never overwrite a previous plan directory."""
-    destination = Path(destination)
-    if destination.exists():
-        raise FileExistsError(f"Output directory already exists: {destination}; choose a new --save-dir")
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".meal-plan-", dir=destination.parent) as staging:
-        stage = Path(staging)
-        (stage / "meal-plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
-        (stage / "meal-plan.md").write_text(render_plan(plan), encoding="utf-8")
-        os.rename(stage, destination)
+from meal_agent.storage import save_plan
 
 
 def main():

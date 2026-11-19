@@ -1,0 +1,25 @@
+{
+  "scope": "Deterministic tool/conversation acceptance with authored intent fields; not live NLP accuracy",
+  "cases": [
+    {"id":"A01","turns":[{"text":"鸡胸肉、西兰花、鸡蛋，三天午餐，30分钟以内","intent":{"intent":"plan","ingredients":["chicken breast","broccoli","egg"],"days":3,"max_minutes":30},"expect":"planned","expect_filled":true}]},
+    {"id":"A02","turns":[{"text":"我有鸡胸肉和西兰花","intent":{"intent":"plan","ingredients":["chicken breast","broccoli"]},"expect":"clarification"},{"text":"安排三天，30分钟以内","intent":{"intent":"plan","days":3,"max_minutes":30},"expect":"planned","expect_filled":true}]},
+    {"id":"A03","turns":[{"text":"帮我安排三天午餐","intent":{"intent":"plan","days":3},"expect":"clarification"},{"text":"我有鸡蛋和番茄","intent":{"intent":"plan","ingredients":["egg","tomato"]},"expect":"planned","expect_filled":true}]},
+    {"id":"A04","base":true,"turns":[{"text":"第二天换一道菜","intent":{"intent":"replace","replace_day":2},"expect":"replaced"}]},
+    {"id":"A05","base":true,"turns":[{"text":"第二天换一道菜","intent":{"intent":"replace","replace_day":2},"expect":"replaced"},{"text":"第二天再换一次","intent":{"intent":"replace","replace_day":2},"expect":"replaced"}]},
+    {"id":"A06","base":true,"turns":[{"text":"换一道菜","intent":{"intent":"replace"},"expect":"clarification"},{"text":"第二天","intent":{"intent":"replace","replace_day":2},"expect":"replaced"}]},
+    {"id":"A07","base":true,"turns":[{"text":"第九天换菜","intent":{"intent":"replace","replace_day":9},"expect":"clarification"}]},
+    {"id":"A08","base":true,"turns":[{"text":"按减脂热量重新规划","intent":{"intent":"plan","unsupported_constraints":["减脂热量目标"]},"expect":"unsupported"},{"text":"三天就行","intent":{"intent":"plan","days":3},"expect":"unsupported"}]},
+    {"id":"A09","base":true,"turns":[{"text":"按减脂热量重新规划","intent":{"intent":"plan","unsupported_constraints":["减脂热量目标"]},"expect":"unsupported"},{"text":"先不考虑热量，只按食材规划","intent":{"intent":"plan","drop_unsupported_constraints":true},"expect":"planned","expect_filled":true}]},
+    {"id":"A10","turns":[{"text":"只有盐和橄榄油，安排三天","intent":{"intent":"plan","ingredients":["salt","olive oil"],"days":3},"expect":"clarification"}]},
+    {"id":"A11","turns":[{"text":"鸡蛋和未知食材，安排三天","intent":{"intent":"plan","ingredients":["egg","not-a-food-123"],"days":3},"expect":"clarification"},{"text":"从库存列表中移除未知食材，只保留鸡蛋","intent":{"intent":"plan","ingredients":["egg"]},"expect":"planned","expect_filled":true}]},
+    {"id":"A12","turns":[{"text":"鸡蛋番茄安排八天","intent":{"intent":"plan","ingredients":["egg","tomato"],"days":8},"expect":"clarification"}]},
+    {"id":"A13","turns":[{"text":"鸡蛋番茄三天，负五分钟","intent":{"intent":"plan","ingredients":["egg","tomato"],"days":3,"max_minutes":-5},"expect":"clarification"}]},
+    {"id":"A14","turns":[{"text":"鸡蛋番茄三天，给两个人吃","intent":{"intent":"plan","ingredients":["egg","tomato"],"days":3,"people":2},"expect":"unsupported"},{"text":"先按一人午餐做","intent":{"intent":"plan","people":1,"meal_type":"lunch"},"expect":"planned","expect_filled":true}]},
+    {"id":"A15","turns":[{"text":"鸡蛋番茄安排三天早晚餐","intent":{"intent":"plan","ingredients":["egg","tomato"],"days":3,"meal_type":"other"},"expect":"unsupported"},{"text":"改成只安排午餐","intent":{"intent":"plan","meal_type":"lunch"},"expect":"planned","expect_filled":true}]},
+    {"id":"A16","base":true,"turns":[{"text":"重新规划，不限时间","intent":{"intent":"plan","clear_time_limit":true},"expect":"planned","expect_filled":true}]},
+    {"id":"A17","base":true,"turns":[{"text":"查看菜单并保证不含花生","intent":{"intent":"show","unsupported_constraints":["保证不含花生"]},"expect":"unsupported"}]},
+    {"id":"A18","base":true,"turns":[{"text":"第二天换菜，同时时间改成60分钟","intent":{"intent":"replace","replace_day":2,"max_minutes":60},"expect":"clarification"}]},
+    {"id":"A19","turns":[{"text":"帮我换第二天","intent":{"intent":"replace","replace_day":2},"expect":"clarification"}]},
+    {"id":"A20","base":true,"turns":[{"text":"查看当前菜单和购物清单","intent":{"intent":"show"},"expect":"shown"}]}
+  ]
+}

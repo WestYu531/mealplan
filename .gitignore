@@ -11,3 +11,4 @@ data/processed/*
 indexes/*
 !.gitkeep
 docs/environment-check.json
+.streamlit/secrets.toml

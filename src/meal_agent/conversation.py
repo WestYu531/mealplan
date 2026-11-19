@@ -5,6 +5,7 @@ from .intent import validate_intent
 from .planning import plan_lunches
 from .replacement import replace_lunch
 from .retrieval import canonical
+from .menu_quality import substantive_types
 
 
 def new_state():
@@ -86,6 +87,8 @@ def handle_intent(connection, state, intent, aliases):
         missing.append("请给出大于 0 的时间上限，或说明不限时间")
     if missing:
         return result("clarification", "；".join(missing) + "？当前按一人午餐草案处理。")
+    if not substantive_types(slots["ingredients"]):
+        return result("clarification", "目前只有调料或基础烹饪用品。请补充至少一种主要食材，例如鸡蛋、豆腐或蔬菜，再安排午餐。")
     unknown = [name for name in slots["ingredients"] if not connection.execute("SELECT 1 FROM ingredients WHERE name=?", (name,)).fetchone()]
     if unknown:
         return result("clarification", "以下食材名称暂时没有精确匹配：" + "、".join(unknown) + "。请换一种具体名称，或明确说从库存列表中移除这些项；我不会自动忽略。")

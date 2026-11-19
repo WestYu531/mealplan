@@ -4,7 +4,29 @@ CS 6120 Natural Language Processing 四人课程项目。
 
 通过对话了解用户的食材库存、饮食偏好、营养目标和时间安排，检索真实食谱，生成可修改的多日饮食与备餐计划。
 
-> 当前状态：已完成数据清洗、食材检索、多日午餐候选计划、单日换菜、购物清单重算和自然语言终端对话。Google 模型理解需求，本地工具生成和修改菜单。聊天网页仍待实现。
+> 当前状态：已完成数据清洗、食材检索、多日午餐候选计划、单日换菜、购物清单重算、自然语言对话和本地网页。Google 模型理解需求，本地工具生成和修改菜单；尚未部署到公网。
+
+## 启动网页
+
+完成下方的数据下载、清洗、索引和个人 Google 配置后：
+
+```bash
+source .venv/bin/activate
+python -m pip install -r requirements-ui.txt
+python -m streamlit run app.py
+```
+
+在浏览器打开 `http://127.0.0.1:8501`。网页包含对话、每日菜单、换菜按钮、可勾选购物清单和导出。先点击“试用三天午餐”可在不调用模型的情况下测试完整流程。普通文字会调用 Google 模型并可能计费。页面会恢复同一网址里的本地会话；详见 [网页使用说明](docs/web-interface.md)。
+
+## 验收与菜单质量
+
+规划和换菜已增加 `quality-1` 规则：至少匹配一种非基础调料食材，过滤明确配菜/腌料标题，综合考虑已用食材、菜型重复与补购负担，并提示部分步骤疑似漏列食材。明确单步耗时超过用户上限的候选会排除。规则不保证完整午餐，也不会自动猜补来源食材或购买数量；部分输入的补购种类仍可能增加。新规则只作用于新生成或新换入的菜。
+
+```bash
+python scripts/evaluate_acceptance.py
+```
+
+20 个人工编写意图的自动流程案例使用真实食谱库，不调用模型；它们不代表自然语言识别准确率。报告输出到被 Git 忽略的 `data/processed/evaluation/`。四人分工、人工评估和当前限制见 [验收说明](docs/acceptance.md)。
 
 ## 项目目标
 
@@ -183,7 +205,8 @@ mealplan/
 ├── requirements-retrieval.txt
 ├── scripts/
 │   └── check_environment.py
-├── src/meal_agent/       # 清洗、检索、规则规划、换菜和结构化对话
+├── app.py                # 本地 Streamlit 网页
+├── src/meal_agent/       # 清洗、检索、规划、换菜、对话及共用保存接口
 ├── data/
 │   ├── README.md
 │   ├── raw/             # 本地原始数据
