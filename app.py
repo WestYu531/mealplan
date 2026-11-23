@@ -17,6 +17,7 @@ from meal_agent.planning import render_plan
 from meal_agent.retrieval import check_index, load_aliases, open_index
 from meal_agent.service import execute_turn
 from meal_agent.storage import load_session, save_session, session_path
+from meal_agent.quantified import load_catalog
 
 # The optional override lets UI tests use an isolated tiny dataset.
 ROOT = Path(os.environ.get("MEALPLAN_PROJECT_ROOT", SOURCE_ROOT))
@@ -91,6 +92,8 @@ def run_action(text, connection, aliases, name, direct_intent=None):
         for ingredient in old - new:
             st.session_state.pop(checkbox_key(name, ingredient), None)
     st.session_state["meal_state"] = after
+    if outcome.get("quantity_changed"):
+        st.query_params["qplan"]=after["quantity_plan_id"]
     kind = "success" if outcome["status"] in ["planned", "replaced", "shown"] else "warning"
     message = outcome["message"]
     if outcome["status"] == "replaced":
@@ -123,7 +126,7 @@ def render_sidebar(name, aliases):
         st.code(name, language=None)
         st.divider()
         st.markdown("**当前支持**")
-        st.write("一人午餐 · 1–7 天\n\n按食材规划 · 单日换菜\n\n合并购物清单 · 保存与导出")
+        st.write("一人午餐\n\n种类规划 1–7 天 · 数量规划 1–3 天\n\n单日换菜 · 采购汇总 · 保存与导出")
         st.caption("菜单是候选草案，未核验营养与精确份量。普通文字会发送给 Google 模型并可能计费；换菜按钮、购物勾选和导出不调用模型。")
 
 
@@ -145,7 +148,7 @@ def render_chat(connection, aliases, name):
     if st.button("试用三天午餐", key="try_example", width="stretch",
                  help="使用鸡胸肉、西兰花、鸡蛋，来源时间上限为 30 分钟；不调用模型。"):
         intent = empty_intent("plan")
-        intent.update(ingredients=["chicken breast", "broccoli", "egg"], days=3, max_minutes=30)
+        intent.update(ingredients=["chicken breast", "broccoli", "egg"], days=3, max_minutes=30,planning_mode="types")
         run_action("用鸡胸肉、西兰花、鸡蛋试做三天午餐，30分钟以内。", connection, aliases, name, intent)
         st.rerun()
     st.caption("示例按钮不调用模型。对话只显示最近几轮，菜单会随修改保留。")
@@ -257,6 +260,16 @@ def main():
     st.markdown("**MEALPLAN　/　午餐规划助手**")
     st.title("这几天的午餐，一起安排好。")
     st.caption("用好已有食材，随时换一道菜，把需要买的东西放进同一张清单。")
+    workspace = st.radio("规划方式", ["对话规划", "份量与营养（试用）"],
+                         index=1 if st.query_params.get("mode") == "quantified" else 0,
+                         horizontal=True, key="planning_workspace")
+    if workspace == "份量与营养（试用）":
+        st.query_params["mode"] = "quantified"
+        from meal_agent.quantified_ui import render_quantified_workspace
+        render_quantified_workspace(ROOT)
+        return
+    if "mode" in st.query_params:
+        del st.query_params["mode"]
     try:
         aliases = load_aliases(ROOT / "config/ingredient_aliases.json", ROOT / "config/retrieval_aliases.json")
     except (OSError, ValueError):
@@ -284,11 +297,15 @@ def main():
     try:
         connection = open_index(ROOT / "indexes/recipes.sqlite")
     except sqlite3.Error:
-        st.error("还没有可用的食谱索引。请先按 README 完成数据下载、清洗和索引建立。")
-        return
+        if st.session_state["meal_state"].get("active_mode")=="quantified":
+            connection=None
+        else:
+            st.error("还没有可用的食谱索引。请先按 README 完成数据下载、清洗和索引建立。")
+            return
     try:
         try:
-            check_index(connection, ROOT / "data/processed/foodcom/recipes_lunch.parquet", aliases)
+            if connection is not None:
+                check_index(connection, ROOT / "data/processed/foodcom/recipes_lunch.parquet", aliases)
         except (OSError, ValueError, sqlite3.Error):
             st.error("食谱数据与索引不一致，请先重新建立索引，再回来规划。")
             return
@@ -301,7 +318,32 @@ def main():
         if change:
             with st.expander(f"本次修改：第 {change['day']} 天", expanded=True):
                 st.write(change["old_title"] + " → " + change["new_title"])
-                st.caption("购物新增：" + ("、".join(change["shopping_added"]) or "无") + "　|　购物移除：" + ("、".join(change["shopping_removed"]) or "无"))
+                if "purchase_delta_g" in change:
+                    catalog=load_catalog(ROOT/"data/verified/quantified_catalog.json")
+                    st.caption("待补数量变化："+("、".join(catalog["foods"][key]["label"]+" "+value+" g" for key,value in change["purchase_delta_g"].items()) or "无变化"))
+                else:
+                    st.caption("购物新增：" + ("、".join(change["shopping_added"]) or "无") + "　|　购物移除：" + ("、".join(change["shopping_removed"]) or "无"))
+        if state.get("active_mode")=="quantified":
+            st.info("当前使用带数量的库存和每餐目标计算。修改只更新你明确提到的条件；生/干重量不清楚时先确认。")
+            left,right=st.columns([1,2],gap="large")
+            with left:
+                render_chat(connection,aliases,name)
+            with right:
+                pending=state.get("quantity_pending")
+                if pending and pending.get("questions"):
+                    st.warning("待确认："+"；".join(pending["questions"]))
+                if state.get("quantity_plan"):
+                    from meal_agent.quantified_ui import render_quantified_result
+                    catalog=load_catalog(ROOT/"data/verified/quantified_catalog.json")
+                    def swap(day):
+                        intent=empty_intent("replace")
+                        intent.update(replace_day=day,planning_mode="quantified")
+                        run_action(f"替换第{day}天午餐，保留原数量和目标。",connection,aliases,name,intent)
+                    render_quantified_result(ROOT,catalog,state["quantity_plan"],on_replace=swap,key_prefix="chatq",
+                                             replacement_paused=bool(pending and pending.get("action")!="replace"))
+                else:
+                    st.info("先补齐左侧问题，数量菜单、营养估算和采购克数会显示在这里。此前保存的菜单没有被覆盖。")
+            return
         if plan:
             a, b, c, d = st.columns(4)
             a.metric("午餐安排", f"{plan['planned_days']} / {plan['requested_days']} 天")
@@ -324,7 +366,8 @@ def main():
         with shopping_column:
             render_shopping(plan, name)
     finally:
-        connection.close()
+        if connection is not None:
+            connection.close()
 
 
 if __name__ == "__main__":

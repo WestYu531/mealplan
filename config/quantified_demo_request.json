@@ -1,0 +1,13 @@
+{
+  "days": 3,
+  "inventory": [
+    {"ingredient":"chicken_breast_raw","quantity":500,"unit":"g"},
+    {"ingredient":"brown_rice_dry","quantity":300,"unit":"g"},
+    {"ingredient":"broccoli_raw","quantity":500,"unit":"g"},
+    {"ingredient":"carrot_raw","quantity":300,"unit":"g"}
+  ],
+  "targets": {"energy_kcal":{"min":450,"max":750},"protein_g":{"min":30}},
+  "require_meat": true,
+  "excluded": [],
+  "allow_portion_adjustment": true
+}

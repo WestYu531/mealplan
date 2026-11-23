@@ -21,7 +21,8 @@ def unsupported_labels(constraints):
 
 
 def new_state():
-    return {"schema_version": "1.0", "plan": None, "pending": None, "messages": [], "plan_path": None}
+    return {"schema_version": "1.0", "plan": None, "pending": None, "messages": [], "plan_path": None,
+            "active_mode":"types","quantity_plan":None,"quantity_pending":None,"quantity_plan_path":None}
 
 
 def handle_intent(connection, state, intent, aliases):

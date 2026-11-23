@@ -10,6 +10,8 @@ source .venv/bin/activate
 python -m streamlit run app.py
 ```
 
+“对话规划”现已支持带克数的库存、口径追问、数量修改、天数修改与换菜重算；进入数量模式后，右侧显示原料克数、营养估算与采购表。原来的大库种类检索保留。表单“份量与营养（试用）”也可点“用对话继续修改”，不必重输库存和目标，详见 [数量对话](quantity-conversation.md)。
+
 浏览器打开 `http://127.0.0.1:8501`。终端需保持运行，按 Ctrl+C 停止。若端口已被其他应用占用，可加 `--server.port 8502`，然后访问相应端口。新组员先安装 `python -m pip install -r requirements-ui.txt`，按 README 下载数据、清洗、建立索引；自然语言对话还需要自己的 Google Cloud 配置和 ADC 登录。
 
 当前仅在本机 `127.0.0.1` 上运行，不包含公网部署、用户登录或跨设备同步。`.streamlit/config.toml` 固定本地监听地址、端口、浅色主题并关闭框架使用统计。若从其他工作目录启动，请先切换至项目根目录，以应用这些配置。

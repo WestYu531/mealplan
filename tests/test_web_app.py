@@ -232,6 +232,55 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual(len(app.chat_input), 0)
         self.mock_model.assert_not_called()
 
+    def test_quantity_chat_confirm_update_day_swap_and_restore(self):
+        import json
+        from meal_agent.intent import empty_quantity
+        from quantified_fixture import catalog_fixture
+        folder=self.root/"data/verified"
+        folder.mkdir(parents=True)
+        (folder/"quantified_catalog.json").write_text(json.dumps(catalog_fixture()))
+        q=empty_quantity()
+        q.update(inventory_mode="set",require_meat=True,items=[
+            {"ingredient":key,"operation":"set","quantity":amount,"unit":"g","state":None,"basis_confirmed":False,"replaces":None}
+            for key,amount in [("chicken_breast_raw","500"),("brown_rice_dry","300"),("broccoli_raw","500")]])
+        parsed=empty_intent("plan")
+        parsed.update(planning_mode="quantified",quantity=q,ingredient_context="inventory",days=3)
+        self.mock_model.side_effect=None
+        self.mock_model.return_value=(parsed,{"total_tokens":20})
+        app=self.app()
+        app.chat_input[0].set_value("我有500克鸡胸肉、300克糙米和500克西兰花，安排三天，每餐有肉").run()
+        self.assert_no_exception(app)
+        self.assertEqual(app.session_state["meal_state"]["active_mode"],"quantified")
+        self.assertIsNone(app.session_state["meal_state"]["quantity_plan"])
+        confirmed=empty_intent("plan")
+        confirmed["quantity"]={**empty_quantity(),"confirm_requested_basis":True}
+        self.mock_model.return_value=(confirmed,{"total_tokens":20})
+        app.chat_input[0].set_value("对，都是上面说的生干可食重量").run()
+        self.assert_no_exception(app)
+        self.assertEqual(len(app.session_state["meal_state"]["quantity_plan"]["meals"]),3)
+        revised=empty_intent("plan")
+        revised["days"]=2
+        self.mock_model.return_value=(revised,{"total_tokens":20})
+        app.chat_input[0].set_value("改成两天").run()
+        self.assert_no_exception(app)
+        before=copy.deepcopy(app.session_state["meal_state"]["quantity_plan"])
+        self.assertEqual(before["request"]["days"],2)
+        self.assertTrue(before["request"]["require_meat"])
+        app.button(key="chatq_replace_2").click().run()
+        self.assert_no_exception(app)
+        after=app.session_state["meal_state"]["quantity_plan"]
+        self.assertNotEqual(before["meals"][1]["recipe_id"],after["meals"][1]["recipe_id"])
+        self.assertEqual(before["meals"][0]["nutrition"],after["meals"][0]["nutrition"])
+        self.assertEqual(self.mock_model.call_count,3)
+        app.run()
+        self.assertEqual(self.mock_model.call_count,3)
+        name=app.session_state["active_session"]
+        restored=self.AppTest.from_file(str(ROOT/"app.py"),default_timeout=20)
+        restored.query_params["session"]=name
+        restored.run()
+        self.assert_no_exception(restored)
+        self.assertEqual(restored.session_state["meal_state"]["quantity_plan"],after)
+
 
 if __name__ == "__main__":
     unittest.main()

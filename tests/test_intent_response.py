@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from meal_agent.intent import decode_response, empty_intent, GeminiIntentParser, IntentResponseError
+from meal_agent.intent import decode_response, empty_intent, GeminiIntentParser, IntentResponseError,empty_quantity,wire_schema,INTENT_SCHEMA,validate_intent
 from meal_agent.conversation import new_state
 
 
@@ -34,6 +34,15 @@ class IntentResponseTests(unittest.TestCase):
         for raw in [duplicate, text.replace('"max_minutes": null', '"max_minutes": NaN')]:
             with self.assertRaises(IntentResponseError):
                 decode_response(raw, "STOP")
+
+    def test_wire_schema_complexity_is_reduced_but_local_array_limits_remain(self):
+        self.assertNotIn("maxItems",json.dumps(wire_schema(INTENT_SCHEMA)))
+        parsed=empty_intent("plan")
+        parsed["quantity"]={**empty_quantity(),"items":[
+            {"ingredient":"鸡胸肉","operation":"set","quantity":"500","unit":"g","state":None,"basis_confirmed":False,"replaces":None}
+            for _ in range(21)]}
+        with self.assertRaises(ValueError):
+            validate_intent(parsed)
 
     def test_sdk_failure_is_one_request_and_output_budget_is_explicit(self):
         try:

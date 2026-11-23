@@ -1,0 +1,14 @@
+{
+  "chicken_breast_raw": {"label":"鸡胸肉（生、去皮去骨）","aliases":["鸡胸肉"],"fdc_id":2646170,"state":"raw","group":"poultry"},
+  "chicken_thigh_raw": {"label":"鸡腿肉（生、去皮去骨）","aliases":["鸡腿肉"],"fdc_id":2646171,"state":"raw","group":"poultry"},
+  "beef_ground_raw": {"label":"牛肉末（生，来源标称90%瘦肉）","aliases":["牛肉末"],"fdc_id":2514743,"state":"raw","group":"beef"},
+  "brown_rice_dry": {"label":"长粒糙米（干）","aliases":["糙米"],"fdc_id":2512380,"state":"dry","group":"grain"},
+  "white_rice_dry": {"label":"长粒白米（干）","aliases":["白米","大米"],"fdc_id":2512381,"state":"dry","group":"grain"},
+  "pasta_dry": {"label":"强化小麦意大利面（干）","aliases":["干意面"],"fdc_id":2758998,"state":"dry","group":"grain"},
+  "broccoli_raw": {"label":"西兰花（生）","aliases":["西兰花"],"fdc_id":747447,"state":"raw","group":"vegetable"},
+  "carrot_raw": {"label":"胡萝卜（生，可食部分）","aliases":["胡萝卜"],"fdc_id":2258586,"state":"raw","group":"vegetable"},
+  "tomato_grape_raw": {"label":"葡萄型小番茄（生）","aliases":["小番茄"],"fdc_id":321360,"state":"raw","group":"vegetable"},
+  "onion_raw": {"label":"黄洋葱（生，可食部分）","aliases":["黄洋葱"],"fdc_id":790646,"state":"raw","group":"vegetable"},
+  "potato_raw": {"label":"褐皮土豆（生、去皮）","aliases":["去皮土豆"],"fdc_id":2346401,"state":"raw","group":"vegetable"},
+  "lentils_dry": {"label":"小扁豆（干）","aliases":["干小扁豆"],"fdc_id":2644283,"state":"dry","group":"legume"}
+}

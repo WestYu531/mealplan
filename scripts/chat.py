@@ -20,10 +20,15 @@ def process_turn(text, state, parser, connection, aliases, session_path):
     outcome = execute_turn(text, state, parser, connection, aliases, ROOT, session_path)
     next_state = outcome["state"]
     print("\n助手：" + outcome["message"])
-    if outcome["plan_changed"] or outcome["status"] == "shown":
-        print(render_plan(next_state["plan"]))
-        if next_state["plan_path"]:
-            print("计划文件：" + next_state["plan_path"])
+    if outcome["plan_changed"] or outcome.get("quantity_changed") or outcome["status"] == "shown":
+        if next_state.get("active_mode")=="quantified" and next_state.get("quantity_plan"):
+            from meal_agent.quantified import load_catalog,render_quantified
+            print(render_quantified(next_state["quantity_plan"],load_catalog(ROOT/"data/verified/quantified_catalog.json")))
+            print("计划文件："+next_state.get("quantity_plan_path",""))
+        else:
+            print(render_plan(next_state["plan"]))
+            if next_state["plan_path"]:
+                print("计划文件：" + next_state["plan_path"])
     if outcome["usage"]:
         print(f"本轮模型 token 用量：{outcome['usage']['total_tokens']}", file=sys.stderr)
     return next_state, outcome["status"]

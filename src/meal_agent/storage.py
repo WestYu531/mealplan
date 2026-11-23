@@ -42,6 +42,12 @@ def load_session(path, aliases):
         raise ValueError("会话文件格式不正确，请使用新的会话名称。")
     if state["plan"] is not None:
         validate_saved_plan(state["plan"], aliases)
+    if state.get("active_mode","types") not in ["types","quantified"] or state.get("quantity_pending") is not None and not isinstance(state["quantity_pending"],dict):
+        raise ValueError("数量会话状态不正确，请使用新会话名称。")
+    if state.get("quantity_plan") is not None:
+        from .quantified import load_catalog,validate_plan
+        catalog=load_catalog(path.parents[3]/"data/verified/quantified_catalog.json")
+        validate_plan(state["quantity_plan"],catalog)
     return state
 
 

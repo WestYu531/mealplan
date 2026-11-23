@@ -8,6 +8,7 @@ __pycache__/
 .pytest_cache/
 data/raw/*
 data/processed/*
+data/verified/*
 indexes/*
 !.gitkeep
 docs/environment-check.json

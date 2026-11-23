@@ -1,0 +1,320 @@
+"""Source-backed gram calculations and a bounded, exhaustive lunch planner.
+
+All arithmetic uses Decimal. Nutrition is a raw/dry input estimate, not an
+analysis of the cooked meal. No unit, cooking yield, target or stock is guessed.
+"""
+import copy
+from decimal import Decimal, InvalidOperation
+import hashlib
+import itertools
+import json
+from pathlib import Path
+import re
+
+MACROS = ("energy_kcal", "protein_g", "fat_g", "carbohydrate_g")
+MEAT_GROUPS = {"poultry", "beef"}
+FACTORS = ("0.75", "1", "1.25", "1.5")
+
+
+def number(value):
+    if isinstance(value, bool) or value is None:
+        raise ValueError("数量必须是有限数字，不能用缺失值或布尔值。")
+    try:
+        result = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError("数量或营养目标不是有效数字。") from exc
+    if not result.is_finite():
+        raise ValueError("不支持 NaN 或无穷数量。")
+    return result
+
+
+def text_number(value):
+    return format(value.normalize(), "f") if value else "0"
+
+
+def catalog_digest(catalog):
+    payload = {key: value for key, value in catalog.items() if key != "catalog_sha256"}
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def validate_catalog(catalog):
+    if catalog.get("schema_version") != "quantified-1" or catalog.get("catalog_sha256") != catalog_digest(catalog):
+        raise ValueError("可计算食谱库的版本或校验值不一致，请重新构建。")
+    foods = catalog["foods"]
+    if not foods:
+        raise ValueError("食材库为空。")
+    names = {}
+    for identifier, food in foods.items():
+        if food["state"] not in ["raw", "dry"] or food["fdc_id"] <= 0:
+            raise ValueError("食材状态或来源编号不明确。")
+        for macro in MACROS:
+            if number(food["per_100g"][macro]) < 0:
+                raise ValueError("来源营养值不能为负。")
+        for name in [identifier, food["label"], *food.get("aliases", [])]:
+            key = name.strip().casefold()
+            if key in names and names[key] != identifier:
+                raise ValueError("食材别名存在歧义。")
+            names[key] = identifier
+    seen = set()
+    for recipe in catalog["recipes"]:
+        if recipe["id"] in seen or not recipe["title"] or not recipe["steps"] or not recipe["ingredients"]:
+            raise ValueError("食谱编号重复或内容不完整。")
+        seen.add(recipe["id"])
+        if number(recipe["base_servings"]) <= 0:
+            raise ValueError("食谱基础份数必须大于零。")
+        for identifier, grams in recipe["ingredients"].items():
+            if identifier not in foods or number(grams) <= 0:
+                raise ValueError("食谱含未知食材或无效克数。")
+    return catalog
+
+
+def load_catalog(path):
+    return validate_catalog(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def food_id(name, catalog):
+    key = str(name).strip().casefold()
+    for identifier, food in catalog["foods"].items():
+        if key in [str(item).strip().casefold() for item in [identifier, food["label"], *food.get("aliases", [])]]:
+            return identifier
+    raise ValueError(f"尚未核对这个具体食材：{name}。请使用食材目录中的生/干食材，不能把熟饭或整只带骨鸡腿直接换算。")
+
+
+def grams(quantity, unit):
+    multipliers = {"g": Decimal(1), "克": Decimal(1), "kg": Decimal(1000), "千克": Decimal(1000), "公斤": Decimal(1000)}
+    factor = multipliers.get(str(unit).strip().casefold())
+    if factor is None:
+        raise ValueError("目前仅支持 g、kg、克、千克；个、杯、汤匙、毫升没有可靠换算，不能猜成克。")
+    amount = number(quantity) * factor
+    if amount < 0:
+        raise ValueError("库存数量不能为负。")
+    return amount
+
+
+def parse_inventory_lines(text, catalog):
+    entries = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"(.+?)\s*([0-9]+(?:\.[0-9]+)?)\s*(kg|g|千克|公斤|克)", line.strip(), re.IGNORECASE)
+        if not match:
+            raise ValueError("库存请每行填写“食材名称 数量 单位”，例如“鸡胸肉 500 g”；不支持按个数猜重量。")
+        entries.append({"ingredient": food_id(match.group(1), catalog), "quantity": match.group(2), "unit": match.group(3)})
+    return entries
+
+
+def validate_request(request, catalog):
+    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment"}:
+        raise ValueError("包含未知规划条件，不能静默忽略。")
+    days = request.get("days", 3)
+    if type(days) is not int or not 1 <= days <= 3:
+        raise ValueError("本轮数量规划支持 1–3 天、每天一人午餐。")
+    for key in ["require_meat", "allow_portion_adjustment"]:
+        if type(request.get(key, False)) is not bool:
+            raise ValueError("筛选条件必须为明确布尔值。")
+    inventory = {}
+    if not isinstance(request.get("inventory", []), list):
+        raise ValueError("库存必须是食材数量列表。")
+    for item in request.get("inventory", []):
+        if not isinstance(item, dict) or set(item) != {"ingredient", "quantity", "unit"}:
+            raise ValueError("每条库存必须明确包含食材、数量和单位，不能附带未支持的生熟换算。")
+        identifier = food_id(item["ingredient"], catalog)
+        inventory[identifier] = inventory.get(identifier, Decimal(0)) + grams(item["quantity"], item["unit"])
+    targets = {}
+    if not isinstance(request.get("targets", {}), dict):
+        raise ValueError("每餐营养目标必须是明确的上下限对象。")
+    for macro, bounds in request.get("targets", {}).items():
+        if macro not in MACROS or not isinstance(bounds, dict) or not bounds or set(bounds) - {"min", "max"}:
+            raise ValueError("只支持明确的每餐能量、蛋白质、脂肪、碳水上下限。")
+        clean = {key: number(value) for key, value in bounds.items()}
+        if any(value < 0 for value in clean.values()) or clean.get("min", Decimal(0)) > clean.get("max", Decimal("Infinity")):
+            raise ValueError("营养上下限必须非负，且下限不能大于上限。")
+        targets[macro] = {key: text_number(value) for key, value in clean.items()}
+    excluded = request.get("excluded", [])
+    if not isinstance(excluded, list):
+        raise ValueError("排除食材必须是列表。")
+    normalized = {"days": days, "inventory": [{"ingredient": identifier, "quantity": text_number(amount), "unit": "g"}
+                  for identifier, amount in sorted(inventory.items())], "targets": targets,
+                  "require_meat": request.get("require_meat", False), "excluded": sorted({food_id(x, catalog) for x in excluded}),
+                  "allow_portion_adjustment": request.get("allow_portion_adjustment", False)}
+    return normalized
+
+
+def scale_recipe(recipe, portion_factor, catalog):
+    factor = number(portion_factor)
+    if factor <= 0:
+        raise ValueError("份量倍率必须大于零。")
+    per_person = factor / number(recipe["base_servings"])
+    quantities = {identifier: number(value) * per_person for identifier, value in recipe["ingredients"].items()}
+    nutrition = {macro: sum((amount * number(catalog["foods"][identifier]["per_100g"][macro]) / 100
+                            for identifier, amount in quantities.items()), Decimal(0)) for macro in MACROS}
+    return {"recipe_id": recipe["id"], "title": recipe["title"], "portion_factor": text_number(factor),
+            "ingredients_g": {key: text_number(value) for key, value in quantities.items()},
+            "nutrition": {key: text_number(value) for key, value in nutrition.items()},
+            "steps": recipe["steps"][:], "contains_meat": any(catalog["foods"][key]["group"] in MEAT_GROUPS for key in quantities)}
+
+
+def meets_targets(meal, targets):
+    return all(("min" not in bounds or number(meal["nutrition"][macro]) >= number(bounds["min"]))
+               and ("max" not in bounds or number(meal["nutrition"][macro]) <= number(bounds["max"]))
+               for macro, bounds in targets.items())
+
+
+def variants(catalog, request):
+    output = {}
+    for recipe in catalog["recipes"]:
+        if set(recipe["ingredients"]) & set(request["excluded"]):
+            continue
+        for factor in FACTORS if request["allow_portion_adjustment"] else ("1",):
+            meal = scale_recipe(recipe, factor, catalog)
+            if (not request["require_meat"] or meal["contains_meat"]) and meets_targets(meal, request["targets"]):
+                output.setdefault(recipe["id"], []).append(meal)
+    return output
+
+
+def summarize(meals, request, catalog):
+    inventory = {item["ingredient"]: number(item["quantity"]) for item in request["inventory"]}
+    required, days = {}, {}
+    for meal in meals:
+        for identifier, value in meal["ingredients_g"].items():
+            required[identifier] = required.get(identifier, Decimal(0)) + number(value)
+            days.setdefault(identifier, []).append(meal["day"])
+    balance = []
+    for identifier in sorted(set(required) | set(inventory)):
+        need, have = required.get(identifier, Decimal(0)), inventory.get(identifier, Decimal(0))
+        balance.append({"ingredient": identifier, "label": catalog["foods"][identifier]["label"],
+                        "required_g": text_number(need), "available_g": text_number(have),
+                        "from_stock_g": text_number(min(need, have)), "purchase_g": text_number(max(need-have, Decimal(0))),
+                        "remaining_g": text_number(max(have-need, Decimal(0))), "needed_on_days": days.get(identifier, [])})
+    nutrition = {macro: text_number(sum((number(meal["nutrition"][macro]) for meal in meals), Decimal(0))) for macro in MACROS}
+    return {"ingredient_balance": balance, "shopping_list": [item for item in balance if number(item["purchase_g"]) > 0],
+            "remaining_inventory": [item for item in balance if number(item["remaining_g"]) > 0], "total_nutrition": nutrition}
+
+
+def make_plan(meals, request, catalog):
+    result = {"schema_version": "quantified-plan-1", "status": "estimated", "catalog_sha256": catalog["catalog_sha256"],
+              "request": copy.deepcopy(request), "meals": copy.deepcopy(meals),
+              "review_status": catalog["review_status"], "calculation_basis": catalog["calculation_basis"],
+              "safety_source": catalog["safety_source"], "inventory_effect": "reservation_only_not_physical_stock_deduction"}
+    result.update(summarize(result["meals"], request, catalog))
+    # Allocate the original stock once, chronologically; purchases fill shortages.
+    remaining = {item["ingredient"]: number(item["quantity"]) for item in request["inventory"]}
+    for meal in sorted(result["meals"], key=lambda item: item["day"]):
+        allocations = []
+        for identifier, value in meal["ingredients_g"].items():
+            need, have = number(value), remaining.get(identifier, Decimal(0))
+            used = min(need, have)
+            remaining[identifier] = have-used
+            allocations.append({"ingredient": identifier, "from_stock_g": text_number(used), "purchase_g": text_number(need-used)})
+        meal["allocation"] = allocations
+    return result
+
+
+def plan_quantified(catalog, request):
+    validate_catalog(catalog)
+    request = validate_request(request, catalog)
+    groups = variants(catalog, request)
+    if len(groups) < request["days"]:
+        return {"status": "infeasible", "message": "当前10道原型食谱及允许份量范围内，符合所有条件的不同食谱不足；没有放宽目标或排除条件。",
+                "eligible_recipes": len(groups), "requested_days": request["days"]}
+    inventory = {item["ingredient"]: number(item["quantity"]) for item in request["inventory"]}
+    best, best_key = None, None
+    for chosen_ids in itertools.combinations(sorted(groups), request["days"]):
+        for chosen in itertools.product(*(groups[key] for key in chosen_ids)):
+            need = {}
+            for meal in chosen:
+                for key, value in meal["ingredients_g"].items():
+                    need[key] = need.get(key, Decimal(0))+number(value)
+            shortages = [max(value-inventory.get(key, Decimal(0)), Decimal(0)) for key, value in need.items()]
+            distance = sum((abs(number(meal["portion_factor"])-1) for meal in chosen), Decimal(0))
+            # Prefer a base portion, then fewer purchase types, then less edible
+            # purchase mass. Mass is NOT price or nutritional adequacy.
+            score = (distance, sum(value > 0 for value in shortages), sum(shortages), chosen_ids,
+                     tuple(meal["portion_factor"] for meal in chosen))
+            if best_key is None or score < best_key:
+                best_key, best = score, chosen
+    meals = [{**copy.deepcopy(meal), "day": day} for day, meal in enumerate(best, 1)]
+    return make_plan(meals, request, catalog)
+
+
+def replace_quantified(catalog, plan, day):
+    validate_catalog(catalog)
+    validate_plan(plan, catalog)
+    if plan.get("schema_version") != "quantified-plan-1" or plan.get("catalog_sha256") != catalog["catalog_sha256"]:
+        raise ValueError("计划与当前营养数据版本不一致，请重新规划，不能混算。")
+    if type(day) is not int or day not in [meal["day"] for meal in plan["meals"]]:
+        raise ValueError("请选择计划中已有的日期。")
+    request = validate_request(plan["request"], catalog)
+    groups = variants(catalog, request)
+    banned = {meal["recipe_id"] for meal in plan["meals"]}
+    for change in plan.get("history", []):
+        banned.update([change["old_recipe_id"], change["new_recipe_id"]])
+    old = next(meal for meal in plan["meals"] if meal["day"] == day)
+    candidates = []
+    for identifier, choices in groups.items():
+        if identifier in banned:
+            continue
+        for choice in choices:
+            meals = [{**copy.deepcopy(choice), "day": day} if meal["day"] == day else copy.deepcopy(meal) for meal in plan["meals"]]
+            revised = make_plan(meals, request, catalog)
+            score = (abs(number(choice["portion_factor"])-1), len(revised["shopping_list"]),
+                     sum((number(item["purchase_g"]) for item in revised["shopping_list"]), Decimal(0)), identifier)
+            candidates.append((score, revised))
+    if not candidates:
+        return {"status": "no_alternative", "plan": copy.deepcopy(plan), "message": "当前条件下没有未用过的替代食谱，原计划保留。"}
+    updated = min(candidates, key=lambda item: item[0])[1]
+    new = next(meal for meal in updated["meals"] if meal["day"] == day)
+    before = {item["ingredient"]: item["purchase_g"] for item in plan["shopping_list"]}
+    after = {item["ingredient"]: item["purchase_g"] for item in updated["shopping_list"]}
+    change = {"day": day, "old_recipe_id": old["recipe_id"], "old_title": old["title"], "new_recipe_id": new["recipe_id"], "new_title": new["title"],
+              "purchase_delta_g": {key: text_number(number(after.get(key, 0))-number(before.get(key, 0))) for key in sorted(set(before)|set(after))
+                                   if number(after.get(key, 0)) != number(before.get(key, 0))}}
+    updated["history"] = [*copy.deepcopy(plan.get("history", [])), change]
+    return {"status": "replaced", "plan": updated, "change": change}
+
+
+def validate_plan(plan, catalog):
+    if (not isinstance(plan, dict) or plan.get("status") != "estimated"
+            or plan.get("schema_version") != "quantified-plan-1" or plan.get("catalog_sha256") != catalog["catalog_sha256"]):
+        raise ValueError("计划与当前营养数据版本不一致，请重新规划。")
+    request = validate_request(plan["request"], catalog)
+    meals = plan["meals"]
+    if (len(meals) != request["days"] or sorted(meal["day"] for meal in meals) != list(range(1, request["days"]+1))
+            or len({meal["recipe_id"] for meal in meals}) != len(meals)):
+        raise ValueError("计划日期或食谱重复/缺失。")
+    recipes = {recipe["id"]: recipe for recipe in catalog["recipes"]}
+    for meal in meals:
+        if meal["recipe_id"] not in recipes or meal["portion_factor"] not in (FACTORS if request["allow_portion_adjustment"] else ("1",)):
+            raise ValueError("计划含未知食谱或不允许的份量。")
+        expected = scale_recipe(recipes[meal["recipe_id"]], meal["portion_factor"], catalog)
+        if any(meal.get(key) != value for key, value in expected.items()):
+            raise ValueError("计划中的食材、营养或步骤已与来源不一致。")
+        if (not meets_targets(meal, request["targets"]) or set(meal["ingredients_g"]) & set(request["excluded"])
+                or request["require_meat"] and not meal["contains_meat"]):
+            raise ValueError("保存计划违反了已确认条件。")
+    expected = make_plan(meals, request, catalog)
+    for key in ["ingredient_balance", "shopping_list", "remaining_inventory", "total_nutrition", "meals"]:
+        if expected[key] != plan[key]:
+            raise ValueError("保存计划的库存分配或汇总不一致。")
+    return plan
+
+
+def render_quantified(plan, catalog):
+    if plan["status"] != "estimated":
+        return plan["message"]
+    lines = ["# 三天内午餐：份量与营养计算原型", "", "本项目自编配方；未完成厨房实测或营养师审核。营养为生/干投入估算，不是熟食实测值。",
+             "购买量是可食部分需求克数，不是带皮带骨毛重或包装购买规格；库存仅做计划预留。", ""]
+    for meal in plan["meals"]:
+        lines += [f"## 第 {meal['day']} 天：{meal['title']}", "", f"基础份量倍率：{meal['portion_factor']}；每餐营养估算：" +
+                  "，".join(f"{key}={value}" for key, value in meal["nutrition"].items()), ""]
+        lines += [f"- {catalog['foods'][key]['label']}：{value} g" for key, value in meal["ingredients_g"].items()]
+        lines += [""] + [f"{i}. {step}" for i, step in enumerate(meal["steps"], 1)] + [""]
+    lines += ["## 采购与库存", "", "| 食材 | 所需g | 已有g | 使用库存g | 待补g | 剩余g |", "| --- | --- | --- | --- | --- | --- |"]
+    for item in plan["ingredient_balance"]:
+        lines.append("| " + " | ".join([item["label"], *[item[key] for key in ["required_g", "available_g", "from_stock_g", "purchase_g", "remaining_g"]]]) + " |")
+    lines += ["", "## 数据来源", "", catalog["source"]["documentation"], ""]
+    for key in sorted({identifier for meal in plan["meals"] for identifier in meal["ingredients_g"]}):
+        food = catalog["foods"][key]
+        lines.append(f"- {food['label']}：FDC {food['fdc_id']}，{food['source_description']}；{food['source_url']}")
+    lines += ["", "安全温度来源：" + catalog["safety_source"], "", "用量和宏量营养计算不代表临床饮食建议，也不保证微量营养均衡；五天备餐、储存、熟重换算和自然语言数量抽取尚未实现。", ""]
+    return "\n".join(lines)

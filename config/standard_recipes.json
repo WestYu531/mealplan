@@ -1,0 +1,19 @@
+{
+  "schema_version":"quantified-1",
+  "authorship":"MealPlan project-authored prototype recipes; not reconstructed Food.com quantities",
+  "review_status":"explicit_gram_formulations_with_source_linked_nutrients; kitchen_and_dietitian_review_pending",
+  "calculation_basis":"Raw/dry edible ingredient input mass; no cooking yield or nutrient retention adjustment. No added oil, sauce or seasoning in these formulations. Process water is not a purchase item or cooked yield estimate.",
+  "safety_source":"https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
+  "recipes":[
+    {"id":"q01","title":"鸡胸肉西兰花糙米碗","base_servings":1,"ingredients":{"chicken_breast_raw":150,"brown_rice_dry":70,"broccoli_raw":180,"onion_raw":40},"steps":["按显示克数称量生的可食食材和干米；禽肉与蔬菜分别处理。","糙米按包装说明加饮用水煮熟；水量不用于推断熟饭克数。","鸡胸肉切块，与洋葱加饮用水焖煮，西兰花蒸熟；用食物温度计确认鸡肉中心至少74°C。","将本配方全部食材作为显示份量食用；本配方未加入油或调味料。"]},
+    {"id":"q02","title":"鸡胸肉胡萝卜小番茄白米碗","base_servings":1,"ingredients":{"chicken_breast_raw":160,"white_rice_dry":70,"carrot_raw":150,"tomato_grape_raw":150},"steps":["称量生可食食材和干米，分别处理生禽肉与蔬菜。","白米按包装说明加饮用水煮熟；胡萝卜切片蒸熟，小番茄洗净。","鸡胸肉加饮用水煮熟，用温度计确认中心至少74°C。","组合米饭、鸡肉和蔬菜；未加入油或调味料。"]},
+    {"id":"q03","title":"鸡腿肉西兰花土豆焖盘","base_servings":1,"ingredients":{"chicken_thigh_raw":170,"potato_raw":280,"broccoli_raw":180,"onion_raw":40},"steps":["按克数称量去皮去骨生鸡腿肉、去皮生土豆及其他生可食食材。","土豆切块加饮用水煮熟；鸡腿肉和洋葱另锅加水焖煮，确保鸡肉中心至少74°C。","西兰花蒸熟，与熟土豆和鸡腿肉组合；不额外加入油或调味料。"]},
+    {"id":"q04","title":"牛肉末西兰花胡萝卜米饭","base_servings":1,"ingredients":{"beef_ground_raw":160,"white_rice_dry":65,"broccoli_raw":180,"carrot_raw":80},"steps":["按克数称量生牛肉末、生蔬菜和干白米；分别处理生肉与蔬菜。","白米按包装说明煮熟，胡萝卜和西兰花蒸熟。","牛肉末放入不粘锅，加饮用水并翻散焖熟，用温度计确认中心至少71°C。","保留肉汁组合各食材；不额外加油或调味料。"]},
+    {"id":"q05","title":"小番茄洋葱牛肉末意面","base_servings":1,"ingredients":{"beef_ground_raw":150,"pasta_dry":75,"tomato_grape_raw":200,"onion_raw":60},"steps":["称量生牛肉末、生可食蔬菜和干意面。","意面按包装说明加饮用水煮熟；未用包装杯数或熟面重量替代干重。","牛肉末、切碎小番茄和洋葱加水焖煮，翻散肉末，确认肉末中心至少71°C。","将肉和蔬菜连汁与意面组合；不额外加入油或酱料。"]},
+    {"id":"q06","title":"鸡胸肉西兰花小番茄意面","base_servings":1,"ingredients":{"chicken_breast_raw":140,"pasta_dry":75,"broccoli_raw":150,"tomato_grape_raw":150},"steps":["称量生的可食食材和干意面，生禽肉与蔬菜分开处理。","意面按包装说明煮熟；西兰花蒸熟。","鸡胸肉和小番茄加水焖熟，温度计确认鸡肉中心至少74°C。","将全部食材连肉汁组合；不额外加入油或调味料。"]},
+    {"id":"q07","title":"小扁豆胡萝卜糙米碗","base_servings":1,"ingredients":{"lentils_dry":90,"brown_rice_dry":50,"carrot_raw":150,"onion_raw":60},"steps":["称量干小扁豆、干糙米及生可食蔬菜。","小扁豆和糙米分别按包装要求清洗、加饮用水并煮至熟软；不把吸水后的重量当成新的食材需求。","胡萝卜和洋葱切块加水煮熟。","组合食材；不额外加入油或调味料。"]},
+    {"id":"q08","title":"小扁豆小番茄土豆炖盘","base_servings":1,"ingredients":{"lentils_dry":100,"potato_raw":220,"tomato_grape_raw":200,"onion_raw":50},"steps":["称量干小扁豆、去皮生土豆及其余生可食食材。","小扁豆按包装要求加饮用水煮至熟软；土豆、洋葱和小番茄切块另煮至熟。","将全部食材连可食汤汁组合；不额外加入油或调味料。"]},
+    {"id":"q09","title":"鸡胸肉小扁豆胡萝卜米饭","base_servings":1,"ingredients":{"chicken_breast_raw":120,"lentils_dry":45,"white_rice_dry":50,"carrot_raw":150},"steps":["按克数称量生鸡胸肉、生胡萝卜、干小扁豆与干白米。","小扁豆和白米分别按包装说明加饮用水煮熟；胡萝卜蒸熟。","鸡肉另锅加水煮熟，温度计确认中心至少74°C；分别处理生肉器具与熟食。","组合本配方全部食材；不额外加入油或调味料。"]},
+    {"id":"q10","title":"牛肉末小扁豆西兰花土豆盘","base_servings":1,"ingredients":{"beef_ground_raw":120,"lentils_dry":50,"potato_raw":200,"broccoli_raw":150},"steps":["称量生牛肉末、干小扁豆、去皮生土豆和生西兰花。","小扁豆按包装要求煮熟；土豆与西兰花分别蒸煮至熟。","牛肉末加饮用水翻散焖熟，温度计确认中心至少71°C。","保留肉汁组合所有食材；不额外加入油或调味料。"]}
+  ]
+}
