@@ -1,0 +1,613 @@
+{
+  "schema_version": "source-food-mappings-1",
+  "matching": "Exact curated food identity after removing only explicit amount/unit/size/preparation tokens. No fuzzy or LLM mapping.",
+  "rules": [
+    {
+      "source": "foundation",
+      "fdc_id": 2646170,
+      "expected_description": "Chicken, breast, boneless, skinless, raw",
+      "aliases": [
+        "boneless skinless chicken breast",
+        "boneless skinless chicken breasts",
+        "chicken breast, boneless, skinless"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "foundation",
+      "fdc_id": 2646171,
+      "expected_description": "Chicken, thigh, boneless, skinless, raw",
+      "aliases": [
+        "boneless skinless chicken thighs"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169230,
+      "expected_description": "Garlic, raw",
+      "aliases": [
+        "garlic",
+        "garlic clove",
+        "garlic cloves"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170000,
+      "expected_description": "Onions, raw",
+      "aliases": [
+        "onion",
+        "onions"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170393,
+      "expected_description": "Carrots, raw",
+      "aliases": [
+        "carrot",
+        "carrots"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170379,
+      "expected_description": "Broccoli, raw",
+      "aliases": [
+        "broccoli",
+        "broccoli floret",
+        "broccoli florets"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169251,
+      "expected_description": "Mushrooms, white, raw",
+      "aliases": [
+        "white mushrooms",
+        "white mushroom"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169988,
+      "expected_description": "Celery, raw",
+      "aliases": [
+        "celery"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169975,
+      "expected_description": "Cabbage, raw",
+      "aliases": [
+        "green cabbage",
+        "cabbage"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169291,
+      "expected_description": "Squash, summer, zucchini, includes skin, raw",
+      "aliases": [
+        "zucchini"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170457,
+      "expected_description": "Tomatoes, red, ripe, raw, year round average",
+      "aliases": [
+        "tomato",
+        "tomatoes"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170005,
+      "expected_description": "Onions, spring or scallions (includes tops and bulb), raw",
+      "aliases": [
+        "green onion",
+        "green onions",
+        "scallion",
+        "scallions",
+        "spring onion",
+        "spring onions"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169997,
+      "expected_description": "Coriander (cilantro) leaves, raw",
+      "aliases": [
+        "cilantro",
+        "cilantro leaf",
+        "cilantro leaves",
+        "fresh cilantro leaves",
+        "fresh cilantro"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170416,
+      "expected_description": "Parsley, fresh",
+      "aliases": [
+        "parsley",
+        "fresh parsley",
+        "fresh parsley leaves",
+        "fresh italian parsley"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 167747,
+      "expected_description": "Lemon juice, raw",
+      "aliases": [
+        "lemon juice",
+        "fresh lemon juice",
+        "freshly squeezed lemon juice"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171413,
+      "expected_description": "Oil, olive, salad or cooking",
+      "aliases": [
+        "olive oil"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171410,
+      "expected_description": "Oil, peanut, salad or cooking",
+      "aliases": [
+        "peanut oil"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171411,
+      "expected_description": "Oil, soybean, salad or cooking",
+      "aliases": [
+        "soybean oil"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171016,
+      "expected_description": "Oil, sesame, salad or cooking",
+      "aliases": [
+        "sesame oil"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 172336,
+      "expected_description": "Oil, canola",
+      "aliases": [
+        "canola oil"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 173430,
+      "expected_description": "Butter, without salt",
+      "aliases": [
+        "unsalted butter"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 173410,
+      "expected_description": "Butter, salted",
+      "aliases": [
+        "salted butter"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 173468,
+      "expected_description": "Salt, table",
+      "aliases": [
+        "salt",
+        "table salt"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169640,
+      "expected_description": "Honey",
+      "aliases": [
+        "honey"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169655,
+      "expected_description": "Sugars, granulated",
+      "aliases": [
+        "sugar",
+        "granulated sugar"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 168833,
+      "expected_description": "Sugars, brown",
+      "aliases": [
+        "brown sugar",
+        "dark brown sugar"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169656,
+      "expected_description": "Sugars, powdered",
+      "aliases": [
+        "confectioners sugar",
+        "confectioners' sugar",
+        "powdered sugar"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170931,
+      "expected_description": "Spices, pepper, black",
+      "aliases": [
+        "black pepper",
+        "ground black pepper",
+        "fresh ground black pepper",
+        "freshly ground black pepper",
+        "freshly cracked black pepper"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170932,
+      "expected_description": "Spices, pepper, red or cayenne",
+      "aliases": [
+        "cayenne",
+        "cayenne pepper",
+        "ground cayenne pepper"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170933,
+      "expected_description": "Spices, pepper, white",
+      "aliases": [
+        "white pepper"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170923,
+      "expected_description": "Spices, cumin seed",
+      "aliases": [
+        "ground cumin",
+        "cumin seed"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170924,
+      "expected_description": "Spices, curry powder",
+      "aliases": [
+        "curry powder"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170926,
+      "expected_description": "Spices, ginger, ground",
+      "aliases": [
+        "ground ginger"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170929,
+      "expected_description": "Spices, mustard seed, ground",
+      "aliases": [
+        "dry mustard",
+        "ground mustard",
+        "mustard powder"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170938,
+      "expected_description": "Spices, thyme, dried",
+      "aliases": [
+        "dried thyme"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171317,
+      "expected_description": "Spices, basil, dried",
+      "aliases": [
+        "dried basil"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171319,
+      "expected_description": "Spices, chili powder",
+      "aliases": [
+        "chili powder"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171320,
+      "expected_description": "Spices, cinnamon, ground",
+      "aliases": [
+        "ground cinnamon",
+        "cinnamon"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171321,
+      "expected_description": "Spices, cloves, ground",
+      "aliases": [
+        "ground cloves"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171322,
+      "expected_description": "Spices, dill weed, dried",
+      "aliases": [
+        "dried dill weed"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171325,
+      "expected_description": "Spices, garlic powder",
+      "aliases": [
+        "garlic powder"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171327,
+      "expected_description": "Spices, onion powder",
+      "aliases": [
+        "onion powder"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171328,
+      "expected_description": "Spices, oregano, dried",
+      "aliases": [
+        "dried oregano"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171329,
+      "expected_description": "Spices, paprika",
+      "aliases": [
+        "paprika"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 171333,
+      "expected_description": "Spices, rosemary, dried",
+      "aliases": [
+        "dried rosemary"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 172231,
+      "expected_description": "Spices, turmeric, ground",
+      "aliases": [
+        "ground turmeric",
+        "turmeric"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 172237,
+      "expected_description": "Vinegar, distilled",
+      "aliases": [
+        "white vinegar",
+        "distilled vinegar"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 172240,
+      "expected_description": "Vinegar, red wine",
+      "aliases": [
+        "red wine vinegar"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 172241,
+      "expected_description": "Vinegar, balsamic",
+      "aliases": [
+        "balsamic vinegar"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 173469,
+      "expected_description": "Vinegar, cider",
+      "aliases": [
+        "apple cider vinegar",
+        "cider vinegar"
+      ],
+      "state": "as_sold",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 174284,
+      "expected_description": "Lentils, pink or red, raw",
+      "aliases": [
+        "red lentil",
+        "red lentils"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 172420,
+      "expected_description": "Lentils, raw",
+      "aliases": [
+        "dried lentils",
+        "dry lentils"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169756,
+      "expected_description": "Rice, white, long-grain, regular, raw, unenriched",
+      "aliases": [
+        "uncooked white rice"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 169703,
+      "expected_description": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "uncooked brown rice"
+      ],
+      "state": "dry",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 170016,
+      "expected_description": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "frozen green pea",
+        "frozen green peas"
+      ],
+      "state": "frozen",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    },
+    {
+      "source": "sr_legacy",
+      "fdc_id": 168482,
+      "expected_description": "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "sweet potatoes",
+        "sweet potato"
+      ],
+      "state": "raw",
+      "review_scope": "agent-checked food identity for reference estimates; human and kitchen review pending"
+    }
+  ]
+}

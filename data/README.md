@@ -14,4 +14,42 @@ The first quantity prototype is generated with `python scripts/build_quantified_
 
 ## Prepared data
 
+### Source recovery audit
+
+To audit a reproducible random sample of 200 lunch candidates and recover missing
+ingredient lines from public source pages, see [docs/source-data-audit.md](../docs/source-data-audit.md).
+Outputs go to `data/processed/source-audit/` and remain excluded from Git.
+Recovered metadata is kept separate from the quantity catalog until reviewed.
+
+The next standardization stage adds the public USDA SR Legacy food reference
+archive and records food-specific portion evidence and unresolved recipe items.
+Run `python scripts/download_sr_legacy.py` if it is not downloaded yet, then
+`python scripts/standardize_recipe_sample.py`. See
+[docs/source-standardization.md](../docs/source-standardization.md).
+These reference estimates are review data and do not enlarge the live recipe catalog.
+
+### Forty-dish functional test library
+
+The source-backed, explicitly project-adapted 40-dish fixture set covers chicken,
+pork, beef, lamb, duck, salmon/cod, shrimp and vegetable sides, without turkey.
+Run `python scripts/fetch_test_recipe_sources.py` then
+`python scripts/build_test_recipe_dataset.py`. Read
+[docs/test-recipe-dataset.md](../docs/test-recipe-dataset.md) for provenance,
+reproduction and the distinction between functional fixtures and validated meals.
+Generated data is in `data/processed/test-recipes-v1/` and excluded from Git.
+
+### English Western-style release
+
+The separate 40-dish English Western-style fixture library is generated with
+`python scripts/fetch_western_recipe_sources.py` followed by
+`python scripts/build_western_recipe_dataset.py`. Read
+[docs/western-recipe-dataset.md](../docs/western-recipe-dataset.md) for the pinned
+English Wikibooks snapshot, CC BY-SA recipe attribution and testing boundaries.
+Outputs are in `data/processed/western-recipes-en-v1/`. The earlier Chinese
+fixtures remain intact. Run `python scripts/activate_western_catalog.py` after building
+to write the separate `data/verified/western_catalog.json` used by new app requests.
+The original `quantified_catalog.json` is retained for legacy saved plans.
+Generated catalogs and user plans remain excluded from Git; the authored source
+specifications and reconstruction scripts are included.
+
 After installing `requirements-data.txt`, run `python scripts/prepare_recipes.py` from the project root. Outputs are written to `data/processed/foodcom/` and excluded from Git. Field meanings, quality flags and limitations are documented in [docs/data-schema.md](../docs/data-schema.md). Lunch candidates are heuristic, not manually verified meals. No exact quantities or per-serving nutrient basis are inferred.

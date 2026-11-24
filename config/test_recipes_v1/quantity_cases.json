@@ -1,0 +1,207 @@
+{
+  "schema_version": "test-recipe-quantity-cases-1",
+  "expected_values_origin": "project-authored independent arithmetic expectations, not generated from the implementation",
+  "cases": [
+    {
+      "id": "scale_chicken_two_servings",
+      "selections": [
+        {
+          "recipe_id": "C01",
+          "servings": "2"
+        }
+      ],
+      "inventory_g": {},
+      "expected_rows": {
+        "chicken_thigh": {
+          "required_g": "320",
+          "purchase_g": "320"
+        },
+        "canola_oil": {
+          "required_g": "12"
+        },
+        "onion": {
+          "required_g": "200"
+        }
+      }
+    },
+    {
+      "id": "shared_garlic_and_oil_not_double_reserved",
+      "selections": [
+        {
+          "recipe_id": "C01",
+          "servings": "1"
+        },
+        {
+          "recipe_id": "V01",
+          "servings": "1"
+        }
+      ],
+      "inventory_g": {
+        "garlic": "10",
+        "canola_oil": "10"
+      },
+      "expected_rows": {
+        "garlic": {
+          "required_g": "13",
+          "from_stock_g": "10",
+          "purchase_g": "3",
+          "remaining_g": "0"
+        },
+        "canola_oil": {
+          "required_g": "12",
+          "from_stock_g": "10",
+          "purchase_g": "2"
+        },
+        "broccoli": {
+          "required_g": "220"
+        }
+      }
+    },
+    {
+      "id": "pork_egg_edible_weight",
+      "selections": [
+        {
+          "recipe_id": "P05",
+          "servings": "2"
+        }
+      ],
+      "inventory_g": {
+        "pork_ground": "300",
+        "egg": "120"
+      },
+      "expected_rows": {
+        "pork_ground": {
+          "required_g": "240",
+          "purchase_g": "0",
+          "remaining_g": "60"
+        },
+        "egg": {
+          "required_g": "160",
+          "purchase_g": "40"
+        }
+      }
+    },
+    {
+      "id": "cod_is_not_salmon",
+      "selections": [
+        {
+          "recipe_id": "F04",
+          "servings": "1"
+        },
+        {
+          "recipe_id": "F06",
+          "servings": "1"
+        }
+      ],
+      "inventory_g": {
+        "cod": "300",
+        "salmon": "100"
+      },
+      "expected_rows": {
+        "cod": {
+          "required_g": "340",
+          "purchase_g": "40"
+        },
+        "salmon": {
+          "required_g": "0",
+          "remaining_g": "100"
+        },
+        "canola_oil": {
+          "required_g": "9"
+        }
+      }
+    },
+    {
+      "id": "fish_portion_half",
+      "selections": [
+        {
+          "recipe_id": "F02",
+          "servings": "0.5"
+        }
+      ],
+      "inventory_g": {},
+      "expected_rows": {
+        "salmon": {
+          "required_g": "80"
+        },
+        "lemon_juice": {
+          "required_g": "7.5"
+        },
+        "salt": {
+          "required_g": "0.4"
+        }
+      }
+    },
+    {
+      "id": "duck_skinless_meat_only",
+      "selections": [
+        {
+          "recipe_id": "D01",
+          "servings": "1"
+        },
+        {
+          "recipe_id": "D03",
+          "servings": "1"
+        }
+      ],
+      "inventory_g": {
+        "duck_meat": "400",
+        "rice_flour": "20"
+      },
+      "expected_rows": {
+        "duck_meat": {
+          "required_g": "320",
+          "remaining_g": "80"
+        },
+        "rice_flour": {
+          "required_g": "25",
+          "purchase_g": "5"
+        }
+      }
+    },
+    {
+      "id": "shrimp_butter_included",
+      "selections": [
+        {
+          "recipe_id": "S02",
+          "servings": "1"
+        }
+      ],
+      "inventory_g": {
+        "shrimp": "150",
+        "butter": "10"
+      },
+      "expected_rows": {
+        "shrimp": {
+          "required_g": "170",
+          "purchase_g": "20"
+        },
+        "butter": {
+          "required_g": "8",
+          "remaining_g": "2"
+        }
+      }
+    },
+    {
+      "id": "vegetable_side_has_no_hidden_protein",
+      "selections": [
+        {
+          "recipe_id": "V06",
+          "servings": "1"
+        }
+      ],
+      "inventory_g": {
+        "pumpkin": "300"
+      },
+      "expected_rows": {
+        "pumpkin": {
+          "required_g": "250",
+          "remaining_g": "50"
+        }
+      },
+      "expected_ingredient_keys": [
+        "pumpkin"
+      ]
+    }
+  ]
+}

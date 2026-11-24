@@ -16,7 +16,7 @@ QUANTITY_PROPERTIES = {
     "items": {"type":"array","maxItems":20,"items":_object({
         "ingredient":{"type":"string"}, "operation":{"type":"string","enum":["set","add","remove"]},
         "quantity":{"type":["string","null"]}, "unit":{"type":["string","null"]},
-        "state":{"type":["string","null"],"enum":["raw","dry","cooked",None]},
+        "state":{"type":["string","null"],"enum":["raw","dry","as_sold","cooked",None]},
         "basis_confirmed":{"type":"boolean"},"replaces":{"type":["string","null"]}})},
     "confirm_requested_basis":{"type":"boolean"},
     "require_meat":{"type":["boolean","null"]},
@@ -133,7 +133,8 @@ or corrections to existing quantity stock use 'patch', retaining all unmentioned
 or '改成300克' is operation set, not add. '又买了200克' is add. '没有鸡肉了' removes STOCK, not a diet ban.
 An item can have quantity/unit/state null when missing; never assume g for a bare number. Preserve
 an existing item's unit/state by leaving null. Translate explicit Chinese numerals/half kg faithfully.
-state must be explicit raw/dry/cooked, not inferred from a common ingredient name. basis_confirmed
+state must be explicit raw/dry/as_sold/cooked, not inferred from a common ingredient name.
+as_sold means the catalog's ready-to-use packaged form (such as oil, yogurt or milk), never a cooked/raw conversion. basis_confirmed
 requires explicit edible input basis (raw boneless/skinless meat, dry grain, edible raw vegetables),
 otherwise false. confirm_requested_basis=true ONLY for an explicit affirmative answer to the local
 pending basis question. The server will apply it only to foods it previously asked to confirm.
@@ -210,7 +211,7 @@ def validate_quantity(value):
             raise ValueError("Invalid inventory update")
         if not isinstance(item["ingredient"],str) or not 1<=len(item["ingredient"])<=150 or item["operation"] not in ["set","add","remove"]:
             raise ValueError("Invalid inventory identity or operation")
-        if item["state"] not in [None,"raw","dry","cooked"] or type(item["basis_confirmed"]) is not bool:
+        if item["state"] not in [None,"raw","dry","as_sold","cooked"] or type(item["basis_confirmed"]) is not bool:
             raise ValueError("Invalid inventory basis")
         for key in ["quantity","unit"]:
             if item[key] is not None and (not isinstance(item[key],str) or len(item[key])>40): raise ValueError("Invalid quantity/unit")
@@ -282,11 +283,10 @@ class GeminiIntentParser:
         from google import genai
         from google.genai import types
         context=context_for_model(state)
-        catalog_path=self.root / "data/verified/quantified_catalog.json"
-        if catalog_path.exists():
-            from .quantified import load_catalog
+        if (self.root / "data/verified/quantified_catalog.json").exists() or (self.root / "data/verified/western_catalog.json").exists():
+            from .quantified import load_active_catalog
             try:
-                catalog=load_catalog(catalog_path)
+                catalog=load_active_catalog(self.root, state.get("quantity_plan"))
                 context["quantity_food_catalog"]=[{"id":key,"label":food["label"],"aliases":food["aliases"],"state":food["state"]} for key,food in catalog["foods"].items()]
             except (OSError,ValueError,KeyError,TypeError):
                 context["quantity_catalog_unavailable"]=True

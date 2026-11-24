@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 
 MACROS = ("energy_kcal", "protein_g", "fat_g", "carbohydrate_g")
-MEAT_GROUPS = {"poultry", "beef"}
+MEAT_GROUPS = {"poultry", "chicken", "pork", "beef", "lamb", "duck", "fish", "shrimp"}
 FACTORS = ("0.75", "1", "1.25", "1.5")
 
 
@@ -45,7 +45,7 @@ def validate_catalog(catalog):
         raise ValueError("食材库为空。")
     names = {}
     for identifier, food in foods.items():
-        if food["state"] not in ["raw", "dry"] or food["fdc_id"] <= 0:
+        if food["state"] not in ["raw", "dry", "as_sold"] or food["fdc_id"] <= 0:
             raise ValueError("食材状态或来源编号不明确。")
         for macro in MACROS:
             if number(food["per_100g"][macro]) < 0:
@@ -66,6 +66,19 @@ def validate_catalog(catalog):
             if identifier not in foods or number(grams) <= 0:
                 raise ValueError("食谱含未知食材或无效克数。")
     return catalog
+
+
+def load_active_catalog(root, plan=None):
+    """New requests use Western; saved plans retain their original catalog."""
+    root = Path(root)
+    candidates = [root / "data/verified/western_catalog.json", root / "data/verified/quantified_catalog.json"]
+    for path in candidates:
+        if not path.exists():
+            continue
+        catalog = load_catalog(path)
+        if plan is None or plan.get("catalog_sha256") == catalog["catalog_sha256"]:
+            return catalog
+    raise ValueError("No matching recipe catalog. Build the Western catalog, or retain the original catalog for saved plans.")
 
 
 def load_catalog(path):
@@ -104,7 +117,7 @@ def parse_inventory_lines(text, catalog):
 
 
 def validate_request(request, catalog):
-    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment"}:
+    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment", "protein_groups", "side_recipe_id"}:
         raise ValueError("包含未知规划条件，不能静默忽略。")
     days = request.get("days", 3)
     if type(days) is not int or not 1 <= days <= 3:
@@ -137,6 +150,17 @@ def validate_request(request, catalog):
                   for identifier, amount in sorted(inventory.items())], "targets": targets,
                   "require_meat": request.get("require_meat", False), "excluded": sorted({food_id(x, catalog) for x in excluded}),
                   "allow_portion_adjustment": request.get("allow_portion_adjustment", False)}
+    if "protein_groups" in request:
+        groups = request["protein_groups"]
+        allowed = {r.get("group") for r in catalog["recipes"] if r.get("role") == "protein_dish"}
+        if not isinstance(groups, list) or any(not isinstance(g, str) or g not in allowed for g in groups):
+            raise ValueError("Select protein groups available in this catalog.")
+        normalized["protein_groups"] = sorted(set(groups))
+    if "side_recipe_id" in request:
+        side = request["side_recipe_id"]
+        if side is not None and (not isinstance(side, str) or not any(r["id"] == side and r.get("role") == "vegetable_side" for r in catalog["recipes"])):
+            raise ValueError("Select a vegetable side from this catalog.")
+        normalized["side_recipe_id"] = side
     return normalized
 
 
@@ -148,10 +172,34 @@ def scale_recipe(recipe, portion_factor, catalog):
     quantities = {identifier: number(value) * per_person for identifier, value in recipe["ingredients"].items()}
     nutrition = {macro: sum((amount * number(catalog["foods"][identifier]["per_100g"][macro]) / 100
                             for identifier, amount in quantities.items()), Decimal(0)) for macro in MACROS}
-    return {"recipe_id": recipe["id"], "title": recipe["title"], "portion_factor": text_number(factor),
+    result = {"recipe_id": recipe["id"], "title": recipe["title"], "portion_factor": text_number(factor),
             "ingredients_g": {key: text_number(value) for key, value in quantities.items()},
             "nutrition": {key: text_number(value) for key, value in nutrition.items()},
             "steps": recipe["steps"][:], "contains_meat": any(catalog["foods"][key]["group"] in MEAT_GROUPS for key in quantities)}
+    if catalog.get("language") == "en":
+        from .western_catalog import scale_english_steps
+        result["steps"] = scale_english_steps(result["steps"], per_person)
+        result["components"] = [{"recipe_id": recipe["id"], "title": recipe["title"], "role": recipe["role"],
+                                 "reference": copy.deepcopy(recipe["reference"]), "adaptation_notes": recipe["adaptation_notes"][:]}]
+        result["declared_allergens"] = recipe["declared_allergens"][:]
+    return result
+
+
+def compose_meal(recipe, portion_factor, catalog, request):
+    meal = scale_recipe(recipe, portion_factor, catalog)
+    side_id = request.get("side_recipe_id")
+    if side_id:
+        side = next(r for r in catalog["recipes"] if r["id"] == side_id)
+        extra = scale_recipe(side, portion_factor, catalog)
+        meal["title"] += " + " + extra["title"]
+        for key, value in extra["ingredients_g"].items():
+            meal["ingredients_g"][key] = text_number(number(meal["ingredients_g"].get(key, 0)) + number(value))
+        for key in MACROS:
+            meal["nutrition"][key] = text_number(number(meal["nutrition"][key]) + number(extra["nutrition"][key]))
+        meal["steps"] += ["Vegetable side: " + extra["title"], *extra["steps"]]
+        meal["components"] += extra["components"]
+        meal["declared_allergens"] = sorted(set(meal["declared_allergens"]) | set(extra["declared_allergens"]))
+    return meal
 
 
 def meets_targets(meal, targets):
@@ -163,11 +211,16 @@ def meets_targets(meal, targets):
 def variants(catalog, request):
     output = {}
     for recipe in catalog["recipes"]:
+        if catalog.get("supports_dish_roles") and recipe.get("role") != "protein_dish":
+            continue
+        if request.get("protein_groups") and recipe.get("group") not in request["protein_groups"]:
+            continue
         if set(recipe["ingredients"]) & set(request["excluded"]):
             continue
         for factor in FACTORS if request["allow_portion_adjustment"] else ("1",):
-            meal = scale_recipe(recipe, factor, catalog)
-            if (not request["require_meat"] or meal["contains_meat"]) and meets_targets(meal, request["targets"]):
+            meal = compose_meal(recipe, factor, catalog, request)
+            if ((not request["require_meat"] or meal["contains_meat"]) and meets_targets(meal, request["targets"])
+                    and not set(meal["ingredients_g"]) & set(request["excluded"])):
                 output.setdefault(recipe["id"], []).append(meal)
     return output
 
@@ -215,11 +268,21 @@ def plan_quantified(catalog, request):
     request = validate_request(request, catalog)
     groups = variants(catalog, request)
     if len(groups) < request["days"]:
-        return {"status": "infeasible", "message": "当前10道原型食谱及允许份量范围内，符合所有条件的不同食谱不足；没有放宽目标或排除条件。",
+        message = ("Not enough distinct main dishes satisfy your filters and combined main/side nutrient targets. No constraints were relaxed."
+                   if catalog.get("language") == "en" else "当前食谱及允许份量范围内，符合所有条件的不同食谱不足；没有放宽目标或排除条件。")
+        return {"status": "infeasible", "message": message,
                 "eligible_recipes": len(groups), "requested_days": request["days"]}
     inventory = {item["ingredient"]: number(item["quantity"]) for item in request["inventory"]}
     best, best_key = None, None
+    # Portion distance is the first objective. Larger distances cannot improve
+    # the result, regardless of shopping cost. Prune them exactly, before the
+    # combinatorial search (34 mains x 4 factors otherwise gives ~380k options).
+    distances = {key: min(abs(number(m["portion_factor"])-1) for m in values) for key, values in groups.items()}
+    minimum_distance = sum(sorted(distances.values())[:request["days"]], Decimal(0))
+    groups = {key: [m for m in values if abs(number(m["portion_factor"])-1) == distances[key]] for key, values in groups.items()}
     for chosen_ids in itertools.combinations(sorted(groups), request["days"]):
+        if sum((distances[key] for key in chosen_ids), Decimal(0)) != minimum_distance:
+            continue
         for chosen in itertools.product(*(groups[key] for key in chosen_ids)):
             need = {}
             for meal in chosen:
@@ -261,7 +324,9 @@ def replace_quantified(catalog, plan, day):
                      sum((number(item["purchase_g"]) for item in revised["shopping_list"]), Decimal(0)), identifier)
             candidates.append((score, revised))
     if not candidates:
-        return {"status": "no_alternative", "plan": copy.deepcopy(plan), "message": "当前条件下没有未用过的替代食谱，原计划保留。"}
+        message = ("No unused main dish satisfies the current conditions. Your plan is retained."
+                   if catalog.get("language") == "en" else "当前条件下没有未用过的替代食谱，原计划保留。")
+        return {"status": "no_alternative", "plan": copy.deepcopy(plan), "message": message}
     updated = min(candidates, key=lambda item: item[0])[1]
     new = next(meal for meal in updated["meals"] if meal["day"] == day)
     before = {item["ingredient"]: item["purchase_g"] for item in plan["shopping_list"]}
@@ -286,7 +351,11 @@ def validate_plan(plan, catalog):
     for meal in meals:
         if meal["recipe_id"] not in recipes or meal["portion_factor"] not in (FACTORS if request["allow_portion_adjustment"] else ("1",)):
             raise ValueError("计划含未知食谱或不允许的份量。")
-        expected = scale_recipe(recipes[meal["recipe_id"]], meal["portion_factor"], catalog)
+        recipe = recipes[meal["recipe_id"]]
+        if (catalog.get("supports_dish_roles") and recipe.get("role") != "protein_dish"
+                or request.get("protein_groups") and recipe.get("group") not in request["protein_groups"]):
+            raise ValueError("Saved plan contains a side as its main or violates the selected protein groups.")
+        expected = compose_meal(recipe, meal["portion_factor"], catalog, request)
         if any(meal.get(key) != value for key, value in expected.items()):
             raise ValueError("计划中的食材、营养或步骤已与来源不一致。")
         if (not meets_targets(meal, request["targets"]) or set(meal["ingredients_g"]) & set(request["excluded"])
@@ -302,6 +371,9 @@ def validate_plan(plan, catalog):
 def render_quantified(plan, catalog):
     if plan["status"] != "estimated":
         return plan["message"]
+    if catalog.get("language") == "en":
+        from .western_catalog import render_western_plan
+        return render_western_plan(plan, catalog)
     lines = ["# 三天内午餐：份量与营养计算原型", "", "本项目自编配方；未完成厨房实测或营养师审核。营养为生/干投入估算，不是熟食实测值。",
              "购买量是可食部分需求克数，不是带皮带骨毛重或包装购买规格；库存仅做计划预留。", ""]
     for meal in plan["meals"]:

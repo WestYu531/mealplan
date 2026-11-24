@@ -1,0 +1,1348 @@
+{
+  "schema_version": "mealplan-test-recipe-spec-1",
+  "dataset_id": "mealplan-western-recipes-en-v1",
+  "language": "en",
+  "cuisine_focus": "Western-style home cooking: European and North American inspired dishes; not a translation of the Chinese fixture set",
+  "purpose": "English functional recipe dataset for meal-planning, scaling and inventory tests; not a held-out NLP benchmark",
+  "quota": {
+    "chicken": 6,
+    "pork": 6,
+    "beef": 6,
+    "lamb": 3,
+    "duck": 3,
+    "fish": 6,
+    "shrimp": 4,
+    "vegetable": 6
+  },
+  "quantity_policy": "Explicit project-authored adaptations of cited English recipes. All test grams and simplified methods are disclosed modifications, not recovered original quantities.",
+  "review_status": "source_snapshot_identity_and_arithmetic_checked; kitchen_and_dietitian_review_pending",
+  "recipe_content_license": "CC-BY-SA-4.0",
+  "recipe_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "recipes": [
+    {
+      "id": "C01",
+      "title": "Lemon and Rosemary Roast Chicken",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB01",
+      "technique": "roast",
+      "cuisine_style": "European-style roast",
+      "ingredients_g": {
+        "chicken_breast": "160",
+        "potato": "180",
+        "carrot": "100",
+        "olive_oil": "7",
+        "garlic": "6",
+        "rosemary": "0.5",
+        "lemon_juice": "20",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "A whole bird is replaced by weighed skinless, boneless chicken breast; potatoes, carrots and rosemary are explicit project additions."
+      ],
+      "instructions": [
+        "Heat the oven to 190 C. Cut the potato and carrot into small chunks and crush the garlic.",
+        "Toss the vegetables with 4 g of the listed oil. Roast until beginning to soften. Coat the chicken with the remaining 3 g oil, lemon, garlic, rosemary, salt and pepper.",
+        "Add the chicken to the tray and roast until its centre reaches 74 C and the vegetables are tender. Use a clean plate and retain edible tray juices."
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Chicken Cacciatore with Peppers and Mushrooms",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB02",
+      "technique": "braise",
+      "cuisine_style": "Italian-American",
+      "ingredients_g": {
+        "chicken_thigh": "160",
+        "tomato": "200",
+        "onion": "80",
+        "red_pepper": "80",
+        "white_mushroom": "100",
+        "olive_oil": "7",
+        "oregano": "0.8",
+        "garlic": "6",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "80",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Use boneless thigh and fresh tomatoes; wine, olives and any unlisted stock are omitted."
+      ],
+      "instructions": [
+        "Cut the chicken into chunks, slice the mushrooms and dice the onion, pepper and tomatoes.",
+        "Brown the chicken in the measured oil, then add onion, garlic, pepper and mushrooms. Stir in tomatoes, oregano, salt, pepper and the measured process water.",
+        "Cover and simmer until the chicken reaches 74 C. Uncover to thicken the tomato sauce and serve with all edible sauce."
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Oven-Baked Chicken Parmesan",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB03",
+      "technique": "breaded_bake",
+      "cuisine_style": "Italian-American",
+      "ingredients_g": {
+        "chicken_breast": "160",
+        "breadcrumbs": "20",
+        "flour": "8",
+        "egg": "30",
+        "parmesan": "15",
+        "tomato": "180",
+        "basil": "5",
+        "olive_oil": "8",
+        "garlic": "5",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Seasoned commercial crumbs and jarred sauce are replaced by plain crumbs and fresh tomato sauce; mozzarella is omitted."
+      ],
+      "instructions": [
+        "Heat the oven to 200 C. Flatten the chicken evenly. Prepare a fresh tomato sauce by simmering the diced tomatoes and garlic with 3 g of the oil.",
+        "Coat the chicken with the weighed flour, egg and a mixture of the crumbs, Parmesan, salt and pepper. Put any remaining measured coating on top so all listed ingredients are included. Brush with the remaining oil.",
+        "Bake until the coated chicken reaches 74 C. Spoon over the hot tomato sauce and basil. Do not reuse utensils that touched raw chicken."
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "Creamy Chicken and Spinach Pasta",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB04",
+      "technique": "pasta_sauce",
+      "cuisine_style": "Italian-American",
+      "ingredients_g": {
+        "chicken_breast": "150",
+        "pasta": "70",
+        "milk": "100",
+        "parmesan": "15",
+        "butter": "6",
+        "spinach": "80",
+        "garlic": "5",
+        "flour": "4",
+        "black_pepper": "0.5",
+        "salt": "0.8"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "This Alfredo-inspired version uses whole milk and a small flour roux instead of cream; spinach is added. Pasta nutrition is based on dry input weight."
+      ],
+      "instructions": [
+        "Cook the dry pasta according to its package directions in additional drinking water; drain. Cut the chicken into small pieces and wash the spinach.",
+        "Cook the chicken and garlic in the measured butter until the chicken reaches 74 C. Stir in the flour, then gradually add the milk and simmer to a smooth sauce.",
+        "Wilt the spinach in the sauce, add Parmesan, salt and pepper, and combine with the cooked pasta. Include all measured sauce."
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "Chicken and Broccoli Potato Bake",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB05",
+      "technique": "casserole",
+      "cuisine_style": "American casserole",
+      "ingredients_g": {
+        "chicken_breast": "150",
+        "broccoli": "180",
+        "potato": "150",
+        "milk": "100",
+        "flour": "8",
+        "parmesan": "15",
+        "olive_oil": "6",
+        "garlic": "4",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Canned condensed soup, mayonnaise and curry seasoning are replaced with an explicit milk sauce; potato and Parmesan are project additions."
+      ],
+      "instructions": [
+        "Heat the oven to 190 C. Dice the potato and chicken, and cut the broccoli into small florets. Precook the potato in drinking water until almost tender.",
+        "Heat the measured oil and garlic, stir in the flour, then whisk in milk, salt and pepper. Bring the sauce to a simmer.",
+        "Combine potato, raw chicken, broccoli and sauce in a shallow baking dish. Sprinkle with Parmesan and bake until the casserole reaches at least 74 C throughout."
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "Paprika Tomato Barbecue Chicken Thighs",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB06",
+      "technique": "roast",
+      "cuisine_style": "American barbecue-inspired",
+      "ingredients_g": {
+        "chicken_thigh": "170",
+        "tomato": "100",
+        "cider_vinegar": "15",
+        "honey": "8",
+        "paprika": "2",
+        "garlic": "5",
+        "olive_oil": "6",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "30",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "A fresh measured barbecue-style sauce replaces linked or commercial sauces. This is an oven version, not a claimed reproduction of a grill recipe."
+      ],
+      "instructions": [
+        "Heat the oven to 190 C. Finely chop the tomatoes and garlic.",
+        "Simmer tomato, vinegar, honey, paprika, garlic, salt, pepper and process water into a thick sauce. Rub the chicken with the measured oil and place in a clean baking dish.",
+        "Brush with the sauce and roast until the chicken reaches 74 C. Any sauce that contacted raw chicken must cook with the chicken; do not use it as an uncooked finishing sauce."
+      ]
+    },
+    {
+      "id": "P01",
+      "title": "Lemon Rosemary Pork Tenderloin",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB07",
+      "technique": "roast",
+      "cuisine_style": "European-style roast",
+      "ingredients_g": {
+        "pork_tenderloin": "170",
+        "onion": "100",
+        "green_beans": "150",
+        "olive_oil": "7",
+        "lemon_juice": "20",
+        "garlic": "6",
+        "rosemary": "0.8",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Fresh herb and spoon measures are replaced by explicit weighed dried rosemary and edible pork tenderloin."
+      ],
+      "instructions": [
+        "Heat the oven to 190 C. Trim the beans and slice the onion.",
+        "Coat the pork, onion and beans with the measured oil, lemon, garlic, dried rosemary, salt and pepper. Spread in a shallow roasting dish.",
+        "Roast until the vegetables are tender and the pork reaches the project meat endpoint of 74 C. Rest briefly before slicing; retain edible pan juices."
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "Apple-Glazed Pork and Onions",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB08",
+      "technique": "pan_sear",
+      "cuisine_style": "American-style skillet",
+      "ingredients_g": {
+        "pork_tenderloin": "160",
+        "apple": "150",
+        "onion": "80",
+        "cider_vinegar": "12",
+        "honey": "6",
+        "olive_oil": "6",
+        "thyme": "0.5",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "40",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Bone-in chops are replaced by pork tenderloin; glaze ingredients are fully specified instead of using an unspecified prepared glaze."
+      ],
+      "instructions": [
+        "Slice the pork into medallions. Core the apple but keep its skin, then slice the apple and onion.",
+        "Brown the pork in the measured oil. Add onion, apple, vinegar, honey, thyme, salt, pepper and process water.",
+        "Cover and simmer until the pork reaches 74 C, then uncover to reduce the apple glaze. Serve the full measured apple-onion mixture and juices."
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "Paprika-Grilled Pork with Bell Peppers",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB09",
+      "technique": "grill",
+      "cuisine_style": "European-style grill",
+      "ingredients_g": {
+        "pork_tenderloin": "170",
+        "red_pepper": "100",
+        "onion": "80",
+        "olive_oil": "7",
+        "paprika": "2",
+        "garlic": "6",
+        "lemon_juice": "15",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "The test marinade is paprika, lemon and olive oil with no prepared spice blend."
+      ],
+      "instructions": [
+        "Cut the pork, onion and bell pepper into similar small pieces. Combine oil, paprika, crushed garlic, lemon, salt and pepper.",
+        "Coat the ingredients with the measured marinade and thread onto skewers. Cook on a grill or grill pan, turning to heat evenly.",
+        "Check several pork pieces with a thermometer and continue to 74 C. Cook any marinade that touched raw pork; do not add raw leftover marinade at serving."
+      ]
+    },
+    {
+      "id": "P04",
+      "title": "Pork Medallions with Creamy Mushrooms",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB10",
+      "technique": "pan_sear",
+      "cuisine_style": "European-style skillet",
+      "ingredients_g": {
+        "pork_tenderloin": "160",
+        "white_mushroom": "150",
+        "onion": "60",
+        "yogurt": "60",
+        "olive_oil": "6",
+        "thyme": "0.6",
+        "garlic": "5",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "40",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Bone-in chops and the linked chop rub are replaced by tenderloin, measured herbs and a project-authored yogurt mushroom sauce."
+      ],
+      "instructions": [
+        "Slice pork into medallions and slice the mushrooms and onion.",
+        "Sear pork in the measured oil. Add onion, garlic, mushrooms, thyme, salt, pepper and process water, then cook until the pork reaches 74 C.",
+        "Reduce the heat, remove the pan from direct heat and stir in plain whole-milk yogurt to finish the sauce. Serve immediately with the full sauce."
+      ]
+    },
+    {
+      "id": "P05",
+      "title": "Pork Meatloaf with Tomato Topping",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB11",
+      "technique": "bake",
+      "cuisine_style": "American-style meatloaf",
+      "ingredients_g": {
+        "pork_ground": "150",
+        "egg": "35",
+        "breadcrumbs": "20",
+        "onion": "80",
+        "tomato": "100",
+        "paprika": "1",
+        "garlic": "4",
+        "olive_oil": "5",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "An all-pork formulation is selected explicitly; source portions, ketchup and unlisted mixed meats are not assumed."
+      ],
+      "instructions": [
+        "Heat the oven to 190 C. Finely chop the onion, garlic and tomato.",
+        "Mix pork, egg, crumbs, onion, paprika, salt and pepper. Shape a small loaf in a shallow dish brushed with all the measured oil and top with tomato and garlic.",
+        "Bake until the centre reaches at least 74 C. Let the loaf settle before slicing, and retain edible juices."
+      ]
+    },
+    {
+      "id": "P06",
+      "title": "Danish-Style Pork Meatballs",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB12",
+      "technique": "pan_sear",
+      "cuisine_style": "Danish-inspired",
+      "ingredients_g": {
+        "pork_ground": "150",
+        "egg": "35",
+        "breadcrumbs": "15",
+        "onion": "60",
+        "milk": "30",
+        "butter": "6",
+        "parsley": "5",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "The source veal-and-pork mixture is changed to a disclosed all-pork fixture."
+      ],
+      "instructions": [
+        "Finely chop the onion and parsley. Mix them with the pork, egg, crumbs, milk, salt and pepper.",
+        "Form small, evenly sized meatballs. Melt the measured butter in a nonstick pan and cook the meatballs, turning regularly.",
+        "Check the centre of several meatballs and continue to 74 C. Retain the measured edible pan coating instead of silently subtracting cooking fat."
+      ]
+    },
+    {
+      "id": "B01",
+      "title": "Beef and Mushroom Stroganoff-Style Skillet",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB13",
+      "technique": "pan_sear",
+      "cuisine_style": "European-style stroganoff",
+      "ingredients_g": {
+        "beef_sirloin": "160",
+        "white_mushroom": "150",
+        "onion": "80",
+        "yogurt": "80",
+        "flour": "6",
+        "olive_oil": "6",
+        "parsley": "5",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "60",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Yogurt replaces sour cream, top sirloin is specified, and the source title time limit is not adopted as a verified cooking time."
+      ],
+      "instructions": [
+        "Cut the beef into strips and slice the mushrooms and onion.",
+        "Cook beef in the measured oil, add mushrooms and onion, then stir in flour, process water, salt and pepper. Simmer until the meat reaches the project endpoint of 74 C.",
+        "Remove from direct heat and stir in whole-milk yogurt and parsley. Serve the sauce with the beef; no wine or commercial stock is added."
+      ]
+    },
+    {
+      "id": "B02",
+      "title": "Beef and Root Vegetable Stew",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB14",
+      "technique": "braise",
+      "cuisine_style": "European-style stew",
+      "ingredients_g": {
+        "beef_sirloin": "170",
+        "potato": "180",
+        "carrot": "100",
+        "onion": "80",
+        "tomato": "100",
+        "olive_oil": "6",
+        "thyme": "0.6",
+        "garlic": "5",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "200",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Top sirloin replaces unspecified stew cuts; water and weighed seasonings replace unverified stock."
+      ],
+      "instructions": [
+        "Cut beef and vegetables into small stew-sized pieces.",
+        "Brown beef in the measured oil. Add the vegetables, garlic, thyme, salt, pepper and process water.",
+        "Cover and simmer gently until the vegetables are tender and the meat is fully cooked to at least 74 C. Add drinking water if needed to prevent drying; do not infer cooked yield from added water."
+      ]
+    },
+    {
+      "id": "B03",
+      "title": "Italian-Style Beef Meatballs in Tomato Sauce",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB15",
+      "technique": "braise",
+      "cuisine_style": "Italian-American",
+      "ingredients_g": {
+        "beef_ground": "150",
+        "egg": "30",
+        "breadcrumbs": "20",
+        "parmesan": "12",
+        "tomato": "200",
+        "garlic": "6",
+        "olive_oil": "6",
+        "oregano": "0.8",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Veal in the reference is explicitly replaced by the selected raw ground-beef profile; the fresh tomato sauce is a project addition."
+      ],
+      "instructions": [
+        "Mix beef, egg, crumbs, Parmesan, half the garlic, oregano, salt and pepper; shape into small meatballs.",
+        "Brown meatballs in the measured oil. Add finely chopped tomatoes and the remaining garlic, then cover and simmer.",
+        "Check several meatball centres and continue to 74 C. Include all listed sauce at serving."
+      ]
+    },
+    {
+      "id": "B04",
+      "title": "Herbed Beef Burger Patties",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB16",
+      "technique": "grill",
+      "cuisine_style": "American burger",
+      "ingredients_g": {
+        "beef_ground": "170",
+        "onion": "60",
+        "parsley": "8",
+        "garlic": "4",
+        "olive_oil": "5",
+        "paprika": "1",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "The source bun and optional cheese are deliberately excluded from this clearly named patty-only record."
+      ],
+      "instructions": [
+        "Finely chop onion, parsley and garlic, then combine with beef, paprika, salt and pepper.",
+        "Form two even patties. Brush a grill pan with all the measured oil and cook both sides.",
+        "Use a thermometer in the centre of each patty and continue to 74 C. This record contains patties only: buns and toppings must be added separately if selected."
+      ]
+    },
+    {
+      "id": "B05",
+      "title": "Texas-Style Tomato Beef Chili",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB17",
+      "technique": "braise",
+      "cuisine_style": "Texan-inspired",
+      "ingredients_g": {
+        "beef_ground": "170",
+        "tomato": "220",
+        "onion": "80",
+        "red_pepper": "100",
+        "olive_oil": "6",
+        "cumin": "2",
+        "cayenne": "0.6",
+        "paprika": "2",
+        "garlic": "6",
+        "oregano": "0.8",
+        "salt": "1"
+      },
+      "process_water_g": "100",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "The original suet and whole chile mixture are replaced by a measured olive-oil and spice formulation with tomato and bell pepper."
+      ],
+      "instructions": [
+        "Dice the tomatoes, onion and pepper. Grind the weighed cumin seeds.",
+        "Brown beef in the measured oil, add onion, pepper, garlic and spices, then add tomatoes and process water.",
+        "Simmer uncovered until thick and the beef reaches at least 74 C. Keep the listed sauce with the dish; no hidden beans, suet or premixed chili sauce are included."
+      ]
+    },
+    {
+      "id": "B06",
+      "title": "Beef Bolognese Spaghetti",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB18",
+      "technique": "pasta_sauce",
+      "cuisine_style": "Italian-inspired",
+      "ingredients_g": {
+        "beef_ground": "140",
+        "pasta": "70",
+        "tomato": "180",
+        "carrot": "60",
+        "celery": "60",
+        "onion": "60",
+        "olive_oil": "6",
+        "garlic": "5",
+        "oregano": "0.8",
+        "parmesan": "10",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "100",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "This fixture uses fresh tomato and no alcohol, pancetta or unspecified commercial sauce."
+      ],
+      "instructions": [
+        "Cook the weighed dry pasta according to the package directions in separate drinking water; drain. Finely dice carrot, celery, onion and tomatoes.",
+        "Brown beef in the measured oil. Add vegetables, garlic, oregano, salt, pepper and process water and simmer until the beef reaches 74 C and the sauce thickens.",
+        "Combine with the cooked pasta and all the measured Parmesan. Nutrition uses the dry pasta input, not a guessed cooked pasta weight."
+      ]
+    },
+    {
+      "id": "L01",
+      "title": "Rosemary-Grilled Lamb and Zucchini",
+      "group": "lamb",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB19",
+      "technique": "grill",
+      "cuisine_style": "Mediterranean-inspired",
+      "ingredients_g": {
+        "lamb_cubes": "170",
+        "onion": "80",
+        "zucchini": "140",
+        "olive_oil": "7",
+        "rosemary": "0.8",
+        "garlic": "6",
+        "lemon_juice": "20",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Bone-in lamb chops are replaced by the explicitly selected edible lamb leg-and-shoulder meat profile."
+      ],
+      "instructions": [
+        "Use the specified boneless lamb cubes; cut zucchini and onion to similar sizes. Mix with oil, lemon, rosemary, garlic, salt and pepper.",
+        "Grill on skewers or a grill pan, turning to cook evenly.",
+        "Check several meat pieces and cook to the project endpoint of 74 C. Any marinade used on raw lamb must cook with the food."
+      ]
+    },
+    {
+      "id": "L02",
+      "title": "Irish-Style Lamb and Potato Stew",
+      "group": "lamb",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB20",
+      "technique": "braise",
+      "cuisine_style": "Irish-inspired",
+      "ingredients_g": {
+        "lamb_cubes": "170",
+        "potato": "180",
+        "carrot": "100",
+        "onion": "100",
+        "olive_oil": "6",
+        "thyme": "0.8",
+        "garlic": "5",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "250",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Bone-in lamb, stock and mixed herb salt are replaced by edible lamb cubes, water and explicit thyme/salt."
+      ],
+      "instructions": [
+        "Cut lamb, potato and carrot into small chunks; slice the onion.",
+        "Brown lamb in the measured oil. Add vegetables, garlic, thyme, salt, pepper and process water.",
+        "Cover and simmer until vegetables are tender and the lamb is fully cooked to at least 74 C. Add drinking water if necessary without claiming a cooked-weight yield."
+      ]
+    },
+    {
+      "id": "L03",
+      "title": "Lamb Shepherd's Pie",
+      "group": "lamb",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB21",
+      "technique": "casserole",
+      "cuisine_style": "British-inspired",
+      "ingredients_g": {
+        "lamb_ground": "150",
+        "potato": "220",
+        "carrot": "80",
+        "onion": "80",
+        "milk": "50",
+        "butter": "6",
+        "flour": "6",
+        "thyme": "0.7",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "100",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "The lamb option is explicitly selected; an independent SR Legacy ground-lamb profile is used, not a negative carbohydrate value patched to zero."
+      ],
+      "instructions": [
+        "Heat the oven to 190 C. Boil the weighed potato in separate drinking water, drain and mash with all the measured milk and butter.",
+        "Cook lamb, carrot and onion, stirring to break up the lamb. Add flour, thyme, salt, pepper and process water and simmer into a thick filling.",
+        "Place the filling in a shallow dish and spread the potato mash over it. Bake until the centre of the casserole reaches at least 74 C."
+      ]
+    },
+    {
+      "id": "D01",
+      "title": "Orange-Glazed Duck with Carrots",
+      "group": "duck",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB22",
+      "technique": "roast",
+      "cuisine_style": "French-inspired citrus duck",
+      "ingredients_g": {
+        "duck_meat": "170",
+        "orange_juice": "80",
+        "carrot": "150",
+        "onion": "80",
+        "honey": "6",
+        "olive_oil": "5",
+        "thyme": "0.6",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "30",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "The whole duck with skin is replaced by generic skinless edible duck meat; this is not a duck-breast-specific nutrient claim."
+      ],
+      "instructions": [
+        "Heat the oven to 190 C. Use weighed skinless, boneless domestic duck meat; slice the carrots and onion.",
+        "Arrange duck and vegetables in a shallow dish with the oil. Combine orange juice, honey, thyme, salt, pepper and process water and pour over.",
+        "Roast until carrots are tender and duck reaches at least 74 C. Reduce the edible glaze if necessary and serve with the dish."
+      ]
+    },
+    {
+      "id": "D02",
+      "title": "Balsamic-Seared Duck with Mushrooms",
+      "group": "duck",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB23",
+      "technique": "pan_sear",
+      "cuisine_style": "European-style skillet",
+      "ingredients_g": {
+        "duck_meat": "170",
+        "balsamic_vinegar": "20",
+        "onion": "100",
+        "white_mushroom": "100",
+        "olive_oil": "6",
+        "thyme": "0.6",
+        "garlic": "4",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "40",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Cabernet and shallots are replaced by a disclosed balsamic-onion glaze; generic domestic duck meat is used instead of a breast-specific record."
+      ],
+      "instructions": [
+        "Slice the specified skinless duck meat into even pieces and slice the onion and mushrooms.",
+        "Sear duck in measured oil, add vegetables and garlic, then add balsamic vinegar, thyme, salt, pepper and process water.",
+        "Cook until the duck reaches 74 C. Reduce the sauce and include all edible sauce when serving."
+      ]
+    },
+    {
+      "id": "D03",
+      "title": "Creamy Duck Mushroom and Barley Soup",
+      "group": "duck",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB24",
+      "technique": "soup",
+      "cuisine_style": "European-style soup",
+      "ingredients_g": {
+        "duck_meat": "150",
+        "white_mushroom": "150",
+        "barley": "40",
+        "milk": "100",
+        "onion": "80",
+        "flour": "6",
+        "olive_oil": "5",
+        "thyme": "0.6",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "300",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Milk and flour replace cream; dry barley is an explicit project addition. No stock composition is guessed."
+      ],
+      "instructions": [
+        "Cut duck into small pieces and slice the mushrooms and onion. Rinse the weighed dry barley.",
+        "Cook duck and onion in the measured oil. Add mushrooms, barley, thyme, salt, pepper and process water; simmer until the barley is tender and duck reaches 74 C.",
+        "Whisk flour into the measured cold milk, add to the soup and simmer until the flour is cooked and the soup thickens. Barley is counted by dry input mass."
+      ]
+    },
+    {
+      "id": "F01",
+      "title": "Honey Mustard Baked Salmon",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB25",
+      "technique": "roast",
+      "cuisine_style": "European-style bake",
+      "ingredients_g": {
+        "salmon": "170",
+        "honey": "8",
+        "mustard_powder": "2",
+        "lemon_juice": "15",
+        "olive_oil": "5",
+        "garlic": "4",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Ground mustard seed is a declared ingredient choice; it is not silently mapped to prepared Dijon mustard."
+      ],
+      "instructions": [
+        "Heat the oven to 190 C. Mix honey, weighed ground mustard seed, lemon, olive oil, garlic, salt and pepper.",
+        "Spread the measured mixture over the raw Atlantic farmed salmon in a shallow dish.",
+        "Bake until the centre reaches at least 63 C and keep the edible glaze with the fish."
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "Rosemary Salmon with Green Beans",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB26",
+      "technique": "grill",
+      "cuisine_style": "European-style grill",
+      "ingredients_g": {
+        "salmon": "170",
+        "green_beans": "160",
+        "lemon_juice": "20",
+        "olive_oil": "6",
+        "rosemary": "0.8",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Lemon replaces source cider vinegar; dried rosemary and a specific farmed Atlantic salmon profile are explicit test choices."
+      ],
+      "instructions": [
+        "Trim and steam the beans in separate drinking water until tender. Mix measured oil, lemon, dried rosemary, salt and pepper.",
+        "Coat the salmon with the measured mixture and cook on a grill pan, turning carefully.",
+        "Continue until the fish centre reaches at least 63 C. Serve with the beans and all edible pan dressing."
+      ]
+    },
+    {
+      "id": "F03",
+      "title": "Tomato and Basil Poached Salmon",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB27",
+      "technique": "poach",
+      "cuisine_style": "Italian-inspired",
+      "ingredients_g": {
+        "salmon": "170",
+        "tomato": "220",
+        "onion": "80",
+        "garlic": "6",
+        "olive_oil": "6",
+        "basil": "6",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "80",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Red wine, capers and tomato paste are replaced by water, fresh tomatoes and basil; no alcohol-retention estimate is invented."
+      ],
+      "instructions": [
+        "Finely dice onion, garlic and tomatoes. Soften onion and garlic in the measured oil.",
+        "Add tomatoes, salt, pepper and process water and simmer into a sauce. Place salmon in the sauce and cover.",
+        "Poach gently until the salmon centre reaches 63 C. Add the weighed basil and serve with the sauce."
+      ]
+    },
+    {
+      "id": "F04",
+      "title": "Parmesan-Crusted Baked Cod",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB28",
+      "technique": "breaded_bake",
+      "cuisine_style": "European-style baked fish",
+      "ingredients_g": {
+        "cod": "180",
+        "breadcrumbs": "20",
+        "parmesan": "15",
+        "parsley": "6",
+        "garlic": "4",
+        "lemon_juice": "15",
+        "olive_oil": "7",
+        "salt": "0.6",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Tilapia in the reference is explicitly replaced by Atlantic cod; all coating ingredients and oil are included in the input calculation."
+      ],
+      "instructions": [
+        "Heat the oven to 200 C. Mix crumbs, Parmesan, parsley, garlic, oil, salt and pepper into a moist topping.",
+        "Place raw Atlantic cod in a shallow dish, drizzle with the weighed lemon juice and press all the topping onto the fish.",
+        "Bake until the topping is cooked and the fish centre reaches at least 63 C."
+      ]
+    },
+    {
+      "id": "F05",
+      "title": "Cod with Creamy Onions and Garlic",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB29",
+      "technique": "braise",
+      "cuisine_style": "French-inspired fish in sauce",
+      "ingredients_g": {
+        "cod": "180",
+        "onion": "140",
+        "milk": "100",
+        "garlic": "6",
+        "olive_oil": "7",
+        "lemon_juice": "15",
+        "parsley": "6",
+        "flour": "5",
+        "black_pepper": "0.5",
+        "salt": "0.8"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Salt cod is replaced by fresh Atlantic cod; no soaking/desalting weight conversion is inferred. Cream and the source oil quantity are changed explicitly."
+      ],
+      "instructions": [
+        "Slice onion and garlic and soften them in all the measured olive oil. Stir in flour, then gradually add milk to make a sauce.",
+        "Add raw cod pieces, salt and pepper and simmer gently until the fish reaches at least 63 C and the flour is fully cooked.",
+        "Remove from heat and add lemon and parsley. Serve as fish pieces in sauce rather than claiming this is traditional salt-cod brandade."
+      ]
+    },
+    {
+      "id": "F06",
+      "title": "Oven Cod and Potato Wedges",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB30",
+      "technique": "bake",
+      "cuisine_style": "British-inspired fish and chips",
+      "ingredients_g": {
+        "cod": "180",
+        "potato": "220",
+        "flour": "10",
+        "cornstarch": "10",
+        "olive_oil": "10",
+        "lemon_juice": "20",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "40",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Deep frying is replaced by oven baking; absorbed frying oil and cooked fish yield are not guessed."
+      ],
+      "instructions": [
+        "Heat the oven to 210 C. Cut potatoes into wedges, toss with 6 g of the measured oil and half the salt and roast until nearly tender.",
+        "Mix flour, cornstarch, remaining salt, pepper and measured process water into a thin coating. Coat the cod, placing all measured coating on or next to it, and brush with the remaining 4 g oil.",
+        "Bake the fish on a separate tray until the coating is cooked and the cod reaches at least 63 C. Continue cooking potatoes if needed and serve with the measured lemon juice."
+      ]
+    },
+    {
+      "id": "S01",
+      "title": "Garlic Shrimp Scampi Pasta",
+      "group": "shrimp",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB31",
+      "technique": "pasta_sauce",
+      "cuisine_style": "Italian-American",
+      "ingredients_g": {
+        "shrimp": "180",
+        "pasta": "70",
+        "garlic": "12",
+        "olive_oil": "6",
+        "butter": "6",
+        "lemon_juice": "25",
+        "parsley": "10",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "A measured lemon-butter-olive-oil sauce replaces any unspecified wine or extra cooking fat; raw peeled farmed shrimp is specified."
+      ],
+      "instructions": [
+        "Cook the weighed dry pasta according to the package directions in separate drinking water; drain.",
+        "Warm olive oil and butter, add garlic and shrimp and cook until shrimp flesh is pearly or white and opaque.",
+        "Add lemon, parsley, salt and pepper, then toss with the cooked pasta. All measured butter and sauce are included; no wine is added."
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Lemon Butter Shrimp Skillet",
+      "group": "shrimp",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB32",
+      "technique": "pan_sear",
+      "cuisine_style": "European-style seafood skillet",
+      "ingredients_g": {
+        "shrimp": "180",
+        "butter": "10",
+        "garlic": "10",
+        "lemon_juice": "25",
+        "onion": "60",
+        "parsley": "8",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Onion replaces shallot and butter is reduced to an explicit test amount; discarded sauce is not silently deducted."
+      ],
+      "instructions": [
+        "Finely chop onion, garlic and parsley. Melt the measured unsalted butter in a pan and soften the onion and garlic.",
+        "Add raw peeled shrimp, salt and pepper and cook, turning, until the flesh is pearly or white and opaque.",
+        "Remove from heat, add all the measured lemon juice and parsley and serve with the full edible butter sauce."
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "Creole-Style Tomato Shrimp",
+      "group": "shrimp",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB33",
+      "technique": "braise",
+      "cuisine_style": "Louisiana Creole-inspired",
+      "ingredients_g": {
+        "shrimp": "180",
+        "tomato": "220",
+        "onion": "80",
+        "green_pepper": "100",
+        "celery": "60",
+        "olive_oil": "6",
+        "paprika": "2",
+        "cayenne": "0.5",
+        "thyme": "0.8",
+        "garlic": "6",
+        "salt": "1"
+      },
+      "process_water_g": "80",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Fresh tomatoes and an explicit spice blend replace canned tomato and any linked seasoning mixture."
+      ],
+      "instructions": [
+        "Dice the onion, celery, pepper and tomatoes. Soften onion, celery, pepper and garlic in the measured oil.",
+        "Add tomatoes, paprika, cayenne, thyme, salt and process water, and simmer until the vegetables are tender.",
+        "Add shrimp and cook gently until the flesh is pearly or white and opaque. Serve with all measured tomato sauce."
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Paprika-Grilled Shrimp and Peppers",
+      "group": "shrimp",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "WB34",
+      "technique": "grill",
+      "cuisine_style": "American-style grill",
+      "ingredients_g": {
+        "shrimp": "180",
+        "red_pepper": "100",
+        "onion": "100",
+        "olive_oil": "7",
+        "paprika": "2",
+        "cayenne": "0.5",
+        "garlic": "6",
+        "lemon_juice": "20",
+        "salt": "0.8"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "The linked Firecracker Marinade is replaced by a fully specified project paprika-lemon marinade."
+      ],
+      "instructions": [
+        "Cut pepper and onion into small pieces. Combine the oil, paprika, cayenne, garlic, lemon and salt.",
+        "Coat shrimp and vegetables with the measured mixture and thread onto skewers; use a grill or grill pan.",
+        "Turn regularly until shrimp flesh is pearly or white and opaque and vegetables are tender. Any marinade exposed to raw shrimp must cook with the food."
+      ]
+    },
+    {
+      "id": "V01",
+      "title": "Ratatouille",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "WB35",
+      "technique": "braise",
+      "cuisine_style": "French Provençal-inspired",
+      "ingredients_g": {
+        "eggplant": "100",
+        "zucchini": "100",
+        "tomato": "150",
+        "red_pepper": "80",
+        "onion": "80",
+        "olive_oil": "8",
+        "garlic": "6",
+        "basil": "6",
+        "thyme": "0.5",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "50",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Vegetables, herbs and olive oil use explicit one-side-dish test weights rather than source volume estimates."
+      ],
+      "instructions": [
+        "Dice eggplant, zucchini, pepper, onion and tomatoes into small pieces.",
+        "Soften onion and garlic in the measured oil. Add eggplant, zucchini, pepper, tomatoes, thyme, salt, pepper and process water.",
+        "Cover and simmer until tender, then uncover to thicken. Stir in the measured basil and serve all edible vegetable juices."
+      ]
+    },
+    {
+      "id": "V02",
+      "title": "Garlic and Parsley Sauteed Mushrooms",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "WB36",
+      "technique": "saute",
+      "cuisine_style": "European-style side",
+      "ingredients_g": {
+        "white_mushroom": "250",
+        "onion": "60",
+        "garlic": "8",
+        "olive_oil": "7",
+        "parsley": "8",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "White mushrooms explicitly replace source morels; no morel nutrient profile is reused for white mushrooms."
+      ],
+      "instructions": [
+        "Clean and slice the mushrooms, onion and garlic; chop the parsley.",
+        "Warm the measured oil, soften onion and garlic and add mushrooms. Cook until the mushrooms are tender and released liquid reduces.",
+        "Add salt, pepper and parsley. Serve with all remaining edible pan juices."
+      ]
+    },
+    {
+      "id": "V03",
+      "title": "Creamed Spinach with Milk Roux",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "WB37",
+      "technique": "simmer",
+      "cuisine_style": "European-style side",
+      "ingredients_g": {
+        "spinach": "250",
+        "milk": "100",
+        "flour": "8",
+        "butter": "6",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "The milk-and-flour option is chosen explicitly instead of unspecified cream; this vegetable side contains milk and wheat."
+      ],
+      "instructions": [
+        "Wash and chop the fresh spinach. Melt butter and stir in flour; cook briefly without burning.",
+        "Gradually whisk in the measured milk and simmer until the flour is cooked and the sauce is smooth.",
+        "Add spinach, salt and pepper and cook until wilted and hot throughout. Include all measured sauce."
+      ]
+    },
+    {
+      "id": "V04",
+      "title": "Apple-Cider Cabbage Slaw",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "WB38",
+      "technique": "cold_toss",
+      "cuisine_style": "American-style slaw",
+      "ingredients_g": {
+        "cabbage": "220",
+        "onion": "40",
+        "carrot": "60",
+        "cider_vinegar": "15",
+        "olive_oil": "7",
+        "honey": "5",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "Olive-oil dressing is selected instead of mayonnaise; carrot and weighed honey are disclosed project additions."
+      ],
+      "instructions": [
+        "Wash produce. Thinly shred the cabbage and onion and grate the carrot using clean utensils.",
+        "Whisk the weighed vinegar, olive oil, honey, salt and pepper together.",
+        "Toss all vegetables with the full measured dressing. The input estimate assumes all dressing is eaten."
+      ]
+    },
+    {
+      "id": "V05",
+      "title": "Green Beans with Tomato and Onion",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "WB39",
+      "technique": "braise",
+      "cuisine_style": "Balkan-inspired vegetable side",
+      "ingredients_g": {
+        "green_beans": "220",
+        "tomato": "150",
+        "onion": "60",
+        "garlic": "6",
+        "olive_oil": "7",
+        "yogurt": "40",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "The reference does not provide complete quantities; these are explicitly project-authored test amounts, not recovered source facts."
+      ],
+      "instructions": [
+        "Trim and cut the beans, dice tomatoes and onion and crush the garlic.",
+        "Soften onion and garlic in the measured oil, add beans, tomato, salt and pepper and cover to cook until beans are tender. Add a little drinking water only if needed.",
+        "Remove from direct heat and stir in all the measured plain whole-milk yogurt. This side is not dairy-free."
+      ]
+    },
+    {
+      "id": "V06",
+      "title": "Mediterranean Cucumber and Tomato Salad",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "WB40",
+      "technique": "cold_toss",
+      "cuisine_style": "Mediterranean-inspired salad",
+      "ingredients_g": {
+        "cucumber": "180",
+        "tomato": "180",
+        "onion": "40",
+        "olive_oil": "7",
+        "cider_vinegar": "12",
+        "basil": "6",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "One test dish serving; all listed grams are project-authored rather than inferred from the source.",
+        "A specific cider-vinegar and basil dressing is used; the cucumber profile includes edible peel."
+      ],
+      "instructions": [
+        "Wash the produce and dice the cucumber and tomatoes; thinly slice onion and chop basil.",
+        "Whisk the weighed olive oil, cider vinegar, salt and pepper together.",
+        "Toss all vegetables and basil with the full dressing using clean utensils. No cheese or olives are implied unless added as separate ingredients."
+      ]
+    }
+  ]
+}

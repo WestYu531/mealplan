@@ -22,8 +22,8 @@ def process_turn(text, state, parser, connection, aliases, session_path):
     print("\n助手：" + outcome["message"])
     if outcome["plan_changed"] or outcome.get("quantity_changed") or outcome["status"] == "shown":
         if next_state.get("active_mode")=="quantified" and next_state.get("quantity_plan"):
-            from meal_agent.quantified import load_catalog,render_quantified
-            print(render_quantified(next_state["quantity_plan"],load_catalog(ROOT/"data/verified/quantified_catalog.json")))
+            from meal_agent.quantified import load_active_catalog,render_quantified
+            print(render_quantified(next_state["quantity_plan"],load_active_catalog(ROOT,next_state["quantity_plan"])))
             print("计划文件："+next_state.get("quantity_plan_path",""))
         else:
             print(render_plan(next_state["plan"]))

@@ -13,8 +13,11 @@ MEAT_REQUIREMENTS = {"每餐都要有肉","每餐有肉","each meal must have me
 
 
 def resolve_food(name, catalog):
-    value = ENGLISH_FOODS.get(name.strip().casefold(), name)
-    return food_id(value, catalog)
+    try:
+        return food_id(name, catalog)
+    except ValueError:
+        value = ENGLISH_FOODS.get(name.strip().casefold(), name)
+        return food_id(value, catalog)
 
 
 def _slots(state, catalog):
@@ -38,6 +41,7 @@ def _slots(state, catalog):
             "target_units":{macro:{bound:"kcal" if macro=="energy_kcal" else "g" for bound in bounds} for macro,bounds in request.get("targets",{}).items()},
             "require_meat":request.get("require_meat",False),"excluded":request.get("excluded",[])[:],
             "allow_portion_adjustment":request.get("allow_portion_adjustment",False),
+            "catalog_options":{k:copy.deepcopy(request[k]) for k in ["protein_groups","side_recipe_id"] if k in request},
             "unsupported_constraints":[] if plan else copy.deepcopy((state.get("pending") or {}).get("unsupported_constraints",[])),
             "people":1,"meal_type":"lunch","max_minutes":legacy.get("max_minutes") if legacy and not plan else None,
             "awaiting_basis":[],"questions":[]}
@@ -224,7 +228,7 @@ def handle_quantity_intent(state, intent, catalog):
             continue
         entries.append({"ingredient":key,"quantity":text_number(amount),"unit":"g"})
         if item["state"] is not None and item["state"]!=food["state"]:
-            questions.append(f"{food['label']}需要目录指定的生/干可食重量，不能把你给出的熟重直接换算；请提供对应重量或从库存中移除")
+            questions.append(f"{food['label']}需要目录指定的生/干/原包装可食重量，不能把熟重或其他状态直接换算；请提供对应重量或从库存中移除")
         elif not item["basis_confirmed"] or item["state"] is None:
             basis.append(key)
     slots["awaiting_basis"] = basis if ready_units else []
@@ -244,6 +248,7 @@ def handle_quantity_intent(state, intent, catalog):
         return result("clarification","已保留其他条件。"+"；".join(questions)+"？")
     request = {"days":slots["days"],"inventory":entries,"targets":slots["targets"],"require_meat":slots["require_meat"],
                "excluded":slots["excluded"],"allow_portion_adjustment":slots["allow_portion_adjustment"]}
+    request.update(slots.get("catalog_options",{}))
     try:
         request = validate_request(request,catalog)
     except ValueError as exc:

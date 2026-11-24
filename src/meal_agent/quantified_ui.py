@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from .quantified import (load_catalog, number, parse_inventory_lines, plan_quantified,
+from .quantified import (load_active_catalog, number, parse_inventory_lines, plan_quantified,
                          render_quantified, replace_quantified)
 from .quantified_storage import load_quantified, save_quantified
 
@@ -18,7 +18,9 @@ def _transfer_to_chat(root,catalog,plan):
     state.update(active_mode="quantified",quantity_plan=copy.deepcopy(plan),
                  quantity_plan_path=str(Path(root)/"data/processed/quantified-plans"/st.session_state["q_plan_id"]/"plan.json"),
                  quantity_plan_id=st.session_state["q_plan_id"])
-    state["messages"]=[{"role":"assistant","text":"已载入这份数量计划，原始库存与每餐目标已保留。可以说“鸡胸肉改成300克”“改成两天”或“第二天换一道菜”。"}]
+    message = ("Your saved Western plan is loaded with its original stock, targets, protein filters and side. You can change quantities or days, or ask to swap a main dish."
+               if catalog.get("language") == "en" else "已载入这份数量计划，原始库存与每餐目标已保留。可以说“鸡胸肉改成300克”“改成两天”或“第二天换一道菜”。")
+    state["messages"]=[{"role":"assistant","text":message}]
     name="web-"+uuid.uuid4().hex[:12]
     save_session(session_path(root,name),state)
     st.query_params["session"]=name
@@ -37,13 +39,29 @@ def _activate(root, catalog, plan):
 
 def render_quantified_workspace(root):
     root = Path(root)
+    try:
+        catalog = load_active_catalog(root)
+        if st.query_params.get("qplan"):
+            try:
+                saved = load_quantified(root, st.query_params["qplan"])
+                catalog = load_active_catalog(root, saved)
+            except (OSError, ValueError, KeyError, TypeError):
+                pass  # The selected workspace shows a restore error below.
+    except (OSError, ValueError, KeyError, TypeError):
+        st.error("还没有有效的可计算食谱库。请先运行：python scripts/activate_western_catalog.py")
+        return
+    if catalog.get("language") == "en":
+        from .western_ui import render_western_workspace
+        render_western_workspace(root, catalog)
+        return
     st.subheader("份量与营养 · 计算原型")
     st.caption("本区不调用模型。库存按指定生/干可食重量填写，与原对话区独立；不猜测个数、熟重或缺失单位。")
-    try:
-        catalog = load_catalog(root / "data/verified/quantified_catalog.json")
-    except (OSError, ValueError, KeyError, TypeError):
-        st.error("还没有有效的可计算食谱库。请先运行：python scripts/build_quantified_catalog.py")
-        return
+    if (root / "data/verified/western_catalog.json").exists():
+        if st.button("Start a new Western recipe plan", key="q_start_western"):
+            st.query_params.pop("qplan", None)
+            for key in ["q_plan", "q_plan_id", "q_change", "q_notice"]:
+                st.session_state.pop(key, None)
+            st.rerun()
     st.info(f"当前 {len(catalog['recipes'])} 道项目自编原型食谱、{len(catalog['foods'])} 种来源关联食材。已检查数量格式与来源营养字段；未经过厨房实测或营养师审核。")
     with st.expander("支持的食材与重量口径", expanded=False):
         st.write("全部数量均为目录指定状态的可食部分克数。白米、糙米、意面、小扁豆填干重；鸡肉去皮去骨，土豆去皮。熟饭不能当作干米。")
@@ -123,6 +141,10 @@ def render_quantified_workspace(root):
 
 
 def render_quantified_result(root, catalog, plan, on_replace=None, key_prefix="q", replacement_paused=False):
+    if catalog.get("language") == "en":
+        from .western_ui import render_western_result
+        render_western_result(root, catalog, plan, on_replace, key_prefix, replacement_paused)
+        return
     st.subheader("每日份量与营养估算")
     for meal in plan["meals"]:
         with st.container(border=True):

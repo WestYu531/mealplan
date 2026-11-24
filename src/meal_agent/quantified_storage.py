@@ -23,8 +23,11 @@ def save_quantified(root, plan, catalog):
     return name, destination
 
 
-def load_quantified(root, name, catalog):
+def load_quantified(root, name, catalog=None):
     if not re.fullmatch(r"\d{8}-\d{6}-\d{6}", str(name)):
         raise ValueError("数量计划编号无效。")
     plan = json.loads((Path(root) / "data/processed/quantified-plans" / name / "plan.json").read_text(encoding="utf-8"))
+    if catalog is None:
+        from .quantified import load_active_catalog
+        catalog = load_active_catalog(root, plan)
     return validate_plan(plan, catalog)

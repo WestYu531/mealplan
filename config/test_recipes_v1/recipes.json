@@ -1,0 +1,980 @@
+{
+  "schema_version": "mealplan-test-recipe-spec-1",
+  "dataset_id": "mealplan-test-recipes-v1",
+  "purpose": "reproducible functional test recipe library; not a held-out NLP accuracy benchmark",
+  "quota": {
+    "chicken": 6,
+    "pork": 6,
+    "beef": 6,
+    "lamb": 3,
+    "duck": 3,
+    "fish": 6,
+    "shrimp": 4,
+    "vegetable": 6
+  },
+  "quantity_policy": "All formula grams are project-authored, user-authorized adaptations; not inferred source quantities.",
+  "review_status": "source_identity_and_arithmetic_checked; kitchen_and_dietitian_review_pending",
+  "safety_source": "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
+  "recipes": [
+    {
+      "id": "C01",
+      "title": "葱姜鸡腿肉（项目测试改编）",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "葱烧鸡腿",
+      "technique": "braise",
+      "ingredients_g": {
+        "chicken_thigh": "160",
+        "onion": "100",
+        "scallion": "25",
+        "ginger": "10",
+        "garlic": "5",
+        "soy_sauce": "10",
+        "sugar": "3",
+        "canola_oil": "6"
+      },
+      "process_water_g": "100",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "改用去皮去骨鸡腿肉；取消来源料酒，以称重水焖制。"
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "鲜香菇滑鸡（项目测试改编）",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "香菇滑鸡",
+      "technique": "braise",
+      "ingredients_g": {
+        "chicken_thigh": "160",
+        "shiitake": "120",
+        "scallion": "15",
+        "ginger": "6",
+        "garlic": "5",
+        "soy_sauce": "10",
+        "cornstarch": "6",
+        "canola_oil": "6",
+        "salt": "0.5"
+      },
+      "process_water_g": "80",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "干香菇改为生鲜香菇，直接称生重；不从泡发重量倒推。"
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "简化宫保鸡丁（项目测试改编）",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "宫保鸡丁",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "chicken_breast": "150",
+        "peanuts": "20",
+        "red_pepper": "80",
+        "scallion": "20",
+        "garlic": "4",
+        "ginger": "4",
+        "soy_sauce": "8",
+        "sugar": "4",
+        "cider_vinegar": "6",
+        "cornstarch": "6",
+        "canola_oil": "7",
+        "salt": "0.5",
+        "cayenne": "0.5"
+      },
+      "process_water_g": "30",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "明确选鸡胸肉和无盐干烤花生；省略来源进阶配料、料酒，添加红甜椒；不能称为原配方。"
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "黄瓜拌鸡丝（项目测试改编）",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "凉拌鸡丝",
+      "technique": "poach_and_toss",
+      "ingredients_g": {
+        "chicken_breast": "150",
+        "cucumber": "150",
+        "scallion": "10",
+        "garlic": "4",
+        "ginger": "3",
+        "soy_sauce": "8",
+        "cider_vinegar": "8",
+        "canola_oil": "4"
+      },
+      "process_water_g": "500",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "鸡胸肉先独立煮熟再撕丝；用称重苹果醋和菜籽油形成明确测试版本。"
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "柠檬蒜香烤鸡胸（项目测试改编）",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "意式烤鸡",
+      "technique": "roast",
+      "ingredients_g": {
+        "chicken_breast": "160",
+        "lemon_juice": "20",
+        "garlic": "6",
+        "thyme": "0.5",
+        "honey": "5",
+        "canola_oil": "6",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "整鸡改鸡胸肉；使用指定柠檬、蜂蜜和百里香克数，不引用来源热量。"
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "姜椒炒鸡腿肉（项目测试改编）",
+      "group": "chicken",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "姜炒鸡",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "chicken_thigh": "160",
+        "ginger": "20",
+        "red_pepper": "100",
+        "onion": "60",
+        "garlic": "4",
+        "soy_sauce": "8",
+        "canola_oil": "6",
+        "salt": "0.5"
+      },
+      "process_water_g": "20",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "整只鸡改去皮去骨鸡腿肉；不加入啤酒、老抽及泡椒，以红甜椒代替辣椒。"
+      ]
+    },
+    {
+      "id": "P01",
+      "title": "洋葱猪里脊（项目测试改编）",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "洋葱炒猪肉",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "pork_tenderloin": "160",
+        "onion": "120",
+        "garlic": "5",
+        "soy_sauce": "10",
+        "sugar": "3",
+        "canola_oil": "6",
+        "black_pepper": "0.6"
+      },
+      "process_water_g": "20",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "明确选猪里脊；不加入来源番茄酱、料酒和麻油。"
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "青椒土豆猪里脊（项目测试改编）",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "青椒土豆炒肉",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "pork_tenderloin": "160",
+        "green_pepper": "100",
+        "potato": "150",
+        "ginger": "4",
+        "garlic": "4",
+        "soy_sauce": "8",
+        "cornstarch": "5",
+        "canola_oil": "7",
+        "salt": "0.5"
+      },
+      "process_water_g": "50",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "来源五花肉改里脊，土豆指定去皮褐皮土豆；增加焖熟土豆的过程水。"
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "家常酸甜猪肉丝（项目测试改编）",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "鱼香肉丝",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "pork_tenderloin": "150",
+        "carrot": "70",
+        "green_pepper": "70",
+        "onion": "50",
+        "garlic": "4",
+        "ginger": "4",
+        "soy_sauce": "8",
+        "cider_vinegar": "10",
+        "sugar": "5",
+        "cornstarch": "6",
+        "canola_oil": "7"
+      },
+      "process_water_g": "30",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "只参考酸甜肉丝做法；不使用泡发木耳、豆瓣酱等未纳入的材料，改名说明非原版鱼香肉丝。"
+      ]
+    },
+    {
+      "id": "P04",
+      "title": "糖醋里脊煎制版（项目测试改编）",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "糖醋里脊",
+      "technique": "sear_sauce",
+      "ingredients_g": {
+        "pork_tenderloin": "150",
+        "cider_vinegar": "12",
+        "sugar": "8",
+        "soy_sauce": "6",
+        "cornstarch": "10",
+        "canola_oil": "8",
+        "salt": "0.5"
+      },
+      "process_water_g": "40",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "油炸改煎制；取消蛋液、番茄酱、蚝油和料酒，酸甜汁由项目明确指定。"
+      ]
+    },
+    {
+      "id": "P05",
+      "title": "猪肉末蒸蛋（项目测试改编）",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "肉饼炖蛋",
+      "technique": "steam",
+      "ingredients_g": {
+        "pork_ground": "120",
+        "egg": "80",
+        "scallion": "10",
+        "ginger": "4",
+        "soy_sauce": "8",
+        "canola_oil": "3",
+        "salt": "0.5"
+      },
+      "process_water_g": "40",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "鸡蛋直接称去壳蛋液，不按个数换算；蛋肉液另加表中40g过程水，蒸锅水另备。"
+      ]
+    },
+    {
+      "id": "P06",
+      "title": "卷心菜猪肉炖锅（项目测试改编）",
+      "group": "pork",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "白菜猪肉炖粉条",
+      "technique": "braise",
+      "ingredients_g": {
+        "pork_ground": "140",
+        "cabbage": "220",
+        "white_mushroom": "60",
+        "ginger": "5",
+        "soy_sauce": "8",
+        "canola_oil": "5",
+        "salt": "0.5"
+      },
+      "process_water_g": "180",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "以卷心菜和猪肉末替代来源白菜和肉块；省略粉条并改名，另配主食。"
+      ]
+    },
+    {
+      "id": "B01",
+      "title": "黑椒牛柳（项目测试改编）",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "黑椒牛柳",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "beef_sirloin": "160",
+        "onion": "80",
+        "green_pepper": "80",
+        "black_pepper": "1",
+        "garlic": "4",
+        "soy_sauce": "10",
+        "cornstarch": "5",
+        "canola_oil": "7"
+      },
+      "process_water_g": "30",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "牛肉指定top sirloin生肉；不将其营养值用于其他部位。"
+      ]
+    },
+    {
+      "id": "B02",
+      "title": "青椒牛肉（项目测试改编）",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "尖椒炒牛肉",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "beef_sirloin": "160",
+        "green_pepper": "140",
+        "ginger": "5",
+        "garlic": "5",
+        "soy_sauce": "8",
+        "canola_oil": "6",
+        "salt": "0.5"
+      },
+      "process_water_g": "20",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "尖椒改为去籽绿甜椒，牛肉指定top sirloin。"
+      ]
+    },
+    {
+      "id": "B03",
+      "title": "番茄土豆炖牛肉（项目测试改编）",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "西红柿土豆炖牛肉",
+      "technique": "braise",
+      "ingredients_g": {
+        "beef_sirloin": "160",
+        "tomato": "180",
+        "potato": "160",
+        "onion": "60",
+        "soy_sauce": "8",
+        "canola_oil": "5",
+        "salt": "1"
+      },
+      "process_water_g": "200",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "牛腩等来源部位统一改为指定top sirloin测试版本；不沿用来源烹饪时间。"
+      ]
+    },
+    {
+      "id": "B04",
+      "title": "孜然洋葱牛肉（项目测试改编）",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "孜然牛肉",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "beef_sirloin": "160",
+        "onion": "140",
+        "cumin": "3",
+        "paprika": "1",
+        "soy_sauce": "8",
+        "canola_oil": "7",
+        "salt": "0.5"
+      },
+      "process_water_g": "20",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "明确使用称重孜然籽后研磨，甜椒粉并非通用辣椒酱。"
+      ]
+    },
+    {
+      "id": "B05",
+      "title": "洋葱牛肉末蛋盅（项目测试改编）",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "澳门湿版免治牛肉饭",
+      "technique": "egg_simmer",
+      "ingredients_g": {
+        "beef_ground": "140",
+        "egg": "50",
+        "onion": "100",
+        "soy_sauce": "10",
+        "sugar": "3",
+        "cornstarch": "4",
+        "canola_oil": "5"
+      },
+      "process_water_g": "80",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "作为不含米饭的蛋肉浇头记录；蛋全熟，取消原方半熟蛋版本；另配主食。"
+      ]
+    },
+    {
+      "id": "B06",
+      "title": "番茄蔬菜牛肉末（项目测试改编）",
+      "group": "beef",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "番茄红酱",
+      "technique": "braise",
+      "ingredients_g": {
+        "beef_ground": "150",
+        "tomato": "200",
+        "carrot": "80",
+        "celery": "60",
+        "onion": "60",
+        "garlic": "5",
+        "canola_oil": "6",
+        "salt": "1",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "100",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "番茄酱改生红番茄，去掉牛奶；不是原版红酱，另配主食。"
+      ]
+    },
+    {
+      "id": "L01",
+      "title": "孜然煎羊肉块（项目测试改编）",
+      "group": "lamb",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "煎烤羊排",
+      "technique": "sear",
+      "ingredients_g": {
+        "lamb_cubes": "160",
+        "onion": "100",
+        "cumin": "3",
+        "paprika": "1",
+        "garlic": "4",
+        "canola_oil": "6",
+        "salt": "1"
+      },
+      "process_water_g": "20",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "带骨羊排改为去骨羊腿肩瘦肉块；不从带骨原重推算肉量，省略复合香料。"
+      ]
+    },
+    {
+      "id": "L02",
+      "title": "白萝卜炖羊肉（项目测试改编）",
+      "group": "lamb",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "萝卜炖羊排",
+      "technique": "braise",
+      "ingredients_g": {
+        "lamb_cubes": "160",
+        "daikon": "220",
+        "ginger": "8",
+        "scallion": "20",
+        "salt": "1",
+        "canola_oil": "4"
+      },
+      "process_water_g": "300",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "羊排改为去骨羊腿肩瘦肉块；白萝卜按可食生重称量。"
+      ]
+    },
+    {
+      "id": "L03",
+      "title": "香菇洋葱焖羊肉（项目测试改编）",
+      "group": "lamb",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "枝竹羊腩煲",
+      "technique": "braise",
+      "ingredients_g": {
+        "lamb_cubes": "160",
+        "shiitake": "100",
+        "onion": "100",
+        "ginger": "6",
+        "garlic": "5",
+        "soy_sauce": "10",
+        "sugar": "3",
+        "canola_oil": "6"
+      },
+      "process_water_g": "180",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "羊腩改指定羊腿肩肉；省略腐竹、腐乳、柱侯酱和复合香料并改名，不冒充原方。"
+      ]
+    },
+    {
+      "id": "D01",
+      "title": "葱姜焖鸭肉（项目测试改编）",
+      "group": "duck",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "啤酒鸭",
+      "technique": "braise",
+      "ingredients_g": {
+        "duck_meat": "160",
+        "onion": "100",
+        "ginger": "12",
+        "scallion": "20",
+        "soy_sauce": "10",
+        "sugar": "3",
+        "canola_oil": "5"
+      },
+      "process_water_g": "180",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "不使用啤酒，不估算酒精挥发；改去皮去骨家鸭肉并改名。"
+      ]
+    },
+    {
+      "id": "D02",
+      "title": "彩椒炒鸭肉（项目测试改编）",
+      "group": "duck",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "乡村啤酒鸭",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "duck_meat": "160",
+        "green_pepper": "80",
+        "red_pepper": "80",
+        "onion": "60",
+        "ginger": "8",
+        "garlic": "4",
+        "soy_sauce": "8",
+        "canola_oil": "6"
+      },
+      "process_water_g": "30",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "仅保留鸭肉和彩椒思路，焖制改炒制，不加入啤酒或复合香料；营养使用家鸭通用去皮肉而非鸭胸专用值。"
+      ]
+    },
+    {
+      "id": "D03",
+      "title": "米粉蒸鸭肉（项目测试改编）",
+      "group": "duck",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "湘祁米夫鸭",
+      "technique": "steam",
+      "ingredients_g": {
+        "duck_meat": "160",
+        "rice_flour": "25",
+        "ginger": "8",
+        "garlic": "5",
+        "soy_sauce": "10",
+        "paprika": "1",
+        "canola_oil": "5",
+        "salt": "0.5"
+      },
+      "process_water_g": "40",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "仅用未强化白米粉，不使用复合蒸肉粉、糯米粉、五花肉；蒸肉拌入40g过程水，蒸锅水另备。"
+      ]
+    },
+    {
+      "id": "F01",
+      "title": "蒜香烤三文鱼（项目测试改编）",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "烤鱼",
+      "technique": "roast",
+      "ingredients_g": {
+        "salmon": "160",
+        "onion": "100",
+        "red_pepper": "100",
+        "garlic": "6",
+        "canola_oil": "4",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "草鱼改为指定养殖大西洋三文鱼可食肉；省略千张与复合香料。"
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "黑椒香煎三文鱼（项目测试改编）",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "香煎翘嘴鱼",
+      "technique": "sear",
+      "ingredients_g": {
+        "salmon": "160",
+        "lemon_juice": "15",
+        "canola_oil": "4",
+        "black_pepper": "1",
+        "salt": "0.8"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "翘嘴鱼改为养殖大西洋三文鱼去骨肉；加入明确克数柠檬汁，原方热量不沿用。"
+      ]
+    },
+    {
+      "id": "F03",
+      "title": "番茄焖三文鱼（项目测试改编）",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "红烧鱼",
+      "technique": "braise",
+      "ingredients_g": {
+        "salmon": "160",
+        "tomato": "200",
+        "onion": "80",
+        "ginger": "5",
+        "garlic": "4",
+        "soy_sauce": "6",
+        "canola_oil": "4",
+        "salt": "0.5"
+      },
+      "process_water_g": "80",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "选养殖大西洋三文鱼可食肉；增加番茄并取消复杂红烧料汁，作为改编版。"
+      ]
+    },
+    {
+      "id": "F04",
+      "title": "葱姜蒸鳕鱼（项目测试改编）",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "清蒸鲈鱼",
+      "technique": "steam",
+      "ingredients_g": {
+        "cod": "170",
+        "scallion": "25",
+        "ginger": "8",
+        "soy_sauce": "8",
+        "canola_oil": "3"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "鲈鱼改为大西洋鳕鱼去骨肉；不采用整鱼带骨重量，蒸锅水不计采购。"
+      ]
+    },
+    {
+      "id": "F05",
+      "title": "彩椒微波鳕鱼（项目测试改编）",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "微波葱姜黑鳕鱼",
+      "technique": "microwave",
+      "ingredients_g": {
+        "cod": "170",
+        "red_pepper": "100",
+        "onion": "80",
+        "ginger": "5",
+        "soy_sauce": "8",
+        "canola_oil": "4"
+      },
+      "process_water_g": "20",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "黑鳕鱼并非大西洋鳕鱼，本版明确替换鱼种；加入彩椒、洋葱，全部油量由项目指定。"
+      ]
+    },
+    {
+      "id": "F06",
+      "title": "柠檬蒜香烤鳕鱼（项目测试改编）",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "烤鱼",
+      "technique": "roast",
+      "ingredients_g": {
+        "cod": "170",
+        "lemon_juice": "20",
+        "garlic": "6",
+        "thyme": "0.5",
+        "canola_oil": "6",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "参考烤鱼技法，鱼种改大西洋鳕鱼；改成柠檬蒜香版本，不沿用来源配方。"
+      ]
+    },
+    {
+      "id": "S01",
+      "title": "蒜蓉虾仁（项目测试改编）",
+      "group": "shrimp",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "蒜蓉虾",
+      "technique": "braise",
+      "ingredients_g": {
+        "shrimp": "170",
+        "garlic": "12",
+        "scallion": "15",
+        "soy_sauce": "8",
+        "canola_oil": "6",
+        "salt": "0.5"
+      },
+      "process_water_g": "30",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "带头壳虾改为生养殖虾仁可食重；不从整虾重量换算。"
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "黄油煎虾仁（项目测试改编）",
+      "group": "shrimp",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "黄油煎虾",
+      "technique": "sear",
+      "ingredients_g": {
+        "shrimp": "170",
+        "butter": "8",
+        "garlic": "8",
+        "lemon_juice": "15",
+        "black_pepper": "0.5",
+        "salt": "0.5"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "指定无盐黄油和生养殖虾可食肉；所有黄油都计入输入营养估算。"
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "葱姜白灼虾仁（项目测试改编）",
+      "group": "shrimp",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "白灼虾",
+      "technique": "poach_and_dip",
+      "ingredients_g": {
+        "shrimp": "170",
+        "ginger": "12",
+        "scallion": "20",
+        "soy_sauce": "8",
+        "cider_vinegar": "8",
+        "garlic": "4"
+      },
+      "process_water_g": "500",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "虾按去壳可食生重；假设所列蘸汁全部食用，不能当成实际摄入实测值。"
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "番茄焖虾仁（项目测试改编）",
+      "group": "shrimp",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "reference_key": "油焖大虾",
+      "technique": "braise",
+      "ingredients_g": {
+        "shrimp": "170",
+        "tomato": "200",
+        "onion": "80",
+        "garlic": "6",
+        "soy_sauce": "6",
+        "sugar": "3",
+        "canola_oil": "5"
+      },
+      "process_water_g": "60",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "整虾改虾仁，加入生番茄代替复合番茄酱汁；用量全部为项目测试指定。"
+      ]
+    },
+    {
+      "id": "V01",
+      "title": "蒜蓉西兰花（项目测试改编）",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "蒜蓉西兰花",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "broccoli": "220",
+        "garlic": "8",
+        "canola_oil": "6",
+        "salt": "0.8"
+      },
+      "process_water_g": "30",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "固定菜籽油及克数，作为蔬菜配菜，不能独立作为午餐。"
+      ]
+    },
+    {
+      "id": "V02",
+      "title": "手撕包菜（项目测试改编）",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "手撕包菜",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "cabbage": "250",
+        "garlic": "6",
+        "canola_oil": "6",
+        "soy_sauce": "6",
+        "cider_vinegar": "6",
+        "cayenne": "0.5"
+      },
+      "process_water_g": "20",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "干辣椒改指定卡宴辣椒粉；醋改苹果醋；含酱油的soy/wheat需标记。"
+      ]
+    },
+    {
+      "id": "V03",
+      "title": "蒜香清炒花菜（项目测试改编）",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "清炒花菜",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "cauliflower": "250",
+        "garlic": "6",
+        "canola_oil": "6",
+        "salt": "0.8"
+      },
+      "process_water_g": "40",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "花菜为可食生重，明确油盐克数，另配蛋白质和主食。"
+      ]
+    },
+    {
+      "id": "V04",
+      "title": "蒜香双菇（项目测试改编）",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "蚝油三鲜菇",
+      "technique": "stir_fry",
+      "ingredients_g": {
+        "shiitake": "120",
+        "white_mushroom": "120",
+        "garlic": "8",
+        "soy_sauce": "8",
+        "canola_oil": "6"
+      },
+      "process_water_g": "30",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "三鲜菇改为鲜香菇与白蘑菇；不使用蚝油并改名；保留酱油soy/wheat标记。"
+      ]
+    },
+    {
+      "id": "V05",
+      "title": "凉拌黄瓜（项目测试改编）",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "凉拌黄瓜",
+      "technique": "cold_toss",
+      "ingredients_g": {
+        "cucumber": "250",
+        "garlic": "6",
+        "cider_vinegar": "10",
+        "soy_sauce": "6",
+        "sugar": "3",
+        "canola_oil": "3"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "指定带皮黄瓜生重；料汁均以克称量并计入营养估算。"
+      ]
+    },
+    {
+      "id": "V06",
+      "title": "清蒸南瓜（项目测试改编）",
+      "group": "vegetable",
+      "role": "vegetable_side",
+      "base_servings": 1,
+      "reference_key": "清蒸南瓜",
+      "technique": "steam_vegetable",
+      "ingredients_g": {
+        "pumpkin": "250"
+      },
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "steps_origin": "project_authored_simplified_method_not_source_transcription",
+      "adaptation_notes": [
+        "仅南瓜可食肉，不含皮籽；蒸锅用水不计采购或熟食重量。"
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import copy
 from .conversation import handle_intent
 from .intent import empty_intent
 from .storage import save_plan, save_session
-from .quantified import load_catalog
+from .quantified import load_active_catalog
 from .quantified_storage import save_quantified
 from .quantity_conversation import handle_quantity_intent
 
@@ -26,7 +26,7 @@ def execute_turn(text, state, parser, connection, aliases, root, session_file, d
     if intent["planning_mode"]=="types":
         quantity_mode=False
     if quantity_mode:
-        catalog=load_catalog(Path(root)/"data/verified/quantified_catalog.json")
+        catalog=load_active_catalog(root, state.get("quantity_plan"))
         outcome=handle_quantity_intent(state,intent,catalog)
     else:
         working=copy.deepcopy(state)

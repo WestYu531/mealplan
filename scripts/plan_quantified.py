@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from meal_agent.quantified import load_catalog, plan_quantified, replace_quantified, render_quantified
+from meal_agent.quantified import load_active_catalog, plan_quantified, replace_quantified, render_quantified
 from meal_agent.quantified_storage import save_quantified
 
 
@@ -20,7 +20,8 @@ def main():
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
-        catalog = load_catalog(ROOT / "data/verified/quantified_catalog.json")
+        original = json.loads(args.plan.read_text()) if args.plan else None
+        catalog = load_active_catalog(ROOT, original)
         if args.request:
             plan = plan_quantified(catalog, json.loads(args.request.read_text()))
             if plan["status"] != "estimated":
@@ -29,7 +30,6 @@ def main():
         else:
             if args.replace_day is None:
                 parser.error("--plan requires --replace-day")
-            original = json.loads(args.plan.read_text())
             result = replace_quantified(catalog, original, args.replace_day)
             if result["status"] != "replaced":
                 print(result["message"])

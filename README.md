@@ -6,28 +6,32 @@ CS 6120 Natural Language Processing 四人课程项目。
 
 > 当前状态：已完成数据清洗、食材检索、多日午餐候选计划、单日换菜、购物清单重算、自然语言对话和本地网页。Google 模型理解需求，本地工具生成和修改菜单；尚未部署到公网。
 
-新增数量对话与表单：基于 10 道自编原型配方、12 种来源关联食材，计算三天内的原料克数、宏量营养估算、用户目标、库存预留、采购缺口及换菜重算。直接在对话里输入带数量库存，确认重量口径后即可计算；“鸡胸肉改成300克”“改成两天”保留其他条件重算。配方未经过厨房实测或营养师审核；不代表最终健康饮食版本已完成。
+当前默认数量规划库已接入 **40 道英文西餐**：34 道主菜、6 道可选蔬菜配菜，覆盖鸡、猪、牛、羊、鸭、鱼和虾，共关联 56 种 USDA 食材。支持单人 1–3 天午餐、蛋白质类别筛选、份量与营养目标、库存预留、采购克数、单日换菜、保存恢复和导出。主菜与配菜合并计算营养和购物量；配菜不会单独当作午餐。原中文 40 道数据及旧版 10 道原型库保留，旧计划继续使用其原始数据版本。
 
-可以依次输入“我有500克鸡胸肉、300克糙米和500克西兰花，安排三天午餐，每餐有肉”，确认生/干可食重量，再说“第二天换一道菜”。也可在“份量与营养（试用）”生成后点击“用对话继续修改”。完整说明见 [数量对话](docs/quantity-conversation.md)。
+这是带来源、明确标注的项目改编配方，尚未经过厨房实测或营养师审核。数量规划表单和西餐结果为英文；旧对话界面与部分提示仍为中文，完整英文对话及五天集中备餐尚未完成。
 
-```bash
-python scripts/build_quantified_catalog.py
-python scripts/plan_quantified.py --request config/quantified_demo_request.json
-```
+## 启动英文西餐演示
 
-构建使用已有 USDA ZIP，不调用模型。具体来源、重量口径、单位限制与当前边界见 [数量规划说明](docs/quantified-planning.md)。演示配置中的营养目标仅供程序测试，不是建议摄入量。
-
-## 启动网页
-
-完成下方的数据下载、清洗、索引和个人 Google 配置后：
+从 GitHub 克隆后需要自行重建本地数据。先准备 [数据说明](data/README.md) 中的 Foundation Foods 2026-10 ZIP，保存为 `data/raw/diet-data-check/usda_sample.zip`，然后运行：
 
 ```bash
 source .venv/bin/activate
-python -m pip install -r requirements-ui.txt
+python -m pip install -r requirements-data.txt -r requirements-ui.txt
+# 已有 SR Legacy ZIP 时跳过下载命令
+python scripts/download_sr_legacy.py
+python scripts/fetch_western_recipe_sources.py
+python scripts/build_western_recipe_dataset.py
+python scripts/activate_western_catalog.py
 python -m streamlit run app.py
 ```
 
-在浏览器打开 `http://127.0.0.1:8501`。网页包含对话、每日菜单、换菜按钮、可勾选购物清单和导出。先点击“试用三天午餐”可在不调用模型的情况下测试完整流程。普通文字会调用 Google 模型并可能计费。页面会恢复同一网址里的本地会话；详见 [网页使用说明](docs/web-interface.md)。
+已有输出时不要重复覆盖；更换配方后可用 `build_western_recipe_dataset.py --overwrite` 重新构建，再运行激活脚本。详细来源、许可证和重建步骤见 [英文西餐说明](docs/western-recipe-dataset.md)。该演示不需要 Food.com 大文件或检索索引；表单生成、换菜与采购计算不调用模型，也不需要 Google 凭证。自然语言对话另需 [Google Cloud 配置](docs/google-cloud-setup.md)，会调用模型并可能计费。
+
+打开 `http://127.0.0.1:8501`，点击 **Fill example inventory**，选择蛋白质类别和可选配菜，然后点击 **Generate Western plan**。**Swap main dish and recalculate** 只替换指定天的主菜，并重新计算采购数量；保存的网址可恢复计划。每餐可展开方法、原食谱链接、项目改编说明和营养来源。源码仓库为私有时，项目配方链接需要仓库访问权限。
+
+原始下载、生成的菜谱库、测试产物、个人会话和凭证不上传 GitHub。仓库中的 `config/western_recipes_en_v1/` 是重建所需的项目配方、食材映射与来源清单，不是用户生成的菜单。
+
+旧版 10 道库仍可运行 `python scripts/build_quantified_catalog.py` 构建。旧计划按原始校验值恢复；新数量请求优先使用西餐库。按食材种类的 Food.com 检索流程仍见下方说明。
 
 ## 验收与菜单质量
 
@@ -83,7 +87,7 @@ python scripts/evaluate_acceptance.py
 - **LLM**：通过 Google Cloud 的 `gemini-3.8-flash` 提取结构化意图；本地对话状态负责澄清、保留条件并调用规划或换菜工具。
 - **检索**：已实现 SQLite 食材倒排检索与显式别名匹配，后续比较向量或混合检索；可选使用 Sentence Transformers 和 FAISS。
 - **Python 工具**：处理份量、营养估算、食材需求与约束，避免由模型直接编造数值。
-- **Streamlit**：计划用于对话与结果展示，当前尚无网页入口。
+- **Streamlit**：提供本地网页、英文数量规划表单、每日菜单、换菜和购物清单导出。
 
 ## 数据来源
 

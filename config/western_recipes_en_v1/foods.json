@@ -1,0 +1,587 @@
+{
+  "chicken_breast": {
+    "fdc_id": 2646170,
+    "source": "foundation",
+    "expected_description": "Chicken, breast, boneless, skinless, raw",
+    "label": "Chicken, breast, boneless, skinless, raw",
+    "state": "raw",
+    "group": "chicken",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "chicken_thigh": {
+    "fdc_id": 2646171,
+    "source": "foundation",
+    "expected_description": "Chicken, thigh, boneless, skinless, raw",
+    "label": "Chicken, thigh, boneless, skinless, raw",
+    "state": "raw",
+    "group": "chicken",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "pork_tenderloin": {
+    "fdc_id": 2646169,
+    "source": "foundation",
+    "expected_description": "Pork, loin, tenderloin, boneless, raw",
+    "label": "Pork, loin, tenderloin, boneless, raw",
+    "state": "raw",
+    "group": "pork",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "pork_ground": {
+    "fdc_id": 2514745,
+    "source": "foundation",
+    "expected_description": "Pork, ground, raw",
+    "label": "Pork, ground, raw",
+    "state": "raw",
+    "group": "pork",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "beef_sirloin": {
+    "fdc_id": 2727574,
+    "source": "foundation",
+    "expected_description": "Beef, top sirloin steak, raw",
+    "label": "Beef, top sirloin steak, raw",
+    "state": "raw",
+    "group": "beef",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "beef_ground": {
+    "fdc_id": 2514743,
+    "source": "foundation",
+    "expected_description": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "label": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "state": "raw",
+    "group": "beef",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "lamb_cubes": {
+    "fdc_id": 172508,
+    "source": "sr_legacy",
+    "expected_description": "Lamb, cubed for stew or kabob (leg and shoulder), separable lean only, trimmed to 1/4\" fat, raw",
+    "label": "Lamb, cubed for stew or kabob (leg and shoulder), separable lean only, trimmed to 1/4\" fat, raw",
+    "state": "raw",
+    "group": "lamb",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "duck_meat": {
+    "fdc_id": 172410,
+    "source": "sr_legacy",
+    "expected_description": "Duck, domesticated, meat only, raw",
+    "label": "Duck, domesticated, meat only, raw",
+    "state": "raw",
+    "group": "duck",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "salmon": {
+    "fdc_id": 2684441,
+    "source": "foundation",
+    "expected_description": "Fish, salmon, Atlantic, farm raised, raw",
+    "label": "Fish, salmon, Atlantic, farm raised, raw",
+    "state": "raw",
+    "group": "fish",
+    "declared_allergens": [
+      "fish"
+    ],
+    "weight_basis": "raw edible grams"
+  },
+  "cod": {
+    "fdc_id": 2684444,
+    "source": "foundation",
+    "expected_description": "Fish, cod, Atlantic, wild caught, raw",
+    "label": "Fish, cod, Atlantic, wild caught, raw",
+    "state": "raw",
+    "group": "fish",
+    "declared_allergens": [
+      "fish"
+    ],
+    "weight_basis": "raw edible grams"
+  },
+  "shrimp": {
+    "fdc_id": 2684443,
+    "source": "foundation",
+    "expected_description": "Crustaceans, shrimp, farm raised, raw",
+    "label": "Crustaceans, shrimp, farm raised, raw",
+    "state": "raw",
+    "group": "shrimp",
+    "declared_allergens": [
+      "crustacean_shellfish"
+    ],
+    "weight_basis": "raw edible grams"
+  },
+  "broccoli": {
+    "fdc_id": 747447,
+    "source": "foundation",
+    "expected_description": "Broccoli, raw",
+    "label": "Broccoli, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "carrot": {
+    "fdc_id": 2258586,
+    "source": "foundation",
+    "expected_description": "Carrots, mature, raw",
+    "label": "Carrots, mature, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "tomato": {
+    "fdc_id": 170457,
+    "source": "sr_legacy",
+    "expected_description": "Tomatoes, red, ripe, raw, year round average",
+    "label": "Tomatoes, red, ripe, raw, year round average",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "onion": {
+    "fdc_id": 170000,
+    "source": "sr_legacy",
+    "expected_description": "Onions, raw",
+    "label": "Onions, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "green_pepper": {
+    "fdc_id": 2258588,
+    "source": "foundation",
+    "expected_description": "Peppers, bell, green, raw",
+    "label": "Peppers, bell, green, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "red_pepper": {
+    "fdc_id": 2258590,
+    "source": "foundation",
+    "expected_description": "Peppers, bell, red, raw",
+    "label": "Peppers, bell, red, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "potato": {
+    "fdc_id": 2346401,
+    "source": "foundation",
+    "expected_description": "Potatoes, russet, without skin, raw",
+    "label": "Potatoes, russet, without skin, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "white_mushroom": {
+    "fdc_id": 169251,
+    "source": "sr_legacy",
+    "expected_description": "Mushrooms, white, raw",
+    "label": "Mushrooms, white, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "cabbage": {
+    "fdc_id": 169975,
+    "source": "sr_legacy",
+    "expected_description": "Cabbage, raw",
+    "label": "Cabbage, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "cucumber": {
+    "fdc_id": 2346406,
+    "source": "foundation",
+    "expected_description": "Cucumber, with peel, raw",
+    "label": "Cucumber, with peel, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "celery": {
+    "fdc_id": 169988,
+    "source": "sr_legacy",
+    "expected_description": "Celery, raw",
+    "label": "Celery, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "egg": {
+    "fdc_id": 748967,
+    "source": "foundation",
+    "expected_description": "Eggs, Grade A, Large, egg whole",
+    "label": "Eggs, Grade A, Large, egg whole",
+    "state": "raw",
+    "group": "egg",
+    "declared_allergens": [
+      "egg"
+    ],
+    "weight_basis": "raw edible grams"
+  },
+  "garlic": {
+    "fdc_id": 169230,
+    "source": "sr_legacy",
+    "expected_description": "Garlic, raw",
+    "label": "Garlic, raw",
+    "state": "raw",
+    "group": "aromatic",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "salt": {
+    "fdc_id": 173468,
+    "source": "sr_legacy",
+    "expected_description": "Salt, table",
+    "label": "Salt, table",
+    "state": "dry",
+    "group": "condiment",
+    "declared_allergens": [],
+    "weight_basis": "dry grams"
+  },
+  "black_pepper": {
+    "fdc_id": 170931,
+    "source": "sr_legacy",
+    "expected_description": "Spices, pepper, black",
+    "label": "Spices, pepper, black",
+    "state": "dry",
+    "group": "spice",
+    "declared_allergens": [],
+    "weight_basis": "dry grams"
+  },
+  "cumin": {
+    "fdc_id": 170923,
+    "source": "sr_legacy",
+    "expected_description": "Spices, cumin seed",
+    "label": "Spices, cumin seed",
+    "state": "dry",
+    "group": "spice",
+    "declared_allergens": [],
+    "weight_basis": "dry grams"
+  },
+  "paprika": {
+    "fdc_id": 171329,
+    "source": "sr_legacy",
+    "expected_description": "Spices, paprika",
+    "label": "Spices, paprika",
+    "state": "dry",
+    "group": "spice",
+    "declared_allergens": [],
+    "weight_basis": "dry grams"
+  },
+  "cayenne": {
+    "fdc_id": 170932,
+    "source": "sr_legacy",
+    "expected_description": "Spices, pepper, red or cayenne",
+    "label": "Spices, pepper, red or cayenne",
+    "state": "dry",
+    "group": "spice",
+    "declared_allergens": [],
+    "weight_basis": "dry grams"
+  },
+  "cider_vinegar": {
+    "fdc_id": 173469,
+    "source": "sr_legacy",
+    "expected_description": "Vinegar, cider",
+    "label": "Vinegar, cider",
+    "state": "as_sold",
+    "group": "condiment",
+    "declared_allergens": [],
+    "weight_basis": "as-sold edible grams"
+  },
+  "cornstarch": {
+    "fdc_id": 169698,
+    "source": "sr_legacy",
+    "expected_description": "Cornstarch",
+    "label": "Cornstarch",
+    "state": "dry",
+    "group": "starch",
+    "declared_allergens": [],
+    "weight_basis": "dry grams"
+  },
+  "lemon_juice": {
+    "fdc_id": 167747,
+    "source": "sr_legacy",
+    "expected_description": "Lemon juice, raw",
+    "label": "Lemon juice, raw",
+    "state": "raw",
+    "group": "aromatic",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "butter": {
+    "fdc_id": 173430,
+    "source": "sr_legacy",
+    "expected_description": "Butter, without salt",
+    "label": "Butter, without salt",
+    "state": "as_sold",
+    "group": "oil",
+    "declared_allergens": [
+      "milk"
+    ],
+    "weight_basis": "as-sold edible grams"
+  },
+  "honey": {
+    "fdc_id": 169640,
+    "source": "sr_legacy",
+    "expected_description": "Honey",
+    "label": "Honey",
+    "state": "as_sold",
+    "group": "condiment",
+    "declared_allergens": [],
+    "weight_basis": "as-sold edible grams"
+  },
+  "thyme": {
+    "fdc_id": 170938,
+    "source": "sr_legacy",
+    "expected_description": "Spices, thyme, dried",
+    "label": "Spices, thyme, dried",
+    "state": "dry",
+    "group": "spice",
+    "declared_allergens": [],
+    "weight_basis": "dry grams"
+  },
+  "olive_oil": {
+    "fdc_id": 171413,
+    "source": "sr_legacy",
+    "expected_description": "Oil, olive, salad or cooking",
+    "label": "Oil, olive, salad or cooking",
+    "state": "as_sold",
+    "group": "oil",
+    "declared_allergens": [],
+    "weight_basis": "as-sold edible grams"
+  },
+  "rosemary": {
+    "fdc_id": 171333,
+    "source": "sr_legacy",
+    "expected_description": "Spices, rosemary, dried",
+    "label": "Spices, rosemary, dried",
+    "state": "dry",
+    "group": "spice",
+    "declared_allergens": [],
+    "weight_basis": "dry grams"
+  },
+  "oregano": {
+    "fdc_id": 171328,
+    "source": "sr_legacy",
+    "expected_description": "Spices, oregano, dried",
+    "label": "Spices, oregano, dried",
+    "state": "dry",
+    "group": "spice",
+    "declared_allergens": [],
+    "weight_basis": "dry grams"
+  },
+  "parsley": {
+    "fdc_id": 170416,
+    "source": "sr_legacy",
+    "expected_description": "Parsley, fresh",
+    "label": "Parsley, fresh",
+    "state": "raw",
+    "group": "aromatic",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "basil": {
+    "fdc_id": 172232,
+    "source": "sr_legacy",
+    "expected_description": "Basil, fresh",
+    "label": "Basil, fresh",
+    "state": "raw",
+    "group": "aromatic",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "mustard_powder": {
+    "fdc_id": 170929,
+    "source": "sr_legacy",
+    "expected_description": "Spices, mustard seed, ground",
+    "label": "Spices, mustard seed, ground",
+    "state": "dry",
+    "group": "spice",
+    "declared_allergens": [],
+    "weight_basis": "dry grams"
+  },
+  "parmesan": {
+    "fdc_id": 171247,
+    "source": "sr_legacy",
+    "expected_description": "Cheese, parmesan, grated",
+    "label": "Cheese, parmesan, grated",
+    "state": "as_sold",
+    "group": "dairy",
+    "declared_allergens": [
+      "milk"
+    ],
+    "weight_basis": "as-sold edible grams"
+  },
+  "breadcrumbs": {
+    "fdc_id": 174928,
+    "source": "sr_legacy",
+    "expected_description": "Bread, crumbs, dry, grated, plain",
+    "label": "Bread, crumbs, dry, grated, plain",
+    "state": "dry",
+    "group": "grain",
+    "declared_allergens": [
+      "wheat"
+    ],
+    "weight_basis": "dry grams",
+    "allergen_note": "Verify the actual product label; wheat declaration does not certify absence of milk, egg or cross-contact."
+  },
+  "flour": {
+    "fdc_id": 169761,
+    "source": "sr_legacy",
+    "expected_description": "Wheat flour, white, all-purpose, unenriched",
+    "label": "Wheat flour, white, all-purpose, unenriched",
+    "state": "dry",
+    "group": "grain",
+    "declared_allergens": [
+      "wheat"
+    ],
+    "weight_basis": "dry grams"
+  },
+  "milk": {
+    "fdc_id": 171265,
+    "source": "sr_legacy",
+    "expected_description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+    "label": "Milk, whole, 3.25% milkfat, with added vitamin D",
+    "state": "as_sold",
+    "group": "dairy",
+    "declared_allergens": [
+      "milk"
+    ],
+    "weight_basis": "as-sold edible grams"
+  },
+  "yogurt": {
+    "fdc_id": 171284,
+    "source": "sr_legacy",
+    "expected_description": "Yogurt, plain, whole milk",
+    "label": "Yogurt, plain, whole milk",
+    "state": "as_sold",
+    "group": "dairy",
+    "declared_allergens": [
+      "milk"
+    ],
+    "weight_basis": "as-sold edible grams"
+  },
+  "apple": {
+    "fdc_id": 171688,
+    "source": "sr_legacy",
+    "expected_description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+    "label": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+    "state": "raw",
+    "group": "fruit",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "orange_juice": {
+    "fdc_id": 169098,
+    "source": "sr_legacy",
+    "expected_description": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+    "label": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+    "state": "raw",
+    "group": "fruit",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "green_beans": {
+    "fdc_id": 169961,
+    "source": "sr_legacy",
+    "expected_description": "Beans, snap, green, raw",
+    "label": "Beans, snap, green, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "zucchini": {
+    "fdc_id": 169291,
+    "source": "sr_legacy",
+    "expected_description": "Squash, summer, zucchini, includes skin, raw",
+    "label": "Squash, summer, zucchini, includes skin, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "eggplant": {
+    "fdc_id": 169228,
+    "source": "sr_legacy",
+    "expected_description": "Eggplant, raw",
+    "label": "Eggplant, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "spinach": {
+    "fdc_id": 168462,
+    "source": "sr_legacy",
+    "expected_description": "Spinach, raw",
+    "label": "Spinach, raw",
+    "state": "raw",
+    "group": "vegetable",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "pasta": {
+    "fdc_id": 169736,
+    "source": "sr_legacy",
+    "expected_description": "Pasta, dry, enriched",
+    "label": "Pasta, dry, enriched",
+    "state": "dry",
+    "group": "grain",
+    "declared_allergens": [
+      "wheat"
+    ],
+    "weight_basis": "dry grams"
+  },
+  "barley": {
+    "fdc_id": 170284,
+    "source": "sr_legacy",
+    "expected_description": "Barley, pearled, raw",
+    "label": "Barley, pearled, raw",
+    "state": "dry",
+    "group": "grain",
+    "declared_allergens": [
+      "barley_gluten"
+    ],
+    "weight_basis": "dry grams"
+  },
+  "lamb_ground": {
+    "fdc_id": 174370,
+    "source": "sr_legacy",
+    "expected_description": "Lamb, ground, raw",
+    "label": "Lamb, ground, raw",
+    "state": "raw",
+    "group": "lamb",
+    "declared_allergens": [],
+    "weight_basis": "raw edible grams"
+  },
+  "balsamic_vinegar": {
+    "fdc_id": 172241,
+    "source": "sr_legacy",
+    "expected_description": "Vinegar, balsamic",
+    "label": "Vinegar, balsamic",
+    "state": "as_sold",
+    "group": "condiment",
+    "declared_allergens": [],
+    "weight_basis": "as-sold edible grams"
+  }
+}

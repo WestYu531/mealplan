@@ -1,0 +1,229 @@
+{
+  "schema_version": "test-recipe-quantity-cases-1",
+  "expected_values_origin": "Manually specified independent gram-accounting expectations; not generated from the implementation",
+  "cases": [
+    {
+      "id": "double_roast_chicken",
+      "selections": [
+        {
+          "recipe_id": "C01",
+          "servings": "2"
+        }
+      ],
+      "inventory_g": {},
+      "expected_rows": {
+        "chicken_breast": {
+          "required_g": "320",
+          "purchase_g": "320"
+        },
+        "potato": {
+          "required_g": "360"
+        },
+        "olive_oil": {
+          "required_g": "14"
+        }
+      }
+    },
+    {
+      "id": "shared_garlic_and_olive_oil",
+      "selections": [
+        {
+          "recipe_id": "C01",
+          "servings": "1"
+        },
+        {
+          "recipe_id": "V02",
+          "servings": "1"
+        }
+      ],
+      "inventory_g": {
+        "garlic": "10",
+        "olive_oil": "10"
+      },
+      "expected_rows": {
+        "garlic": {
+          "required_g": "14",
+          "purchase_g": "4",
+          "from_stock_g": "10"
+        },
+        "olive_oil": {
+          "required_g": "14",
+          "purchase_g": "4"
+        },
+        "white_mushroom": {
+          "required_g": "250"
+        }
+      }
+    },
+    {
+      "id": "pork_meatballs_double_batch",
+      "selections": [
+        {
+          "recipe_id": "P06",
+          "servings": "2"
+        }
+      ],
+      "inventory_g": {
+        "pork_ground": "200",
+        "egg": "50",
+        "butter": "20"
+      },
+      "expected_rows": {
+        "pork_ground": {
+          "required_g": "300",
+          "purchase_g": "100"
+        },
+        "egg": {
+          "required_g": "70",
+          "purchase_g": "20"
+        },
+        "milk": {
+          "required_g": "60"
+        },
+        "butter": {
+          "required_g": "12",
+          "remaining_g": "8"
+        }
+      }
+    },
+    {
+      "id": "salmon_and_cod_are_distinct",
+      "selections": [
+        {
+          "recipe_id": "F01",
+          "servings": "1"
+        },
+        {
+          "recipe_id": "F04",
+          "servings": "1"
+        }
+      ],
+      "inventory_g": {
+        "salmon": "200",
+        "cod": "150"
+      },
+      "expected_rows": {
+        "salmon": {
+          "required_g": "170",
+          "remaining_g": "30"
+        },
+        "cod": {
+          "required_g": "180",
+          "purchase_g": "30"
+        }
+      }
+    },
+    {
+      "id": "dry_pasta_half_portion",
+      "selections": [
+        {
+          "recipe_id": "B06",
+          "servings": "0.5"
+        }
+      ],
+      "inventory_g": {
+        "pasta": "40",
+        "beef_ground": "50"
+      },
+      "expected_rows": {
+        "pasta": {
+          "required_g": "35",
+          "remaining_g": "5"
+        },
+        "beef_ground": {
+          "required_g": "70",
+          "purchase_g": "20"
+        },
+        "parmesan": {
+          "required_g": "5"
+        }
+      }
+    },
+    {
+      "id": "duck_and_dry_barley",
+      "selections": [
+        {
+          "recipe_id": "D03",
+          "servings": "2"
+        }
+      ],
+      "inventory_g": {
+        "duck_meat": "400",
+        "barley": "50"
+      },
+      "expected_rows": {
+        "duck_meat": {
+          "required_g": "300",
+          "remaining_g": "100"
+        },
+        "barley": {
+          "required_g": "80",
+          "purchase_g": "30"
+        },
+        "milk": {
+          "required_g": "200"
+        }
+      }
+    },
+    {
+      "id": "butter_in_shrimp_not_ignored",
+      "selections": [
+        {
+          "recipe_id": "S02",
+          "servings": "1"
+        }
+      ],
+      "inventory_g": {
+        "shrimp": "150",
+        "butter": "12"
+      },
+      "expected_rows": {
+        "shrimp": {
+          "required_g": "180",
+          "purchase_g": "30"
+        },
+        "butter": {
+          "required_g": "10",
+          "remaining_g": "2"
+        },
+        "lemon_juice": {
+          "required_g": "25"
+        }
+      }
+    },
+    {
+      "id": "slaw_is_a_vegetable_side",
+      "selections": [
+        {
+          "recipe_id": "V04",
+          "servings": "1"
+        }
+      ],
+      "inventory_g": {
+        "cabbage": "250"
+      },
+      "expected_rows": {
+        "cabbage": {
+          "required_g": "220",
+          "remaining_g": "30"
+        },
+        "carrot": {
+          "required_g": "60"
+        },
+        "olive_oil": {
+          "required_g": "7"
+        }
+      },
+      "expected_ingredient_keys": [
+        "cabbage",
+        "onion",
+        "carrot",
+        "cider_vinegar",
+        "olive_oil",
+        "honey",
+        "salt",
+        "black_pepper"
+      ]
+    }
+  ]
+}

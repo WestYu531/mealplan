@@ -17,7 +17,7 @@ from meal_agent.planning import render_plan
 from meal_agent.retrieval import check_index, load_aliases, open_index
 from meal_agent.service import execute_turn
 from meal_agent.storage import load_session, save_session, session_path
-from meal_agent.quantified import load_catalog
+from meal_agent.quantified import load_active_catalog
 
 # The optional override lets UI tests use an isolated tiny dataset.
 ROOT = Path(os.environ.get("MEALPLAN_PROJECT_ROOT", SOURCE_ROOT))
@@ -255,13 +255,15 @@ def render_shopping(plan, name):
 
 
 def main():
-    st.set_page_config(page_title="MealPlan · 午餐规划", page_icon="🥬", layout="wide", initial_sidebar_state="collapsed")
+    western_available = (ROOT / "data/verified/western_catalog.json").exists()
+    st.set_page_config(page_title="MealPlan · Lunch planner" if western_available else "MealPlan · 午餐规划", page_icon="🥬", layout="wide", initial_sidebar_state="collapsed")
     st.markdown(CSS, unsafe_allow_html=True)  # Constant styling only; no user HTML.
-    st.markdown("**MEALPLAN　/　午餐规划助手**")
-    st.title("这几天的午餐，一起安排好。")
-    st.caption("用好已有食材，随时换一道菜，把需要买的东西放进同一张清单。")
+    st.markdown("**MEALPLAN / LUNCH PLANNER**" if western_available else "**MEALPLAN　/　午餐规划助手**")
+    st.title("Plan your next few lunches." if western_available else "这几天的午餐，一起安排好。")
+    st.caption("Use what you have, swap a main dish and keep your shopping quantities together." if western_available else "用好已有食材，随时换一道菜，把需要买的东西放进同一张清单。")
     workspace = st.radio("规划方式", ["对话规划", "份量与营养（试用）"],
-                         index=1 if st.query_params.get("mode") == "quantified" else 0,
+                         index=1 if st.query_params.get("mode") == "quantified" or western_available and not st.query_params.get("session") else 0,
+                         format_func=(lambda x: {"对话规划":"Chat planner", "份量与营养（试用）":"Portions and nutrition"}[x]) if western_available else (lambda x: x),
                          horizontal=True, key="planning_workspace")
     if workspace == "份量与营养（试用）":
         st.query_params["mode"] = "quantified"
@@ -319,7 +321,7 @@ def main():
             with st.expander(f"本次修改：第 {change['day']} 天", expanded=True):
                 st.write(change["old_title"] + " → " + change["new_title"])
                 if "purchase_delta_g" in change:
-                    catalog=load_catalog(ROOT/"data/verified/quantified_catalog.json")
+                    catalog=load_active_catalog(ROOT,state.get("quantity_plan"))
                     st.caption("待补数量变化："+("、".join(catalog["foods"][key]["label"]+" "+value+" g" for key,value in change["purchase_delta_g"].items()) or "无变化"))
                 else:
                     st.caption("购物新增：" + ("、".join(change["shopping_added"]) or "无") + "　|　购物移除：" + ("、".join(change["shopping_removed"]) or "无"))
@@ -334,7 +336,7 @@ def main():
                     st.warning("待确认："+"；".join(pending["questions"]))
                 if state.get("quantity_plan"):
                     from meal_agent.quantified_ui import render_quantified_result
-                    catalog=load_catalog(ROOT/"data/verified/quantified_catalog.json")
+                    catalog=load_active_catalog(ROOT,state.get("quantity_plan"))
                     def swap(day):
                         intent=empty_intent("replace")
                         intent.update(replace_day=day,planning_mode="quantified")
