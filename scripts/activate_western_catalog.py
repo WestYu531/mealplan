@@ -7,13 +7,35 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from meal_agent.western_catalog import adapt_western_dataset
 from meal_agent.storage import save_session
+from check_western_data import audit_project
+from meal_agent.quantified import load_catalog
+
+
+def activate(root=ROOT):
+    root = Path(root)
+    report, _ = audit_project(root)
+    if not report['activation_allowed']:
+        raise ValueError('Western data gate blocked activation. Run python scripts/check_western_data.py --overwrite to inspect the report. Existing catalogs are retained.')
+    dataset = json.loads((root / "data/processed/western-recipes-en-v1/dataset.json").read_text())
+    if dataset.get('dataset_sha256') != report['dataset_sha256']:
+        raise ValueError('Dataset changed during activation; run the audit again.')
+    catalog = adapt_western_dataset(dataset)
+    destination = root / "data/verified/western_catalog.json"
+    if destination.exists():
+        previous = load_catalog(destination)
+        if previous['catalog_sha256'] != catalog['catalog_sha256']:
+            archive = destination.parent / 'catalog-archive' / (previous['catalog_sha256'] + '.json')
+            if archive.exists():
+                if load_catalog(archive) != previous:
+                    raise ValueError('Archived catalog conflict; existing files retained.')
+            else:
+                save_session(archive, previous)
+    save_session(destination, catalog)
+    return destination, catalog
 
 
 def main():
-    dataset = json.loads((ROOT / "data/processed/western-recipes-en-v1/dataset.json").read_text())
-    catalog = adapt_western_dataset(dataset)
-    destination = ROOT / "data/verified/western_catalog.json"
-    save_session(destination, catalog)
+    destination, catalog = activate()
     print(json.dumps({"recipes": len(catalog["recipes"]), "foods": len(catalog["foods"]), "output": str(destination), "catalog_sha256": catalog["catalog_sha256"]}))
 
 

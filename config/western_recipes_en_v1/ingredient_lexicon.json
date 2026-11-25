@@ -1,0 +1,974 @@
+{
+  "schema_version": "mealplan-ingredient-lexicon-1",
+  "purpose": "Data contract for M2 clarification; never turn a category into measured stock.",
+  "foods": {
+    "chicken_breast": {
+      "canonical_name": "chicken breast",
+      "aliases": [
+        "chicken breast",
+        "鸡胸肉",
+        "chicken_breast_raw"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "chicken"
+      ]
+    },
+    "chicken_thigh": {
+      "canonical_name": "chicken thigh",
+      "aliases": [
+        "chicken thigh",
+        "鸡腿肉",
+        "chicken_thigh_raw"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "chicken"
+      ]
+    },
+    "pork_tenderloin": {
+      "canonical_name": "pork tenderloin",
+      "aliases": [
+        "pork tenderloin",
+        "猪里脊"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "pork"
+      ]
+    },
+    "pork_ground": {
+      "canonical_name": "ground pork",
+      "aliases": [
+        "ground pork",
+        "猪肉末"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "pork"
+      ]
+    },
+    "beef_sirloin": {
+      "canonical_name": "beef sirloin",
+      "aliases": [
+        "beef sirloin",
+        "牛上腰脊肉",
+        "top sirloin",
+        "top sirloin steak",
+        "beef top sirloin",
+        "top sirloin beef"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "beef"
+      ]
+    },
+    "beef_ground": {
+      "canonical_name": "90% lean ground beef",
+      "aliases": [
+        "90% lean ground beef",
+        "90/10 ground beef",
+        "90%瘦牛肉末"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "beef"
+      ]
+    },
+    "lamb_cubes": {
+      "canonical_name": "boneless lamb cubes",
+      "aliases": [
+        "boneless lamb cubes",
+        "羊肉块"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "lamb"
+      ]
+    },
+    "duck_meat": {
+      "canonical_name": "skinless boneless duck meat",
+      "aliases": [
+        "skinless boneless duck meat",
+        "去皮去骨鸭肉"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "duck"
+      ]
+    },
+    "salmon": {
+      "canonical_name": "farmed Atlantic salmon",
+      "aliases": [
+        "farmed Atlantic salmon",
+        "养殖大西洋三文鱼"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "salmon"
+      ]
+    },
+    "cod": {
+      "canonical_name": "Atlantic cod",
+      "aliases": [
+        "Atlantic cod",
+        "大西洋鳕鱼"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "cod"
+      ]
+    },
+    "shrimp": {
+      "canonical_name": "peeled raw shrimp",
+      "aliases": [
+        "peeled raw shrimp",
+        "生虾仁"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "shrimp"
+      ]
+    },
+    "broccoli": {
+      "canonical_name": "broccoli",
+      "aliases": [
+        "broccoli",
+        "西兰花",
+        "broccoli_raw"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "broccoli"
+      ]
+    },
+    "carrot": {
+      "canonical_name": "carrot",
+      "aliases": [
+        "carrot",
+        "carrots",
+        "胡萝卜",
+        "carrot_raw"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "carrot",
+        "carrots"
+      ]
+    },
+    "tomato": {
+      "canonical_name": "tomato",
+      "aliases": [
+        "tomato",
+        "tomatoes",
+        "番茄"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "tomato",
+        "tomatoes"
+      ]
+    },
+    "onion": {
+      "canonical_name": "onion",
+      "aliases": [
+        "onion",
+        "onions",
+        "洋葱"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "onion",
+        "onions"
+      ]
+    },
+    "green_pepper": {
+      "canonical_name": "green bell pepper",
+      "aliases": [
+        "green bell pepper",
+        "绿甜椒"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "pepper",
+        "peppers"
+      ]
+    },
+    "red_pepper": {
+      "canonical_name": "red bell pepper",
+      "aliases": [
+        "red bell pepper",
+        "红甜椒"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "pepper",
+        "peppers"
+      ]
+    },
+    "potato": {
+      "canonical_name": "peeled russet potato",
+      "aliases": [
+        "peeled russet potato",
+        "去皮褐皮土豆",
+        "potato_raw"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "potato",
+        "potatoes"
+      ]
+    },
+    "white_mushroom": {
+      "canonical_name": "white mushrooms",
+      "aliases": [
+        "white mushrooms",
+        "白蘑菇"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "mushroom",
+        "mushrooms"
+      ]
+    },
+    "cabbage": {
+      "canonical_name": "cabbage",
+      "aliases": [
+        "cabbage",
+        "卷心菜"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "cabbage"
+      ]
+    },
+    "cucumber": {
+      "canonical_name": "cucumber with peel",
+      "aliases": [
+        "cucumber with peel",
+        "带皮黄瓜",
+        "cucumber"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "cucumber"
+      ]
+    },
+    "celery": {
+      "canonical_name": "celery",
+      "aliases": [
+        "celery",
+        "芹菜"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "celery"
+      ]
+    },
+    "egg": {
+      "canonical_name": "raw egg without shell",
+      "aliases": [
+        "raw egg without shell",
+        "去壳蛋液"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "egg"
+      ]
+    },
+    "garlic": {
+      "canonical_name": "garlic",
+      "aliases": [
+        "garlic",
+        "蒜"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "garlic"
+      ]
+    },
+    "salt": {
+      "canonical_name": "salt",
+      "aliases": [
+        "salt",
+        "食盐"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "salt"
+      ]
+    },
+    "black_pepper": {
+      "canonical_name": "black pepper",
+      "aliases": [
+        "black pepper",
+        "黑胡椒"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "pepper"
+      ]
+    },
+    "cumin": {
+      "canonical_name": "cumin seeds",
+      "aliases": [
+        "cumin seeds",
+        "孜然籽"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "cumin"
+      ]
+    },
+    "paprika": {
+      "canonical_name": "paprika",
+      "aliases": [
+        "paprika",
+        "红甜椒粉"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "paprika"
+      ]
+    },
+    "cayenne": {
+      "canonical_name": "cayenne pepper",
+      "aliases": [
+        "cayenne pepper",
+        "卡宴辣椒粉"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "cayenne",
+        "spices"
+      ]
+    },
+    "cider_vinegar": {
+      "canonical_name": "cider vinegar",
+      "aliases": [
+        "cider vinegar",
+        "苹果醋"
+      ],
+      "state": "as_sold",
+      "weight_basis": "as-sold edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "vinegar"
+      ]
+    },
+    "cornstarch": {
+      "canonical_name": "cornstarch",
+      "aliases": [
+        "cornstarch",
+        "玉米淀粉"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "cornstarch"
+      ]
+    },
+    "lemon_juice": {
+      "canonical_name": "lemon juice",
+      "aliases": [
+        "lemon juice",
+        "柠檬汁"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "lemon"
+      ]
+    },
+    "butter": {
+      "canonical_name": "unsalted butter",
+      "aliases": [
+        "unsalted butter",
+        "无盐黄油"
+      ],
+      "state": "as_sold",
+      "weight_basis": "as-sold edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "butter"
+      ]
+    },
+    "honey": {
+      "canonical_name": "honey",
+      "aliases": [
+        "honey",
+        "蜂蜜"
+      ],
+      "state": "as_sold",
+      "weight_basis": "as-sold edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "honey"
+      ]
+    },
+    "thyme": {
+      "canonical_name": "dried thyme",
+      "aliases": [
+        "dried thyme",
+        "干百里香"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "thyme"
+      ]
+    },
+    "olive_oil": {
+      "canonical_name": "olive oil",
+      "aliases": [
+        "olive oil",
+        "橄榄油"
+      ],
+      "state": "as_sold",
+      "weight_basis": "as-sold edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "oil",
+        "olive oil"
+      ]
+    },
+    "rosemary": {
+      "canonical_name": "dried rosemary",
+      "aliases": [
+        "dried rosemary",
+        "干迷迭香"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "rosemary"
+      ]
+    },
+    "oregano": {
+      "canonical_name": "dried oregano",
+      "aliases": [
+        "dried oregano",
+        "干牛至"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "oregano",
+        "spices"
+      ]
+    },
+    "parsley": {
+      "canonical_name": "fresh parsley",
+      "aliases": [
+        "fresh parsley",
+        "鲜欧芹"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "parsley"
+      ]
+    },
+    "basil": {
+      "canonical_name": "fresh basil",
+      "aliases": [
+        "fresh basil",
+        "鲜罗勒"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "basil"
+      ]
+    },
+    "mustard_powder": {
+      "canonical_name": "ground mustard seed",
+      "aliases": [
+        "ground mustard seed",
+        "芥末籽粉"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "mustard"
+      ]
+    },
+    "parmesan": {
+      "canonical_name": "grated parmesan",
+      "aliases": [
+        "grated parmesan",
+        "帕尔马干酪"
+      ],
+      "state": "as_sold",
+      "weight_basis": "as-sold edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "parmesan"
+      ]
+    },
+    "breadcrumbs": {
+      "canonical_name": "plain dry breadcrumbs",
+      "aliases": [
+        "plain dry breadcrumbs",
+        "原味干面包屑"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "crumbs",
+        "breadcrumbs"
+      ]
+    },
+    "flour": {
+      "canonical_name": "all-purpose flour",
+      "aliases": [
+        "all-purpose flour",
+        "中筋面粉"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "flour"
+      ]
+    },
+    "milk": {
+      "canonical_name": "whole milk",
+      "aliases": [
+        "whole milk",
+        "全脂牛奶"
+      ],
+      "state": "as_sold",
+      "weight_basis": "as-sold edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "milk"
+      ]
+    },
+    "yogurt": {
+      "canonical_name": "plain whole-milk yogurt",
+      "aliases": [
+        "plain whole-milk yogurt",
+        "原味全脂酸奶"
+      ],
+      "state": "as_sold",
+      "weight_basis": "as-sold edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "yogurt"
+      ]
+    },
+    "apple": {
+      "canonical_name": "apple with skin",
+      "aliases": [
+        "apple with skin",
+        "带皮苹果"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "apple"
+      ]
+    },
+    "orange_juice": {
+      "canonical_name": "orange juice",
+      "aliases": [
+        "orange juice",
+        "橙汁"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "orange juice"
+      ]
+    },
+    "green_beans": {
+      "canonical_name": "green beans",
+      "aliases": [
+        "green beans",
+        "四季豆"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "beans"
+      ]
+    },
+    "zucchini": {
+      "canonical_name": "zucchini",
+      "aliases": [
+        "zucchini",
+        "西葫芦"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "zucchini"
+      ]
+    },
+    "eggplant": {
+      "canonical_name": "eggplant",
+      "aliases": [
+        "eggplant",
+        "茄子"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "eggplant"
+      ]
+    },
+    "spinach": {
+      "canonical_name": "spinach",
+      "aliases": [
+        "spinach",
+        "菠菜"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "spinach"
+      ]
+    },
+    "pasta": {
+      "canonical_name": "dry pasta",
+      "aliases": [
+        "dry pasta",
+        "dry spaghetti",
+        "干意面"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "pasta"
+      ]
+    },
+    "barley": {
+      "canonical_name": "dry pearl barley",
+      "aliases": [
+        "dry pearl barley",
+        "干珍珠大麦"
+      ],
+      "state": "dry",
+      "weight_basis": "dry grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "barley"
+      ]
+    },
+    "lamb_ground": {
+      "canonical_name": "ground lamb",
+      "aliases": [
+        "ground lamb",
+        "羊肉末"
+      ],
+      "state": "raw",
+      "weight_basis": "raw edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "lamb"
+      ]
+    },
+    "balsamic_vinegar": {
+      "canonical_name": "balsamic vinegar",
+      "aliases": [
+        "balsamic vinegar",
+        "意大利香醋"
+      ],
+      "state": "as_sold",
+      "weight_basis": "as-sold edible grams",
+      "basis_confirmation_required": true,
+      "method_mention_terms": [
+        "balsamic vinegar"
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "chicken",
+      "aliases": [
+        "chicken",
+        "chicken meat",
+        "鸡肉"
+      ],
+      "candidate_food_ids": [
+        "chicken_breast",
+        "chicken_thigh"
+      ],
+      "question": "Which cut do you have: boneless skinless breast or thigh?",
+      "requires_clarification": true
+    },
+    {
+      "id": "pork",
+      "aliases": [
+        "pork",
+        "pork meat",
+        "猪肉"
+      ],
+      "candidate_food_ids": [
+        "pork_tenderloin",
+        "pork_ground"
+      ],
+      "question": "Is it boneless pork tenderloin or ground pork?",
+      "requires_clarification": true
+    },
+    {
+      "id": "beef",
+      "aliases": [
+        "beef",
+        "牛肉"
+      ],
+      "candidate_food_ids": [
+        "beef_sirloin",
+        "beef_ground"
+      ],
+      "question": "Is it top sirloin or ground beef? For ground beef, confirm the lean/fat ratio.",
+      "requires_clarification": true
+    },
+    {
+      "id": "lamb",
+      "aliases": [
+        "lamb",
+        "羊肉"
+      ],
+      "candidate_food_ids": [
+        "lamb_cubes",
+        "lamb_ground"
+      ],
+      "question": "Is it boneless lamb cubes or ground lamb?",
+      "requires_clarification": true
+    },
+    {
+      "id": "duck",
+      "aliases": [
+        "duck",
+        "duck breast",
+        "鸭肉",
+        "鸭胸肉"
+      ],
+      "candidate_food_ids": [
+        "duck_meat"
+      ],
+      "question": "Can you confirm skinless, boneless domestic duck meat? Skin-on duck is a different input.",
+      "requires_clarification": true
+    },
+    {
+      "id": "fish",
+      "aliases": [
+        "fish",
+        "fish fillet",
+        "鱼",
+        "鱼肉"
+      ],
+      "candidate_food_ids": [
+        "salmon",
+        "cod"
+      ],
+      "question": "Which fish do you have? The current profiles are farmed Atlantic salmon and Atlantic cod.",
+      "requires_clarification": true
+    },
+    {
+      "id": "seafood",
+      "aliases": [
+        "seafood",
+        "海鲜"
+      ],
+      "candidate_food_ids": [
+        "salmon",
+        "cod",
+        "shrimp"
+      ],
+      "question": "Which seafood and edible form do you have?",
+      "requires_clarification": true
+    },
+    {
+      "id": "vegetables",
+      "aliases": [
+        "vegetables",
+        "vegetable",
+        "veggies",
+        "蔬菜",
+        "一些蔬菜"
+      ],
+      "candidate_food_ids": [
+        "broccoli",
+        "carrot",
+        "tomato",
+        "onion",
+        "green_pepper",
+        "red_pepper",
+        "white_mushroom",
+        "cabbage",
+        "cucumber",
+        "celery",
+        "green_beans",
+        "zucchini",
+        "eggplant",
+        "spinach"
+      ],
+      "question": "Which specific vegetables do you have?",
+      "requires_clarification": true
+    },
+    {
+      "id": "salmon_type",
+      "aliases": [
+        "salmon",
+        "三文鱼"
+      ],
+      "candidate_food_ids": [
+        "salmon"
+      ],
+      "question": "Is it farmed Atlantic salmon, weighed as raw edible flesh?",
+      "requires_clarification": true
+    },
+    {
+      "id": "cod_type",
+      "aliases": [
+        "cod",
+        "鳕鱼"
+      ],
+      "candidate_food_ids": [
+        "cod"
+      ],
+      "question": "Is it Atlantic cod, weighed as raw edible flesh?",
+      "requires_clarification": true
+    },
+    {
+      "id": "shrimp_form",
+      "aliases": [
+        "shrimp",
+        "prawns",
+        "虾",
+        "虾仁"
+      ],
+      "candidate_food_ids": [
+        "shrimp"
+      ],
+      "question": "Are these raw peeled shrimp? Confirm the edible weight without shell.",
+      "requires_clarification": true
+    },
+    {
+      "id": "ground_beef_form",
+      "aliases": [
+        "ground beef",
+        "minced beef",
+        "牛肉末"
+      ],
+      "candidate_food_ids": [
+        "beef_ground"
+      ],
+      "question": "Can you confirm raw ground beef with 90% lean meat and 10% fat?",
+      "requires_clarification": true
+    },
+    {
+      "id": "potato_form",
+      "aliases": [
+        "potato",
+        "potatoes",
+        "土豆"
+      ],
+      "candidate_food_ids": [
+        "potato"
+      ],
+      "question": "Can you confirm peeled russet potato, weighed raw?",
+      "requires_clarification": true
+    },
+    {
+      "id": "rice",
+      "aliases": [
+        "rice",
+        "brown rice",
+        "white rice",
+        "米饭",
+        "糙米",
+        "大米"
+      ],
+      "candidate_food_ids": [],
+      "question": "Rice is not in this Western data release. Choose a supported staple or add a verified food profile first.",
+      "requires_clarification": true
+    }
+  ],
+  "unsupported_form_terms": [
+    "cooked",
+    "steamed",
+    "boiled",
+    "roasted",
+    "熟",
+    "蒸熟",
+    "煮熟"
+  ]
+}

@@ -140,4 +140,7 @@ def handle_intent(connection, state, intent, aliases):
     if preference_mode:
         message += ("这是按想吃的食材推荐；库存尚未确认，清单列出全部所需种类供你核对。" if generated["inventory_status"] == "unconfirmed"
                     else "这是按想吃的食材推荐，并保留了之前确认的库存种类。")
+    unused=generated.get('unused_preferred_ingredients',[]) if preference_mode else generated['unused_inventory_ingredients']
+    if unused:
+        message += ' 本轮未选用：'+ '、'.join(unused)+'。已有/偏好食材不保证全部进入有限天数的菜单；可明确要求使用某食材，当前旧版流程会先确认该要求能否支持。'
     return result("planned", message, True)

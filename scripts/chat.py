@@ -19,7 +19,7 @@ from meal_agent.storage import load_session, save_session
 def process_turn(text, state, parser, connection, aliases, session_path):
     outcome = execute_turn(text, state, parser, connection, aliases, ROOT, session_path)
     next_state = outcome["state"]
-    print("\n助手：" + outcome["message"])
+    print("\nAssistant: " + outcome["message"])
     if outcome["plan_changed"] or outcome.get("quantity_changed") or outcome["status"] == "shown":
         if next_state.get("active_mode")=="quantified" and next_state.get("quantity_plan"):
             from meal_agent.quantified import load_active_catalog,render_quantified
@@ -46,23 +46,27 @@ def main():
     try:
         aliases = load_aliases(ROOT / "config/ingredient_aliases.json", ROOT / "config/retrieval_aliases.json")
         state = load_session(session_path, aliases)
-        connection = open_index(ROOT / "indexes/recipes.sqlite")
-        check_index(connection, ROOT / "data/processed/foodcom/recipes_lunch.parquet", aliases)
+        western=(ROOT/'data/verified/western_catalog.json').exists() and (not state.get('plan') or state.get('conversation_family')=='western_en_v2' or state.get('active_mode')=='quantified')
+        if western:
+            state.update(active_mode='quantified',conversation_family='western_en_v2',language='en')
+        else:
+            connection = open_index(ROOT / "indexes/recipes.sqlite")
+            check_index(connection, ROOT / "data/processed/foodcom/recipes_lunch.parquet", aliases)
         # Construct lazily: /show and /reset do not require credentials or a model call.
         class LazyParser:
             def parse(self, text, state):
                 return GeminiIntentParser(ROOT).parse(text, state)
         model = LazyParser()
-        print("MealPlan 对话测试：支持一人午餐草案、查询菜单和单日换菜。")
-        print("普通文字会发送给 Google 模型理解；本地保留最近对话和菜单。每条文字最多调用一次模型。")
-        print("/show 查看菜单（不调用模型）；/reset 清空当前会话；/quit 退出。")
-        print(f"当前会话：{args.session}（再次使用同名会话会继续原进度）")
+        print("MealPlan Western chat: one person, 1–3 lunches, stock edits and day swaps." if western else "MealPlan legacy chat: ingredient types only.")
+        print("Text uses Google. Each message makes at most one model request; conditions and plans are saved locally.")
+        print("/show: view plan without a model call; /reset: new conversation; /quit: exit.")
+        print(f"Conversation: {args.session}; reuse this name to resume.")
         while True:
             if args.message is not None:
                 text = args.message
             else:
                 try:
-                    text = input("\n你：").strip()
+                    text = input("\nYou: ").strip()
                 except EOFError:
                     break
             if text == "/quit":
@@ -70,6 +74,7 @@ def main():
             try:
                 if text == "/reset":
                     reset = new_state()
+                    if western: reset.update(active_mode='quantified',conversation_family='western_en_v2',language='en')
                     save_session(session_path, reset)
                     state = reset
                     print("当前会话已清空，已保存的计划文件仍保留。")

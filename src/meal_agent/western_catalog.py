@@ -92,6 +92,11 @@ def render_western_plan(plan, catalog):
             lines += ["- Adaptation: " + note for note in component["adaptation_notes"]]
     lines += ["", "## Inventory and shopping (edible input grams)", "", "| Food | Required | Available | Reserved | Purchase | Remaining |", "|---|---:|---:|---:|---:|---:|"]
     lines += ["| " + " | ".join([r["label"], *[r[k] for k in ["required_g", "available_g", "from_stock_g", "purchase_g", "remaining_g"]]]) + " |" for r in plan["ingredient_balance"]]
+    if plan.get('inventory_feedback'):
+        from .western_conversation import usage_reason
+        lines += ['', '## Stock usage feedback', '']
+        lines += ['- '+catalog['foods'][r['ingredient']]['aliases'][0]+': '+usage_reason(r)+
+            ('; days '+', '.join(map(str,r['scheduled_days'])) if r['scheduled_days'] else '') for r in plan['inventory_feedback']]
     lines += ["", "## Food references", "", catalog["calculation_basis"]]
     for key in sorted({key for meal in plan["meals"] for key in meal["ingredients_g"]}):
         food = catalog["foods"][key]

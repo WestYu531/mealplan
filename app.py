@@ -261,8 +261,8 @@ def main():
     st.markdown("**MEALPLAN / LUNCH PLANNER**" if western_available else "**MEALPLAN　/　午餐规划助手**")
     st.title("Plan your next few lunches." if western_available else "这几天的午餐，一起安排好。")
     st.caption("Use what you have, swap a main dish and keep your shopping quantities together." if western_available else "用好已有食材，随时换一道菜，把需要买的东西放进同一张清单。")
-    workspace = st.radio("规划方式", ["对话规划", "份量与营养（试用）"],
-                         index=1 if st.query_params.get("mode") == "quantified" or western_available and not st.query_params.get("session") else 0,
+    workspace = st.radio("Planning workspace" if western_available else "规划方式", ["对话规划", "份量与营养（试用）"],
+                         index=1 if st.query_params.get("mode") == "quantified" else 0,
                          format_func=(lambda x: {"对话规划":"Chat planner", "份量与营养（试用）":"Portions and nutrition"}[x]) if western_available else (lambda x: x),
                          horizontal=True, key="planning_workspace")
     if workspace == "份量与营养（试用）":
@@ -272,6 +272,10 @@ def main():
         return
     if "mode" in st.query_params:
         del st.query_params["mode"]
+    if western_available:
+        from meal_agent.western_chat_ui import render_western_chat
+        if render_western_chat(ROOT):
+            return
     try:
         aliases = load_aliases(ROOT / "config/ingredient_aliases.json", ROOT / "config/retrieval_aliases.json")
     except (OSError, ValueError):

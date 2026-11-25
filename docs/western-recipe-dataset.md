@@ -52,6 +52,7 @@ archives described in `data/README.md`, then run:
 ```sh
 python scripts/fetch_western_recipe_sources.py
 python scripts/build_western_recipe_dataset.py
+python scripts/check_western_data.py
 python scripts/activate_western_catalog.py
 ```
 
@@ -81,16 +82,19 @@ schedules are not estimated. Cooking durations are not asserted as verified.
 This is reproducible functional data, not a held-out NLP evaluation. Activation
 writes `data/verified/western_catalog.json` separately from the preserved original
 catalog. New requests select Western recipes; saved plans are validated against
-the catalog hash they originally used. Preserve both catalogs to reopen older
-plans. Never silently mix nutritional data versions.
+the catalog hash they originally used. Activation now runs the M1 quality gate
+and archives a changed previous Western catalog in `data/verified/catalog-archive/`.
+Preserve that archive and the original prototype catalog to reopen older plans.
+Never silently mix nutritional data versions.
 
 ## App integration
 
 Install `requirements-data.txt` and `requirements-ui.txt`, prepare the pinned USDA
-Foundation/SR Legacy archives, run the three commands above, and start
+Foundation/SR Legacy archives, run the commands above, and start
 `python -m streamlit run app.py`. No Food.com index, Google credential or model
-call is needed for the quantity form. Natural-language chat requires separate
-Google configuration; its interface and some messages are still in Chinese.
+call is needed for the quantity form. New natural-language chat requires separate Google configuration and uses an
+English interface; Chinese input is supported. Legacy compatibility pages retain
+their original language.
 
 The English form exposes seven main-protein groups, exact ingredient exclusions,
 optional user-confirmed energy/protein targets, and one optional vegetable side
@@ -113,7 +117,7 @@ The planner minimizes distance from a base portion, then number of ingredients
 to purchase, then purchase mass. Purchase mass is not price. Exact pruning of
 portion variants preserves that ordering while avoiding unnecessary combinations.
 Protein-group filters and the chosen side survive form-to-chat transfer and
-subsequent quantity/day edits; changing these two options is currently form-only.
+subsequent quantity/day edits; both options can now also be edited in the English Western chat.
 The form is not an automatic balanced-diet certification, cooking-time guarantee,
 five-day preparation schedule, or storage/reheating planner.
 
@@ -129,3 +133,15 @@ python -m unittest discover -s tests -p 'test_western_ui.py'
 The English test checks quotas, English-only output, genuinely different pantry
 formulations, 40 distinct references, disclosure, safety metadata, allergens,
 independent gram arithmetic and preservation of the earlier Chinese specs.
+
+## M1 data foundation
+
+See [Milestone 1](milestone-1-data-foundation.md) for the unified quality report,
+clarification lexicon, component-presence rules, three data-only staple components,
+blocking activation gate and historical catalog preservation.
+
+## M2 conversation integration
+
+See [Milestone 2](milestone-2-western-chat.md) for additive inventory, conservative
+food clarification, explicit food inclusion, usage feedback, targeted swaps,
+legacy migration and bounded real-model validation.

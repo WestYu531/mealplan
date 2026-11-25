@@ -72,12 +72,26 @@ def load_active_catalog(root, plan=None):
     """New requests use Western; saved plans retain their original catalog."""
     root = Path(root)
     candidates = [root / "data/verified/western_catalog.json", root / "data/verified/quantified_catalog.json"]
+    if plan is not None:
+        digest = plan.get("catalog_sha256", "")
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("Invalid saved catalog checksum.")
+        candidates.insert(0, root / "data/verified/catalog-archive" / (digest + ".json"))
     for path in candidates:
         if not path.exists():
             continue
-        catalog = load_catalog(path)
+        try:
+            catalog = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            if plan is not None:
+                continue  # Another release's broken file cannot invalidate this saved plan.
+            raise
+        if not isinstance(catalog, dict) or 'catalog_sha256' not in catalog:
+            if plan is not None:
+                continue
+            raise ValueError("Invalid recipe catalog object.")
         if plan is None or plan.get("catalog_sha256") == catalog["catalog_sha256"]:
-            return catalog
+            return validate_catalog(catalog)
     raise ValueError("No matching recipe catalog. Build the Western catalog, or retain the original catalog for saved plans.")
 
 
@@ -117,7 +131,7 @@ def parse_inventory_lines(text, catalog):
 
 
 def validate_request(request, catalog):
-    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment", "protein_groups", "side_recipe_id"}:
+    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment", "protein_groups", "side_recipe_id", "required_ingredients"}:
         raise ValueError("包含未知规划条件，不能静默忽略。")
     days = request.get("days", 3)
     if type(days) is not int or not 1 <= days <= 3:
@@ -161,6 +175,11 @@ def validate_request(request, catalog):
         if side is not None and (not isinstance(side, str) or not any(r["id"] == side and r.get("role") == "vegetable_side" for r in catalog["recipes"])):
             raise ValueError("Select a vegetable side from this catalog.")
         normalized["side_recipe_id"] = side
+    if 'required_ingredients' in request:
+        required = request['required_ingredients']
+        if not isinstance(required,list) or len(required)>20 or any(not isinstance(k,str) for k in required):
+            raise ValueError('Required ingredients must be a bounded food-name list.')
+        normalized['required_ingredients'] = sorted({food_id(k,catalog) for k in required})
     return normalized
 
 
@@ -281,13 +300,15 @@ def plan_quantified(catalog, request):
     minimum_distance = sum(sorted(distances.values())[:request["days"]], Decimal(0))
     groups = {key: [m for m in values if abs(number(m["portion_factor"])-1) == distances[key]] for key, values in groups.items()}
     for chosen_ids in itertools.combinations(sorted(groups), request["days"]):
-        if sum((distances[key] for key in chosen_ids), Decimal(0)) != minimum_distance:
+        if not request.get("required_ingredients") and sum((distances[key] for key in chosen_ids), Decimal(0)) != minimum_distance:
             continue
         for chosen in itertools.product(*(groups[key] for key in chosen_ids)):
             need = {}
             for meal in chosen:
                 for key, value in meal["ingredients_g"].items():
                     need[key] = need.get(key, Decimal(0))+number(value)
+            if not set(request.get('required_ingredients',[])) <= set(need):
+                continue
             shortages = [max(value-inventory.get(key, Decimal(0)), Decimal(0)) for key, value in need.items()]
             distance = sum((abs(number(meal["portion_factor"])-1) for meal in chosen), Decimal(0))
             # Prefer a base portion, then fewer purchase types, then less edible
@@ -296,11 +317,13 @@ def plan_quantified(catalog, request):
                      tuple(meal["portion_factor"] for meal in chosen))
             if best_key is None or score < best_key:
                 best_key, best = score, chosen
+    if best is None:
+        return {'status':'infeasible','message':'No menu can include every required ingredient under the current filters, targets and day count. No constraints were relaxed.'}
     meals = [{**copy.deepcopy(meal), "day": day} for day, meal in enumerate(best, 1)]
-    return make_plan(meals, request, catalog)
+    return with_inventory_feedback(make_plan(meals, request, catalog), catalog)
 
 
-def replace_quantified(catalog, plan, day):
+def replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingredients=None):
     validate_catalog(catalog)
     validate_plan(plan, catalog)
     if plan.get("schema_version") != "quantified-plan-1" or plan.get("catalog_sha256") != catalog["catalog_sha256"]:
@@ -313,12 +336,23 @@ def replace_quantified(catalog, plan, day):
     for change in plan.get("history", []):
         banned.update([change["old_recipe_id"], change["new_recipe_id"]])
     old = next(meal for meal in plan["meals"] if meal["day"] == day)
+    allowed_groups = {r.get('group') for r in catalog['recipes']}
+    if protein_groups is not None and (not isinstance(protein_groups,list) or any(g not in allowed_groups for g in protein_groups)):
+        raise ValueError('Unknown replacement protein group.')
+    required_ingredients = {food_id(k,catalog) for k in (required_ingredients or [])}
+    recipe_groups = {r['id']:r.get('group') for r in catalog['recipes']}
     candidates = []
     for identifier, choices in groups.items():
+        if protein_groups and recipe_groups[identifier] not in protein_groups:
+            continue
         if identifier in banned:
             continue
         for choice in choices:
+            if not required_ingredients <= set(choice['ingredients_g']):
+                continue
             meals = [{**copy.deepcopy(choice), "day": day} if meal["day"] == day else copy.deepcopy(meal) for meal in plan["meals"]]
+            if not set(request.get('required_ingredients',[])) <= {key for m in meals for key in m['ingredients_g']}:
+                continue
             revised = make_plan(meals, request, catalog)
             score = (abs(number(choice["portion_factor"])-1), len(revised["shopping_list"]),
                      sum((number(item["purchase_g"]) for item in revised["shopping_list"]), Decimal(0)), identifier)
@@ -335,7 +369,7 @@ def replace_quantified(catalog, plan, day):
               "purchase_delta_g": {key: text_number(number(after.get(key, 0))-number(before.get(key, 0))) for key in sorted(set(before)|set(after))
                                    if number(after.get(key, 0)) != number(before.get(key, 0))}}
     updated["history"] = [*copy.deepcopy(plan.get("history", [])), change]
-    return {"status": "replaced", "plan": updated, "change": change}
+    return {"status": "replaced", "plan": with_inventory_feedback(updated,catalog), "change": change}
 
 
 def validate_plan(plan, catalog):
@@ -361,6 +395,10 @@ def validate_plan(plan, catalog):
         if (not meets_targets(meal, request["targets"]) or set(meal["ingredients_g"]) & set(request["excluded"])
                 or request["require_meat"] and not meal["contains_meat"]):
             raise ValueError("保存计划违反了已确认条件。")
+    if not set(request.get('required_ingredients',[])) <= {key for meal in meals for key in meal['ingredients_g']}:
+        raise ValueError('Saved plan omits an ingredient required by the user.')
+    if 'inventory_feedback' in plan and plan['inventory_feedback'] != inventory_feedback(plan,catalog):
+        raise ValueError('Saved ingredient-use feedback is inconsistent.')
     expected = make_plan(meals, request, catalog)
     for key in ["ingredient_balance", "shopping_list", "remaining_inventory", "total_nutrition", "meals"]:
         if expected[key] != plan[key]:
@@ -390,3 +428,26 @@ def render_quantified(plan, catalog):
         lines.append(f"- {food['label']}：FDC {food['fdc_id']}，{food['source_description']}；{food['source_url']}")
     lines += ["", "安全温度来源：" + catalog["safety_source"], "", "用量和宏量营养计算不代表临床饮食建议，也不保证微量营养均衡；五天备餐、储存、熟重换算和自然语言数量抽取尚未实现。", ""]
     return "\n".join(lines)
+
+
+def inventory_feedback(plan,catalog):
+    choices = variants(catalog,validate_request(plan['request'],catalog))
+    eligible = [values[0] for values in choices.values()]
+    feedback=[]
+    for item in plan['request']['inventory']:
+        key=item['ingredient']
+        days=[m['day'] for m in plan['meals'] if key in m['ingredients_g']]
+        all_count=sum(key in r['ingredients'] for r in catalog['recipes'])
+        eligible_count=sum(key in m['ingredients_g'] for m in eligible)
+        reason = ('zero_stock' if number(item['quantity'])==0 else 'used' if days else
+                  'no_catalog_recipe' if not all_count else 'filtered_out' if not eligible_count else 'not_selected')
+        feedback.append({'ingredient':key,'available_g':item['quantity'],'scheduled_days':days,
+                         'catalog_recipe_count':all_count,'eligible_main_count':eligible_count,
+                         'required_by_user':key in plan['request'].get('required_ingredients',[]),'reason':reason})
+    return feedback
+
+
+def with_inventory_feedback(plan,catalog):
+    if catalog.get('language')=='en':
+        plan['inventory_feedback']=inventory_feedback(plan,catalog)
+    return plan

@@ -1,0 +1,63 @@
+{
+  "schema_version": "mealplan-staple-components-1",
+  "integration_status": "data_ready_not_automatically_added_to_app_plans",
+  "components": [
+    {
+      "id": "ST01",
+      "title": "Plain pasta",
+      "role": "staple_component",
+      "base_servings": 1,
+      "ingredients_g": {
+        "pasta": "70"
+      },
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "method_origin": "project_authored_basic_method_not_source_transcription",
+      "instructions": [
+        "Weigh 70 g dry pasta. Boil in separate drinking water according to the package directions.",
+        "Drain and serve the full portion. No oil or salt is included. Cooked yield is not estimated."
+      ],
+      "process_water_policy": "separate_drinking_water_not_procurement_or_cooked_yield",
+      "review_status": "kitchen_and_dietitian_review_pending",
+      "portion_policy": "Project test portion, not a recommended personal intake.",
+      "recipe_license": "CC-BY-SA-4.0"
+    },
+    {
+      "id": "ST02",
+      "title": "Plain pearl barley",
+      "role": "staple_component",
+      "base_servings": 1,
+      "ingredients_g": {
+        "barley": "60"
+      },
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "method_origin": "project_authored_basic_method_not_source_transcription",
+      "instructions": [
+        "Weigh 60 g dry pearl barley and rinse. Cook in separate drinking water according to the package directions until tender.",
+        "Drain excess water if necessary and serve the full portion. No oil or salt is included; cooked yield is not estimated."
+      ],
+      "process_water_policy": "separate_drinking_water_not_procurement_or_cooked_yield",
+      "review_status": "kitchen_and_dietitian_review_pending",
+      "portion_policy": "Project test portion, not a recommended personal intake.",
+      "recipe_license": "CC-BY-SA-4.0"
+    },
+    {
+      "id": "ST03",
+      "title": "Plain boiled russet potato",
+      "role": "staple_component",
+      "base_servings": 1,
+      "ingredients_g": {
+        "potato": "200"
+      },
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "method_origin": "project_authored_basic_method_not_source_transcription",
+      "instructions": [
+        "Peel the russet potato and weigh 200 g edible raw potato. Cut into even chunks.",
+        "Cover with drinking water and boil until tender. Drain and serve the full portion; no butter, oil or salt is included. Cooked yield is not estimated."
+      ],
+      "process_water_policy": "separate_drinking_water_not_procurement_or_cooked_yield",
+      "review_status": "kitchen_and_dietitian_review_pending",
+      "portion_policy": "Project test portion, not a recommended personal intake.",
+      "recipe_license": "CC-BY-SA-4.0"
+    }
+  ]
+}

@@ -25,7 +25,7 @@ def render_western_workspace(root, catalog):
             st.session_state.update(q_plan=restored, q_plan_id=identifier,
                                     w_inventory="\n".join(f"{catalog['foods'][i['ingredient']]['aliases'][0]} {i['quantity']} g" for i in request["inventory"]),
                                     w_days=request["days"], w_meat=request["require_meat"], w_excluded=request["excluded"],
-                                    w_adjust=request["allow_portion_adjustment"], w_groups=request.get("protein_groups", []), w_side=request.get("side_recipe_id"))
+                                    w_adjust=request["allow_portion_adjustment"], w_groups=request.get("protein_groups", []), w_side=request.get("side_recipe_id"), w_required=request.get("required_ingredients",[]))
             for widget, macro, bound in [("w_energy_min", "energy_kcal", "min"), ("w_energy_max", "energy_kcal", "max"), ("w_protein_min", "protein_g", "min")]:
                 value = request["targets"].get(macro, {}).get(bound)
                 st.session_state[widget] = float(value) if value is not None else None
@@ -44,6 +44,7 @@ def render_western_workspace(root, catalog):
         side = st.selectbox("Optional vegetable side — same side with each main", options=[None, *side_titles], format_func=lambda x: side_titles.get(x, "No added side"), key="w_side")
         meat = st.checkbox("Animal protein in each lunch (including fish and shrimp)", key="w_meat")
         excluded = st.multiselect("Exclude exact ingredients", options=list(catalog["foods"]), format_func=lambda x: catalog["foods"][x]["aliases"][0], key="w_excluded")
+        required = st.multiselect('Must appear in at least one lunch', options=list(catalog['foods']), format_func=lambda x: catalog['foods'][x]['aliases'][0],key='w_required')
         st.caption("Exact ingredient exclusions do not certify allergy safety. Commercial product labels and cross-contact need separate checks.")
         st.write("Optional confirmed targets for the combined main and side; leave blank to display estimates only.")
         a, b, c = st.columns(3)
@@ -51,19 +52,23 @@ def render_western_workspace(root, catalog):
         maximum = b.number_input("Maximum energy (kcal)", min_value=0.0, value=None, step=1.0, key="w_energy_max")
         protein = c.number_input("Minimum protein (g)", min_value=0.0, value=None, step=1.0, key="w_protein_min")
         adjust = st.checkbox("Allow 0.75, 1, 1.25 or 1.5 base portions", key="w_adjust")
+        st.caption('Previously confirmed fat/carbohydrate bounds and protein maximum are retained when editing this saved plan; change them in chat.')
         st.caption("Listed oils, butter and sauces are included. A main and side are not automatically a complete lunch; add an appropriate staple where needed. No personal weight-loss target is inferred.")
         submitted = st.form_submit_button("Generate Western plan", type="primary")
     if submitted:
         try:
-            targets = {}
+            previous=st.session_state.get('q_plan')
+            prior_targets=previous['request']['targets'] if previous and previous['catalog_sha256']==catalog['catalog_sha256'] else {}
+            targets = {k:dict(v) for k,v in prior_targets.items() if k not in ['energy_kcal','protein_g']}
+            if 'max' in prior_targets.get('protein_g',{}): targets['protein_g']={'max':prior_targets['protein_g']['max']}
             bounds = {k: str(v) for k, v in [("min", minimum), ("max", maximum)] if v is not None}
             if bounds:
                 targets["energy_kcal"] = bounds
             if protein is not None:
-                targets["protein_g"] = {"min": str(protein)}
+                targets.setdefault("protein_g",{})["min"] = str(protein)
             request = {"days": int(days), "inventory": parse_inventory_lines(st.session_state["w_inventory"], catalog),
                        "targets": targets, "require_meat": meat, "excluded": excluded,
-                       "allow_portion_adjustment": adjust, "protein_groups": groups, "side_recipe_id": side}
+                       "allow_portion_adjustment": adjust, "protein_groups": groups, "side_recipe_id": side,"required_ingredients":required}
             with st.spinner("Checking portions, main/side nutrition and shopping quantities…"):
                 plan = plan_quantified(catalog, request)
             if plan["status"] == "estimated":
@@ -130,6 +135,13 @@ def render_western_result(root, catalog, plan, on_replace=None, key_prefix="q", 
                     for note in component["adaptation_notes"]:
                         st.caption(note)
                 st.markdown(f"[Cooking safety reference]({catalog['safety_source']})")
+    if plan.get('inventory_feedback'):
+        from .western_conversation import usage_reason
+        with st.expander('Which stock ingredients were used?'):
+            st.dataframe([{'Food':catalog['foods'][r['ingredient']]['aliases'][0],
+                'Days':', '.join(map(str,r['scheduled_days'])) or 'none',
+                'Eligible mains':r['eligible_main_count'],'Required':r['required_by_user'],
+                'Explanation':usage_reason(r)} for r in plan['inventory_feedback']],hide_index=True,width='stretch')
     st.subheader("Inventory and shopping quantities")
     st.caption("Edible input grams; original stock is reserved once. Package sizes and bone/skin losses are not inferred.")
     st.dataframe([{"Food": r["label"], "Required g": r["required_g"], "Available g": r["available_g"], "Reserved g": r["from_stock_g"], "Buy g": r["purchase_g"], "Remaining g": r["remaining_g"]} for r in plan["ingredient_balance"]], hide_index=True, width="stretch")

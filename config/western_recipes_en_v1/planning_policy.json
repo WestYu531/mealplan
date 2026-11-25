@@ -1,0 +1,30 @@
+{
+  "schema_version": "mealplan-pairing-policy-1",
+  "policy_id": "project-component-presence-v1",
+  "basis": "Engineering rules for component presence only; these thresholds are project choices, not nutritional adequacy standards or dietary recommendations.",
+  "staple_minimum_input_g": {
+    "pasta": "40",
+    "barley": "40",
+    "potato": "100"
+  },
+  "non_starchy_vegetable_ids": [
+    "broccoli",
+    "carrot",
+    "tomato",
+    "onion",
+    "green_pepper",
+    "red_pepper",
+    "white_mushroom",
+    "cabbage",
+    "cucumber",
+    "celery",
+    "green_beans",
+    "zucchini",
+    "eggplant",
+    "spinach"
+  ],
+  "minimum_non_starchy_vegetable_input_g": "100",
+  "main_role": "protein_dish",
+  "side_role": "vegetable_side",
+  "certifies_balanced_lunch": false
+}

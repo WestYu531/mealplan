@@ -8,7 +8,7 @@ CS 6120 Natural Language Processing 四人课程项目。
 
 当前默认数量规划库已接入 **40 道英文西餐**：34 道主菜、6 道可选蔬菜配菜，覆盖鸡、猪、牛、羊、鸭、鱼和虾，共关联 56 种 USDA 食材。支持单人 1–3 天午餐、蛋白质类别筛选、份量与营养目标、库存预留、采购克数、单日换菜、保存恢复和导出。主菜与配菜合并计算营养和购物量；配菜不会单独当作午餐。原中文 40 道数据及旧版 10 道原型库保留，旧计划继续使用其原始数据版本。
 
-这是带来源、明确标注的项目改编配方，尚未经过厨房实测或营养师审核。数量规划表单和西餐结果为英文；旧对话界面与部分提示仍为中文，完整英文对话及五天集中备餐尚未完成。
+这是带来源、明确标注的项目改编配方，尚未经过厨房实测或营养师审核。新对话、数量规划表单和西餐结果为英文；支持中文输入。旧版兼容界面仍保留中文，五天集中备餐尚未完成。
 
 ## 启动英文西餐演示
 
@@ -21,17 +21,30 @@ python -m pip install -r requirements-data.txt -r requirements-ui.txt
 python scripts/download_sr_legacy.py
 python scripts/fetch_western_recipe_sources.py
 python scripts/build_western_recipe_dataset.py
+python scripts/check_western_data.py
 python scripts/activate_western_catalog.py
 python -m streamlit run app.py
 ```
 
 已有输出时不要重复覆盖；更换配方后可用 `build_western_recipe_dataset.py --overwrite` 重新构建，再运行激活脚本。详细来源、许可证和重建步骤见 [英文西餐说明](docs/western-recipe-dataset.md)。该演示不需要 Food.com 大文件或检索索引；表单生成、换菜与采购计算不调用模型，也不需要 Google 凭证。自然语言对话另需 [Google Cloud 配置](docs/google-cloud-setup.md)，会调用模型并可能计费。
 
-打开 `http://127.0.0.1:8501`，点击 **Fill example inventory**，选择蛋白质类别和可选配菜，然后点击 **Generate Western plan**。**Swap main dish and recalculate** 只替换指定天的主菜，并重新计算采购数量；保存的网址可恢复计划。每餐可展开方法、原食谱链接、项目改编说明和营养来源。源码仓库为私有时，项目配方链接需要仓库访问权限。
+打开 `http://127.0.0.1:8501`，默认进入英文对话，可点击 **Try a three-lunch example** 免费测试。也可切换到 **Portions and nutrition**，点击 **Fill example inventory**，选择蛋白质类别和配菜，然后点击 **Generate Western plan**。**Swap main dish and recalculate** 只替换指定天的主菜，并重新计算采购数量；保存的网址可恢复计划。每餐可展开方法、原食谱链接、项目改编说明和营养来源。源码仓库为私有时，项目配方链接需要仓库访问权限。
 
 原始下载、生成的菜谱库、测试产物、个人会话和凭证不上传 GitHub。仓库中的 `config/western_recipes_en_v1/` 是重建所需的项目配方、食材映射与来源清单，不是用户生成的菜单。
 
 旧版 10 道库仍可运行 `python scripts/build_quantified_catalog.py` 构建。旧计划按原始校验值恢复；新数量请求优先使用西餐库。按食材种类的 Food.com 检索流程仍见下方说明。
+
+## Milestone 1：数据基础检查
+
+已加入统一质量检查、56 种食材的独立名称词典、14 类需要追问的输入，以及三个基础主食组件。运行 `python scripts/check_western_data.py --overwrite` 可刷新本地报告。数据不完整、来源不对应或计算不一致时，激活脚本会拒绝替换当前库；正常更新会归档旧库，以恢复已有计划。
+
+当前 34 道主菜中，24 道缺主食组件、9 道未达到项目的蔬菜组件阈值。搭配缺口已标注，但主食自动搭配留待后续实现。词典已用于新西餐对话的食材分类与追问，旧版兼容对话仍使用原有处理方式。详见 [Milestone 1 数据说明](docs/milestone-1-data-foundation.md)。
+
+## Milestone 2：英文多轮对话
+
+新对话与表单共用 40 道西餐。追加库存会保留原条件，先确认具体食材、重量口径及是否必须安排；明确要求使用的食材会接受整份菜单的约束检查。未用食材会显示候选覆盖与原因，不会因为共享前 50 条检索结果而默默消失。支持修改库存、天数、每餐营养目标、蛋白质类别、配菜及指定某天的主菜。
+
+旧对话可点击 **Continue in Western planner** 迁移食材名称和条件，原会话保留。详见 [M2 英文对话说明](docs/milestone-2-western-chat.md)。
 
 ## 验收与菜单质量
 

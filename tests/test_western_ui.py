@@ -43,7 +43,7 @@ class WesternUITests(unittest.TestCase):
 
     def app(self,query=None):
         app=self.AppTest.from_file(str(ROOT/'app.py'),default_timeout=20)
-        if query: app.query_params.update(query)
+        app.query_params.update(query or {"mode":"quantified"})
         app.run()
         self.assertEqual([x.message for x in app.exception],[])
         return app

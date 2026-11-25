@@ -1,0 +1,359 @@
+"""English stateful Western chat: conservative identities and explicit inclusion."""
+import copy
+from pathlib import Path
+import json
+
+from .intent import empty_quantity, validate_intent
+from .quantified import (food_id, grams, number, plan_quantified, replace_quantified,
+                         text_number, validate_request)
+from .quantity_conversation import _slots, MEAT_REQUIREMENTS
+from .western_data_quality import classify_ingredient
+
+LEXICON = json.loads((Path(__file__).resolve().parents[2]/'config/western_recipes_en_v1/ingredient_lexicon.json').read_text())
+
+
+def _mention(name,catalog,slots):
+    known = {i['ingredient'] for i in slots['items'] if i.get('state') and i.get('basis_confirmed') and not i.get('identity_question')}
+    known.update(slots.get('catalog_options',{}).get('required_ingredients',[]))
+    classified = classify_ingredient(name,LEXICON)
+    if classified['status']=='exact':
+        key=classified['food_id']
+        return (key,None) if key in catalog['foods'] else (name,'This food is unavailable in the saved catalog.')
+    candidates=classified.get('candidate_food_ids',[])
+    if len(candidates)==1 and candidates[0] in known:
+        return candidates[0],None
+    if name in catalog['foods'] and name in known:
+        return name,None
+    return name.strip(), classified.get('question',f'Which exact supported food is "{name}"? I cannot guess a food profile.')
+
+
+def _settings(slots,q,catalog):
+    options=slots.setdefault('catalog_options',{})
+    slots.setdefault('required_mentions',options.get('required_ingredients',[])[:])
+    if q['protein_groups'] is not None: options['protein_groups']=q['protein_groups'][:]
+    if q['side_action']=='clear':
+        options['side_recipe_id']=None
+        slots.pop('invalid_side',None)
+    elif q['side_action']=='set':
+        side=next((r['id'] for r in catalog['recipes'] if r['role']=='vegetable_side' and q['side_recipe_id'].casefold() in [r['id'].casefold(),r['title'].casefold()]),None)
+        if side:
+            options['side_recipe_id']=side
+            slots.pop('invalid_side',None)
+        else: slots['invalid_side']='Select an existing vegetable-side name or clear the side.'
+    for name in q['required_add']:
+        if name not in slots['required_mentions']: slots['required_mentions'].append(name)
+    for name in q['required_remove']:
+        key,_=_mention(name,catalog,slots)
+        slots['required_mentions']=[r for r in slots['required_mentions'] if r!=name and _mention(r,catalog,slots)[0]!=key]
+
+
+def _requirements(slots,catalog):
+    questions=[]; required=[]
+    for name in slots['required_mentions']:
+        key,question=_mention(name,catalog,slots)
+        if question: questions.append('For the ingredient you require: '+question)
+        else: required.append(key)
+    if slots.get('invalid_side'): questions.append(slots['invalid_side'])
+    slots['catalog_options']['required_ingredients']=sorted(set(required))
+    return questions
+
+
+def handle_western_intent(state, intent, catalog):
+    validate_intent(intent)
+    updated = copy.deepcopy(state)
+    updated["active_mode"] = "quantified"
+    q = copy.deepcopy(intent["quantity"] or empty_quantity())
+    slots = _slots(state,catalog)
+    updated.update(conversation_family='western_en_v2',language='en')
+    slots.setdefault('new_inventory_ids',[])
+    slots.setdefault('awaiting_inclusion',[])
+    if intent['ingredient_context']=='inventory' and not q['items'] and (intent['ingredients'] or intent['ingredient_categories']):
+        q['inventory_mode']='patch' if slots['items'] else 'set'
+        q['items']=[{'ingredient':name,'operation':'set','quantity':None,'unit':None,'state':None,'basis_confirmed':False,'replaces':None}
+                    for name in [*(intent['ingredients'] or []),*(intent['ingredient_categories'] or [])]]
+    _settings(slots,q,catalog)
+
+    def result(status,message,changed=False,change=None):
+        return {"status":status,"message":message,"state":updated,"plan_changed":False,
+                "quantity_changed":changed,"change":change}
+
+    if intent["intent"] == "show" and intent["quantity"] is None and not intent["unsupported_constraints"]:
+        return result("shown" if state.get("quantity_plan") else "clarification",
+                      "Here is your current lunch plan, input nutrition and shopping quantities." if state.get("quantity_plan") else "No lunch plan yet. Tell me your inventory amounts and lunch days.")
+    if intent["intent"] == "clarify" and intent["quantity"] is None and intent["days"] is None and not q["items"]:
+        return result("clarification",intent["question"] or "Tell me an inventory amount in g/kg or which lunch you want to edit.")
+
+    if intent["drop_unsupported_constraints"]:
+        slots["unsupported_constraints"] = []
+        slots["preference_amount"]=False
+    slots["unsupported_constraints"] = list(dict.fromkeys([*slots.get("unsupported_constraints",[]),*intent["unsupported_constraints"]]))
+    # A previously blocked meat requirement becomes enforceable here; unknown
+    # requirements remain blocked, never discarded just because mode changed.
+    for condition in slots["unsupported_constraints"][:]:
+        if condition.strip().casefold() in MEAT_REQUIREMENTS:
+            slots["require_meat"] = True
+            slots["unsupported_constraints"].remove(condition)
+    if q["require_meat"] is not None:
+        slots["require_meat"] = q["require_meat"]
+    for key in ["days","people","meal_type","max_minutes"]:
+        if intent[key] is not None:
+            slots[key] = intent[key]
+    if intent["clear_time_limit"]:
+        slots["max_minutes"] = None
+
+    changes = (q["inventory_mode"] != "keep" or q["items"] or q["confirm_requested_basis"] or q["target_updates"]
+               or q["clear_targets"] or q["target_scope"] is not None or q["require_meat"] is not None
+               or q["excluded_add"] or q["excluded_remove"] or q["allow_portion_adjustment"] is not None
+               or intent["days"] is not None or intent["max_minutes"] is not None
+               or q['protein_groups'] is not None or q['side_action']!='keep' or q['required_add'] or q['required_remove'] or q['addition_use'] is not None)
+    if intent["intent"] == "replace":
+        if not state.get("quantity_plan"):
+            updated["quantity_pending"] = slots
+            return result("clarification","Please finish confirming the inventory and weighing form before swapping a lunch.")
+        if changes:
+            edit_intent=copy.deepcopy(intent)
+            edit_intent['intent']='plan'
+            edit_intent['quantity']=q
+            edit_intent['quantity']['replacement_groups']=[]
+            edit_intent['quantity']['replacement_ingredients']=[]
+            outcome=handle_western_intent(state,edit_intent,catalog)
+            outcome['message']='Inventory/condition edits are handled first; the day swap has not been applied. Repeat the full swap request after confirming these edits. '+outcome['message']
+            return outcome
+        if state.get('quantity_pending') and slots.get('action')!='replace':
+            return result('clarification','Finish the pending questions before swapping a day. Your previous menu is retained.')
+        day = intent["replace_day"] if intent["replace_day"] is not None else slots.get("replace_day")
+        slots.update(action="replace",replace_day=day)
+        blockers = _blockers(slots)
+        if blockers:
+            updated["quantity_pending"] = slots
+            return result("unsupported","Cannot swap yet: "+"; ".join(blockers)+". Your saved plan is retained.")
+        if day is None or not any(meal["day"]==day for meal in state["quantity_plan"]["meals"]):
+            updated["quantity_pending"] = slots
+            return result("clarification","Which existing lunch day should I replace?")
+        if q['replacement_groups']: slots['replacement_groups']=q['replacement_groups']
+        if q['replacement_ingredients']: slots['replacement_ingredients']=q['replacement_ingredients']
+        required=[]
+        for name in slots.get('replacement_ingredients',[]):
+            key,question=_mention(name,catalog,slots)
+            if question:
+                slots['questions']=[question]
+                updated['quantity_pending']=slots
+                return result('clarification',question+' Your saved plan is retained.')
+            required.append(key)
+        outcome = replace_quantified(catalog,state["quantity_plan"],day,
+            protein_groups=slots.get('replacement_groups'),required_ingredients=required)
+        updated["quantity_pending"] = None
+        if outcome["status"]=="replaced":
+            updated["quantity_plan"] = outcome["plan"]
+            return result("replaced",f"Replaced day {day}. Other dishes and portions are unchanged; stock and purchases were recalculated.",True,outcome["change"])
+        return result("no_alternative",outcome["message"])
+
+    slots["action"] = "plan"
+    if q['addition_use'] is not None and slots['awaiting_inclusion']:
+        if q['addition_use']:
+            for key in slots['awaiting_inclusion']:
+                if key not in slots['required_mentions']: slots['required_mentions'].append(key)
+        slots['new_inventory_ids']=[key for key in slots['new_inventory_ids'] if key not in slots['awaiting_inclusion']]
+        slots['awaiting_inclusion']=[]
+    if q["confirm_requested_basis"]:
+        for item in slots["items"]:
+            if item["ingredient"] in slots.get("awaiting_basis",[]) and item["ingredient"] in catalog["foods"]:
+                item.update(state=catalog["foods"][item["ingredient"]]["state"],basis_confirmed=True)
+    if q["inventory_mode"] in ["set","clear"]:
+        slots["items"] = []
+        slots["new_inventory_ids"]=[]
+        slots["awaiting_inclusion"]=[]
+        slots["inventory_confirmed"] = q["inventory_mode"]=="clear" or intent["ingredient_context"]=="inventory"
+    if intent["ingredient_context"]=="inventory" and (q["items"] or slots["items"]):
+        slots["inventory_confirmed"] = True
+        slots["preference_amount"]=False
+    if intent["ingredient_context"]=="preference" and q["items"]:
+        slots["inventory_confirmed"] = False
+        slots["preference_amount"]=True
+    by_name = {item["ingredient"]:copy.deepcopy(item) for item in slots["items"]}
+    for edit in q["items"]:
+        key,identity_question = _mention(edit['ingredient'],catalog,slots)
+        source = _mention(edit['replaces'],catalog,slots)[0] if edit['replaces'] else None
+        if source and source in slots['new_inventory_ids']:
+            slots['new_inventory_ids']=[key if x==source else x for x in slots['new_inventory_ids']]
+        if source:
+            slots['required_mentions']=[key if x==source else x for x in slots['required_mentions']]
+        is_new=key not in by_name and not(source and source in by_name)
+        if source and source!=key and source in by_name and key not in by_name:
+            transferred=by_name.pop(source)
+            transferred.update(ingredient=key,basis_confirmed=False)
+            by_name[key]=transferred
+        previous = by_name.get(key,{"ingredient":key,"quantity":None,"unit":None,"state":None,"basis_confirmed":False})
+        if edit["operation"]=="remove":
+            classification=classify_ingredient(edit['ingredient'],LEXICON)
+            removed={key}
+            if classification['status']=='clarification_required':
+                removed.update(k for k in classification['candidate_food_ids'] if k in by_name)
+            for removed_key in removed: by_name.pop(removed_key,None)
+            slots['new_inventory_ids']=[k for k in slots['new_inventory_ids'] if k not in removed]
+            slots['awaiting_inclusion']=[k for k in slots['awaiting_inclusion'] if k not in removed]
+            slots['new_inventory_ids']=[k for k in slots['new_inventory_ids'] if k!=key]
+            slots['awaiting_inclusion']=[k for k in slots['awaiting_inclusion'] if k!=key]
+            continue
+        item = copy.deepcopy(previous)
+        if identity_question: item['identity_question']=identity_question
+        else: item.pop('identity_question',None)
+        if is_new and state.get('quantity_plan') and key not in slots['new_inventory_ids']:
+            slots['new_inventory_ids'].append(key)
+        if edit["quantity"] is not None:
+            if edit["operation"]=="add":
+                try:
+                    total = (number(0) if is_new else grams(previous["quantity"],previous["unit"])) + grams(edit["quantity"],edit["unit"])
+                    item.update(quantity=text_number(total),unit="g")
+                    item.pop("needs_total",None)
+                except ValueError:
+                    item["needs_total"] = True
+            else:
+                # A newly stated number without a unit is not assumed to be g.
+                item.update(quantity=edit["quantity"],unit=edit["unit"])
+                item.pop("needs_total",None)
+        elif edit["unit"] is not None:
+            item["unit"] = edit["unit"]
+        if edit["state"] is not None:
+            if edit["state"]!=item.get("state"):
+                item["basis_confirmed"] = False
+            item["state"] = edit["state"]
+        if edit["basis_confirmed"]:
+            item["basis_confirmed"] = True
+        by_name[key] = item
+    slots["items"] = list(by_name.values())
+    # A user can explicitly say "stock only" or "include it" in the same
+    # message as the addition; do not ask the already-answered question again.
+    if q['addition_use'] is not None and slots['new_inventory_ids']:
+        if q['addition_use']:
+            slots['required_mentions']=list(dict.fromkeys([*slots['required_mentions'],*slots['new_inventory_ids']]))
+        slots['new_inventory_ids']=[]
+        slots['awaiting_inclusion']=[]
+    for name in q["excluded_add"]:
+        key = _mention(name,catalog,slots)[0]
+        if key not in slots["excluded"]: slots["excluded"].append(key)
+    for name in q["excluded_remove"]:
+        key = _mention(name,catalog,slots)[0]
+        slots["excluded"] = [item for item in slots["excluded"] if item!=key]
+    if q["clear_targets"]:
+        slots["targets"] = {}
+        slots["target_units"] = {}
+        slots["target_scope"] = None
+    for edit in q["target_updates"]:
+        bounds = slots["targets"].setdefault(edit["nutrient"],{})
+        units = slots.setdefault("target_units",{}).setdefault(edit["nutrient"],{})
+        if edit["value"] is None:
+            if edit["unit"] is not None and edit["bound"] in bounds:
+                units[edit["bound"]]=edit["unit"]
+            else:
+                bounds.pop(edit["bound"],None)
+                units.pop(edit["bound"],None)
+        else:
+            bounds[edit["bound"]] = edit["value"]
+            units[edit["bound"]] = edit["unit"]
+        if not bounds:
+            slots["targets"].pop(edit["nutrient"],None)
+    if q["target_scope"] is not None:
+        slots["target_scope"] = q["target_scope"]
+    if q["allow_portion_adjustment"] is not None:
+        slots["allow_portion_adjustment"] = q["allow_portion_adjustment"]
+    blockers = _blockers(slots)
+    if blockers:
+        slots["questions"] = blockers
+        updated["quantity_pending"] = slots
+        return result("unsupported","Cannot apply these conditions yet: "+"; ".join(blockers)+". Your saved plan is retained. Please explicitly adjust or withdraw these conditions.")
+    questions, basis = _requirements(slots,catalog), []
+    if q['replacement_groups'] or q['replacement_ingredients']:
+        questions.append('Specify which day to replace; a replacement condition is not a whole-plan edit.')
+    if slots["days"] is None or not 1<=slots["days"]<=3:
+        questions.append("How many single-person lunches? Currently 1–3 days are supported.")
+    if not slots["inventory_confirmed"]:
+        questions.append("Are these foods you own? If not, say you have no stock and will buy everything.")
+    entries = []
+    ready_units = True
+    for item in slots["items"]:
+        key = item["ingredient"]
+        if item.get('identity_question'):
+            questions.append(item['identity_question'])
+            ready_units=False
+            continue
+        if key not in catalog["foods"]:
+            questions.append(f"Please specify the exact food and form for {key}; I will not substitute an unverified food profile.")
+            ready_units = False
+            continue
+        food = catalog["foods"][key]
+        if item.get("needs_total"):
+            questions.append(f"What is the current total for {food['label']} in g/kg? I cannot safely combine the previous and newly stated amounts.")
+            ready_units = False
+            continue
+        if item["quantity"] is None or item["unit"] is None:
+            questions.append(f"How much {food['label']} do you have? Give g or kg, for example 500 g.")
+            ready_units = False
+            continue
+        try:
+            amount = grams(item["quantity"],item["unit"])
+        except ValueError as exc:
+            questions.append(food["label"]+": Please use a nonnegative amount in g or kg; no piece/cup/ml conversion is available.")
+            ready_units = False
+            continue
+        entries.append({"ingredient":key,"quantity":text_number(amount),"unit":"g"})
+        if item["state"] is not None and item["state"]!=food["state"]:
+            questions.append(f"For {food['label']}, provide the listed raw/dry/as-sold edible weight or remove it from stock. Cooked weights cannot be converted without verified yield data.")
+        elif not item["basis_confirmed"] or item["state"] is None:
+            basis.append(key)
+    slots["awaiting_basis"] = basis if ready_units else []
+    if basis and ready_units:
+        questions.append("Please confirm the listed weighing forms for: "+", ".join(catalog["foods"][key]["label"] for key in basis)+". Use the exact food reference: edible raw meat/produce, dry grains, and as-sold dairy/oils. Is that correct?")
+    if slots["targets"] and slots["target_scope"]!="per_meal":
+        questions.append("Are these targets per lunch or per day? Daily targets cannot be applied to one lunch.")
+    for macro,bounds in slots["targets"].items():
+        allowed={"kcal","千卡","大卡"} if macro=="energy_kcal" else {"g","克"}
+        for bound in bounds:
+            unit=slots.get("target_units",{}).get(macro,{}).get(bound)
+            if unit is None or unit.strip().casefold() not in allowed:
+                questions.append(("Specify the energy target in kcal" if macro=="energy_kcal" else "Specify the macro target in g")+"; target units are not guessed or silently converted.")
+    if not questions:
+        additions=[key for key in slots['new_inventory_ids'] if any(e['ingredient']==key and number(e['quantity'])>0 for e in entries)
+                   and key not in slots['catalog_options'].get('required_ingredients',[])]
+        if additions:
+            slots['awaiting_inclusion']=additions
+            questions.append('New stock is recorded: '+', '.join(catalog['foods'][k]['aliases'][0] for k in additions)+
+                '. Must these ingredients appear in at least one lunch, or are they stock only (optional to use)? Reply "include them" or "stock only".')
+    slots["questions"] = list(dict.fromkeys(questions))
+    updated["quantity_pending"] = slots
+    if questions:
+        return result("clarification","Your other conditions are retained. "+"; ".join(questions)+"")
+    request = {"days":slots["days"],"inventory":entries,"targets":slots["targets"],"require_meat":slots["require_meat"],
+               "excluded":slots["excluded"],"allow_portion_adjustment":slots["allow_portion_adjustment"]}
+    request.update(slots.get("catalog_options",{}))
+    try:
+        request = validate_request(request,catalog)
+    except ValueError:
+        return result('clarification','Check ingredient identities, nonnegative g/kg amounts, exclusions and nutrient bounds. Your saved plan is retained.')
+    plan = plan_quantified(catalog,request)
+    if plan["status"]!="estimated":
+        return result('infeasible',plan['message']+' Required ingredients: '+', '.join(request.get('required_ingredients',[]))+
+                      '. Protein filters: '+', '.join(request.get('protein_groups',[]))+'. Check exclusions and target bounds. Your saved plan is retained; no conditions were relaxed.')
+    updated["quantity_plan"] = plan
+    updated["quantity_pending"] = None
+    unused=[f for f in plan.get('inventory_feedback',[]) if f['reason']!='used']
+    feedback=' Unused stock: '+ '; '.join(catalog['foods'][f['ingredient']]['aliases'][0]+': '+usage_reason(f) for f in unused)+'.' if unused else ''
+    return result("planned",f"Planned {request['days']} single-person lunches. Input amounts, estimated nutrition, stock reservation and purchases are updated. "
+                  +( "Each lunch meets your confirmed targets." if request["targets"] else "No nutrient targets were set; these are estimates only.")+feedback,True)
+
+
+def _blockers(slots):
+    blockers = slots.get("unsupported_constraints",[])[:]
+    if slots["people"]!=1: blockers.append("Only one person is supported")
+    if slots["meal_type"]!="lunch": blockers.append("Only lunch is supported")
+    if slots["max_minutes"] is not None: blockers.append("Cooking times have not been verified; explicitly withdraw the time cap to proceed")
+    if slots.get("preference_amount"):
+        blockers.append("Desired intake grams are not owned inventory. Confirm stock or explicitly withdraw the desired-amount condition")
+    return blockers
+
+
+def usage_reason(row):
+    return {'zero_stock':'available quantity is zero','no_catalog_recipe':'no recipe in this catalog uses this food',
+            'filtered_out':'no main/selected-side combination passes the current filters and targets',
+            'not_selected':'eligible recipes exist but another combination ranked higher; request inclusion to require its use',
+            'used':'scheduled in the plan'}[row['reason']]

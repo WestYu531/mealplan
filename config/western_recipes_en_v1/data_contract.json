@@ -1,0 +1,18 @@
+{
+  "schema_version": "mealplan-western-data-contract-1",
+  "expected_recipes": 40,
+  "expected_foods": 56,
+  "archive_sha256": {
+    "foundation": "dd414cc9f1a132626bad354ef6655972c78b44aff14f16114dc899708663c579",
+    "sr_legacy": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef"
+  },
+  "checks_do_not_establish": [
+    "live_source_url_availability",
+    "kitchen_validation",
+    "dietitian_review",
+    "complete_nutrition",
+    "cooked_yield",
+    "storage_or_reheating_safety"
+  ],
+  "activation_policy": "Any blocking issue prevents activation; pairing gaps and manual review requirements remain explicit."
+}

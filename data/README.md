@@ -53,3 +53,13 @@ Generated catalogs and user plans remain excluded from Git; the authored source
 specifications and reconstruction scripts are included.
 
 After installing `requirements-data.txt`, run `python scripts/prepare_recipes.py` from the project root. Outputs are written to `data/processed/foodcom/` and excluded from Git. Field meanings, quality flags and limitations are documented in [docs/data-schema.md](../docs/data-schema.md). Lunch candidates are heuristic, not manually verified meals. No exact quantities or per-serving nutrient basis are inferred.
+
+### Milestone 1 data quality
+
+Run `python scripts/check_western_data.py` (or `--overwrite` to refresh reports).
+Reports, validated ingredient dictionary, per-dish pairing gaps and three compiled
+staple components are written to `data/processed/western-quality-v1/`.
+Blocking errors prevent activation of a new Western catalog. Changed previous
+Western catalogs are retained in `data/verified/catalog-archive/` for saved plans.
+See [M1 data foundation](../docs/milestone-1-data-foundation.md) for interpretation.
+These outputs remain excluded from Git; their authored contracts are under config.

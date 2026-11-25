@@ -29,13 +29,22 @@ QUANTITY_PROPERTIES = {
     "target_scope":{"type":["string","null"],"enum":["per_meal","per_day","unspecified",None]},
     "clear_targets":{"type":"boolean"},
     "allow_portion_adjustment":{"type":["boolean","null"]},
+    "protein_groups":{"anyOf":[{"type":"array","items":{"type":"string"},"maxItems":7},{"type":"null"}]},
+    "side_action":{"type":"string","enum":["keep","set","clear"]},
+    "side_recipe_id":{"type":["string","null"]},
+    "required_add":{"type":"array","items":{"type":"string"},"maxItems":20},
+    "required_remove":{"type":"array","items":{"type":"string"},"maxItems":20},
+    "addition_use":{"type":["boolean","null"]},
+    "replacement_groups":{"type":"array","items":{"type":"string"},"maxItems":7},
+    "replacement_ingredients":{"type":"array","items":{"type":"string"},"maxItems":10},
 }
 
 
 def empty_quantity():
     return {"inventory_mode":"keep","items":[],"confirm_requested_basis":False,"require_meat":None,
             "excluded_add":[],"excluded_remove":[],"target_updates":[],"target_scope":None,
-            "clear_targets":False,"allow_portion_adjustment":None}
+            "clear_targets":False,"allow_portion_adjustment":None,"protein_groups":None,"side_action":"keep",
+            "side_recipe_id":None,"required_add":[],"required_remove":[],"addition_use":None,"replacement_groups":[],"replacement_ingredients":[]}
 
 FIELDS = {
     "intent": {"type": "string", "enum": ["plan", "replace", "show", "clarify", "unsupported"]},
@@ -200,11 +209,22 @@ def validate_quantity(value):
         raise ValueError("Invalid quantity mode or target scope")
     for key in ["confirm_requested_basis","clear_targets"]:
         if type(value[key]) is not bool: raise ValueError("Invalid quantity boolean")
-    for key in ["require_meat","allow_portion_adjustment"]:
+    for key in ["require_meat","allow_portion_adjustment","addition_use"]:
         if value[key] is not None and type(value[key]) is not bool: raise ValueError("Invalid nullable quantity boolean")
-    for key in ["excluded_add","excluded_remove"]:
-        if not isinstance(value[key],list) or len(value[key])>20 or any(not isinstance(x,str) or not x.strip() or len(x)>150 for x in value[key]):
+    for key in ["excluded_add","excluded_remove","required_add","required_remove","replacement_ingredients"]:
+        if not isinstance(value[key],list) or len(value[key])>(10 if key=='replacement_ingredients' else 20) or any(not isinstance(x,str) or not x.strip() or len(x)>150 for x in value[key]):
             raise ValueError("Invalid quantity exclusion")
+    if not isinstance(value['replacement_groups'],list) or len(value['replacement_groups'])>7 or any(g not in ['chicken','pork','beef','lamb','duck','fish','shrimp'] for g in value['replacement_groups']):
+        raise ValueError('Invalid replacement protein groups')
+    groups = value['protein_groups']
+    if groups is not None and (not isinstance(groups,list) or len(groups)>7 or any(g not in ['chicken','pork','beef','lamb','duck','fish','shrimp'] for g in groups)):
+        raise ValueError('Invalid protein groups')
+    if value['side_action'] not in ['keep','set','clear'] or value['side_action']=='set' and not value['side_recipe_id']:
+        raise ValueError('Invalid side action')
+    if value['side_recipe_id'] is not None and (not isinstance(value['side_recipe_id'],str) or len(value['side_recipe_id'])>160):
+        raise ValueError('Invalid side identity')
+    if value['side_action'] != 'set' and value['side_recipe_id'] is not None:
+        raise ValueError('Side identity must accompany an explicit set action')
     if not isinstance(value["items"],list) or len(value["items"])>20: raise ValueError("Invalid quantity items")
     for item in value["items"]:
         if not isinstance(item,dict) or set(item)!={"ingredient","operation","quantity","unit","state","basis_confirmed","replaces"}:
@@ -283,11 +303,19 @@ class GeminiIntentParser:
         from google import genai
         from google.genai import types
         context=context_for_model(state)
+        system_prompt=SYSTEM_PROMPT
         if (self.root / "data/verified/quantified_catalog.json").exists() or (self.root / "data/verified/western_catalog.json").exists():
             from .quantified import load_active_catalog
             try:
                 catalog=load_active_catalog(self.root, state.get("quantity_plan"))
-                context["quantity_food_catalog"]=[{"id":key,"label":food["label"],"aliases":food["aliases"],"state":food["state"]} for key,food in catalog["foods"].items()]
+                if catalog.get('language')=='en' and not state.get('legacy_requested') and (state.get('conversation_family')=='western_en_v2' or state.get('active_mode')=='quantified' or not state.get('plan') and not state.get('pending')):
+                    from .western_prompt import WESTERN_SYSTEM_PROMPT
+                    from .western_conversation import LEXICON
+                    system_prompt=WESTERN_SYSTEM_PROMPT
+                    context['ingredient_clarifications']=LEXICON['categories']
+                    context['side_options']=[{'id':r['id'],'title':r['title']} for r in catalog['recipes'] if r['role']=='vegetable_side']
+                from .western_conversation import LEXICON
+                context["quantity_food_catalog"]=[{"id":key,"label":food["label"],"aliases":(LEXICON["foods"][key]["aliases"] if catalog.get("language")=="en" else food["aliases"]),"state":food["state"]} for key,food in catalog["foods"].items()]
             except (OSError,ValueError,KeyError,TypeError):
                 context["quantity_catalog_unavailable"]=True
         # ADC is obtained by the SDK; credential contents are never read or logged.
@@ -297,7 +325,7 @@ class GeminiIntentParser:
             response = client.models.generate_content(
                 model=self.model,
                 contents=json.dumps({"context": context, "user_message": text}, ensure_ascii=False),
-                config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, temperature=0,
+                config=types.GenerateContentConfig(system_instruction=system_prompt, temperature=0,
                     max_output_tokens=4096, response_mime_type="application/json",
                     thinking_config=types.ThinkingConfig(thinking_level="LOW"),
                     response_json_schema=wire_schema(INTENT_SCHEMA)),

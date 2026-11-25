@@ -139,7 +139,17 @@ def assemble_plan(candidates, ingredients, aliases, days=3, max_minutes=None):
 def plan_lunches(connection, ingredients, aliases, days=3, max_minutes=None):
     validate_request(days, max_minutes)
     retrieved = search(connection, ingredients, aliases, limit=50, max_minutes=max_minutes)
-    plan = assemble_plan(retrieved["results"], retrieved["query_ingredients"], aliases, days, max_minutes)
+    # Keep broad-query matches while giving every substantive stock type a
+    # retrieval opportunity; a newly added food cannot be crowded out by top-50.
+    candidates={r['recipe_id']:r for r in retrieved['results']}
+    coverage={}
+    for ingredient in sorted(substantive_types(set(retrieved['query_ingredients']))):
+        individual=search(connection,[ingredient],aliases,limit=10,max_minutes=max_minutes)
+        coverage[ingredient]=len(individual['results'])
+        for record in individual['results']: candidates.setdefault(record['recipe_id'],record)
+    plan = assemble_plan(list(candidates.values()), retrieved["query_ingredients"], aliases, days, max_minutes)
+    plan['retrieval_strategy']='broad-plus-per-ingredient-1'
+    plan['ingredient_candidate_coverage']=coverage
     plan["unrecognized_ingredients"] = retrieved["unrecognized_ingredients"]
     plan["retrieval_limit"] = 50
     return plan
