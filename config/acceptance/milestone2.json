@@ -1,0 +1,74 @@
+{
+  "schema_version": "mealplan-milestone-acceptance-1",
+  "milestone": "M2",
+  "scope": "English Western chat, one person, 1-3 lunches, current catalog and supported weighing forms",
+  "not_an_independent_nlp_accuracy_benchmark": true,
+  "requirements": [
+    {
+      "id": "M2-1",
+      "requirement": "English interface and complete chat entry without the legacy index",
+      "tests": [
+        "test_western_chat_ui.WesternChatUITests.test_default_chat_demo_swap_and_restore_use_no_index_or_model",
+        "test_western_chat.WesternChatTests.test_fresh_service_routes_to_western_without_an_index_and_persists_pending"
+      ]
+    },
+    {
+      "id": "M2-2",
+      "requirement": "Separate preferences from stock; clarify identities, quantities, units and weighing forms",
+      "tests": [
+        "test_western_chat.WesternChatTests.test_generic_meats_require_exact_forms_without_losing_original_amounts",
+        "test_western_chat.WesternChatTests.test_piece_then_identity_then_grams_then_inclusion_are_separate",
+        "test_western_chat.WesternChatTests.test_desired_amount_is_not_stock_and_unsupported_conditions_persist",
+        "test_m2_completion.M2CompletionTests.test_casual_preference_stays_pending_and_never_becomes_owned_stock",
+        "test_m2_completion.M2CompletionTests.test_cooked_weight_remains_blocked_after_an_unrelated_yes"
+      ]
+    },
+    {
+      "id": "M2-3",
+      "requirement": "Partial edits retain stock, days, nutrient bounds and prior conditions",
+      "tests": [
+        "test_western_chat.WesternChatTests.test_many_added_foods_are_confirmed_and_actually_included",
+        "test_western_chat.WesternChatTests.test_add_and_set_amounts_keep_stock_targets_and_side",
+        "test_m2_completion.M2CompletionTests.test_replacing_full_inventory_does_not_treat_existing_food_as_new",
+        "test_m2_completion.M2CompletionTests.test_view_request_with_an_explicit_day_edit_does_not_ignore_that_edit"
+      ]
+    },
+    {
+      "id": "M2-4",
+      "requirement": "Protein categories, sides and all supported per-lunch nutrient bounds can be selected, clarified and cleared",
+      "tests": [
+        "test_m2_completion.M2CompletionTests.test_all_macro_bounds_groups_and_side_can_be_edited_then_cleared",
+        "test_m2_completion.M2CompletionTests.test_target_scope_and_units_require_confirmation_before_application",
+        "test_western_chat_ui.WesternChatUITests.test_switching_back_to_form_keeps_confirmed_macro_bounds"
+      ]
+    },
+    {
+      "id": "M2-5",
+      "requirement": "Day swaps retain targets across questions and complete combined edits without a repeated request",
+      "tests": [
+        "test_m2_completion.M2CompletionTests.test_group_is_retained_when_user_only_supplies_missing_day",
+        "test_m2_completion.M2CompletionTests.test_replacement_identity_clarification_preserves_day_and_other_days",
+        "test_m2_completion.M2CompletionTests.test_combined_inventory_change_and_swap_execute_once_without_repetition",
+        "test_m2_completion.M2CompletionTests.test_combined_action_waits_for_stock_then_finishes_saved_swap",
+        "test_western_chat_ui.WesternChatUITests.test_pending_day_swap_survives_page_reload_and_finishes_after_answer",
+        "test_western_chat_ui.WesternChatUITests.test_queued_swap_is_shown_and_completes_after_stock_clarification"
+      ]
+    },
+    {
+      "id": "M2-6",
+      "requirement": "Explain conflicts, preserve the confirmed menu, allow cancellation and recover saved progress",
+      "tests": [
+        "test_m2_completion.M2CompletionTests.test_invalid_nutrient_range_names_the_conflict_and_keeps_saved_menu",
+        "test_m2_completion.M2CompletionTests.test_required_excluded_conflict_identifies_the_food",
+        "test_m2_completion.M2CompletionTests.test_clarification_reply_also_retains_new_unsupported_constraints",
+        "test_m2_completion.M2CompletionTests.test_failed_combined_action_keeps_old_stock_and_menu_until_adjusted",
+        "test_m2_completion.M2CompletionTests.test_pending_combined_action_survives_session_restore_and_backend_change",
+        "test_m2_completion.M2CompletionTests.test_cancelling_discards_only_pending_changes_not_confirmed_constraints",
+        "test_western_chat_ui.WesternChatUITests.test_cancel_pending_button_is_model_free_and_restores_usable_menu",
+        "test_western_chat_ui.WesternChatUITests.test_malformed_model_reply_keeps_state_and_does_not_retry_on_rerender",
+        "test_western_chat_ui.WesternChatUITests.test_new_chat_clears_the_previous_form_plan_pointer_but_keeps_saved_files",
+        "test_m2_completion.M2CompletionTests.test_cancel_with_redundant_drop_unsupported_does_not_replan"
+      ]
+    }
+  ]
+}

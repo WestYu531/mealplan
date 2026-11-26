@@ -128,5 +128,54 @@ class WesternChatUITests(unittest.TestCase):
         self.assertEqual([e.message for e in app.exception],[])
         self.assertEqual(app.session_state['q_plan']['request']['targets'],before)
 
+    def test_cancel_pending_button_is_model_free_and_restores_usable_menu(self):
+        app=self.app();old=self.demo(app)
+        self.send(app,'I also found spinach.',intent({'inventory_mode':'patch','items':[item('spinach')]}))
+        calls=self.model.call_count
+        app.button(key='western_cancel_pending').click().run()
+        self.assertEqual([e.message for e in app.exception],[])
+        self.assertEqual(self.model.call_count,calls)
+        self.assertEqual(app.session_state['meal_state']['quantity_plan'],old)
+        self.assertIsNone(app.session_state['meal_state']['quantity_pending'])
+        self.assertFalse(app.button(key='chatq_replace_2').disabled)
+        self.assertTrue(any('cancelled' in value.value for value in app.success))
+
+    def test_pending_day_swap_survives_page_reload_and_finishes_after_answer(self):
+        app=self.app();old=self.demo(app)
+        self.send(app,'Replace a lunch with fish.',intent({'replacement_groups':['fish']},action='replace'))
+        session=app.query_params['session']
+        restored=self.app({'session':session})
+        self.assertEqual(restored.session_state['meal_state']['quantity_pending']['replacement_groups'],['fish'])
+        self.send(restored,'Day two.',intent(action='replace',replace_day=2))
+        revised=restored.session_state['meal_state']['quantity_plan']
+        self.assertTrue(any(key in revised['meals'][1]['ingredients_g'] for key in ['cod','salmon']))
+        self.assertEqual(revised['meals'][0]['recipe_id'],old['meals'][0]['recipe_id'])
+
+    def test_queued_swap_is_shown_and_completes_after_stock_clarification(self):
+        app=self.app();old=self.demo(app)
+        self.send(app,'I also have spinach; swap day two with fish.',intent({'inventory_mode':'patch','items':[item('spinach')],'replacement_groups':['fish']},action='replace',replace_day=2))
+        self.assertEqual(app.session_state['meal_state']['quantity_pending']['queued_swap']['day'],2)
+        self.assertTrue(app.button(key='chatq_replace_2').disabled)
+        self.send(app,'200 g raw edible spinach, optional.',intent({'inventory_mode':'patch','addition_use':False,'items':[item('spinach','200','g','raw',True)]}))
+        revised=app.session_state['meal_state']['quantity_plan']
+        self.assertTrue(any(key in revised['meals'][1]['ingredients_g'] for key in ['cod','salmon']))
+        self.assertEqual(revised['meals'][0]['recipe_id'],old['meals'][0]['recipe_id'])
+        self.assertIsNone(app.session_state['meal_state']['quantity_pending'])
+
+    def test_new_chat_clears_the_previous_form_plan_pointer_but_keeps_saved_files(self):
+        app=self.app();self.demo(app)
+        previous=copy.deepcopy(app.session_state['meal_state'])
+        saved=Path(previous['quantity_plan_path'])
+        self.assertTrue(saved.is_file())
+        app.button(key='new_western_session').click().run()
+        self.assertEqual([e.message for e in app.exception],[])
+        self.assertIsNone(app.session_state['meal_state']['quantity_plan'])
+        self.assertNotIn('qplan',app.query_params)
+        self.assertTrue(saved.is_file())
+        app.radio(key='planning_workspace').set_value('份量与营养（试用）').run()
+        self.assertEqual([e.message for e in app.exception],[])
+        self.assertNotIn('q_plan',app.session_state)
+        self.model.assert_not_called()
+
 
 if __name__=='__main__': unittest.main()

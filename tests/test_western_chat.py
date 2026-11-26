@@ -90,9 +90,11 @@ class WesternChatTests(unittest.TestCase):
         first=self.turn(state,intent({'inventory_mode':'patch','items':[item('farmed Atlantic salmon','200','g','raw',True)]}))
         second=self.turn(first['state'],intent({'addition_use':True}))
         self.assertEqual(second['status'],'infeasible');self.assertEqual(second['state']['quantity_plan'],state['quantity_plan'])
-        self.assertIn('Protein filters',second['message'])
+        self.assertIn('allowed protein groups',second['message'])
         swap=self.turn(second['state'],intent(action='replace',replace_day=1))
-        self.assertEqual(swap['status'],'clarification')
+        self.assertEqual(swap['status'],'infeasible')
+        self.assertEqual(swap['state']['quantity_plan'],state['quantity_plan'])
+        self.assertEqual(swap['state']['quantity_pending']['queued_swap']['day'],1)
         fixed=self.turn(second['state'],intent({'protein_groups':[]}))
         self.assertEqual(fixed['status'],'planned');self.assertIn('salmon',fixed['state']['quantity_plan']['request']['required_ingredients'])
 

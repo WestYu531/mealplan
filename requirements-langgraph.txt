@@ -1,0 +1,3 @@
+# Optional graph runtime; original requirements remain usable for rollback.
+-r requirements-ui.txt
+langgraph==1.2.24

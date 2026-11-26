@@ -8,6 +8,8 @@ from .quantified import (food_id, grams, number, plan_quantified, replace_quanti
                          text_number, validate_request)
 from .quantity_conversation import _slots, MEAT_REQUIREMENTS
 from .western_data_quality import classify_ingredient
+from .western_pending import queue_swap, swap_questions, retain_current_mains, apply_queued_swap
+from .western_validation import target_questions, explain_conflict
 
 LEXICON = json.loads((Path(__file__).resolve().parents[2]/'config/western_recipes_en_v1/ingredient_lexicon.json').read_text())
 
@@ -63,6 +65,21 @@ def handle_western_intent(state, intent, catalog):
     updated = copy.deepcopy(state)
     updated["active_mode"] = "quantified"
     q = copy.deepcopy(intent["quantity"] or empty_quantity())
+    if q['cancel_pending']:
+        clean=copy.deepcopy(state)
+        had_pending=bool(clean.get('quantity_pending'))
+        clean['quantity_pending']=None
+        q['cancel_pending']=False
+        other_fields=any(intent[k] is not None for k in ['ingredients','ingredient_categories','days','replace_day','people','meal_type','max_minutes','ingredient_context'])
+        if q!=empty_quantity() or other_fields or intent['intent'] in ['replace','show'] or intent['clear_time_limit'] or intent['unsupported_constraints']:
+            followup=copy.deepcopy(intent)
+            followup['quantity']=q
+            outcome=handle_western_intent(clean,followup,catalog)
+            outcome['message']='Previous pending edits were cancelled. '+outcome['message']
+            return outcome
+        clean.update(active_mode='quantified',conversation_family='western_en_v2',language='en')
+        return {'status':'cancelled','message':('Pending edits and queued swaps were cancelled. The saved menu, stock and confirmed conditions are unchanged.' if had_pending else 'There are no pending edits. The saved menu and confirmed conditions are unchanged.'),
+                'state':clean,'plan_changed':False,'quantity_changed':False,'change':None}
     slots = _slots(state,catalog)
     updated.update(conversation_family='western_en_v2',language='en')
     slots.setdefault('new_inventory_ids',[])
@@ -72,16 +89,29 @@ def handle_western_intent(state, intent, catalog):
         q['items']=[{'ingredient':name,'operation':'set','quantity':None,'unit':None,'state':None,'basis_confirmed':False,'replaces':None}
                     for name in [*(intent['ingredients'] or []),*(intent['ingredient_categories'] or [])]]
     _settings(slots,q,catalog)
+    preference_resolved=bool(q['required_add'] or q['required_remove'] or q['protein_groups'] is not None or q['side_action']!='keep')
+    if preference_resolved:
+        slots.pop('preference_pending',None)
+    elif intent['ingredient_context']=='preference' and (intent['ingredients'] or intent['ingredient_categories']) and not q['items']:
+        slots['preference_pending']={'names':[*(intent['ingredients'] or []),*(intent['ingredient_categories'] or [])],
+            'question':intent['question'] or 'Should these desired foods appear at least once, or should they restrict every main dish? Desired foods are not owned inventory.'}
+    has_slot_edits=(q!=empty_quantity() or any(intent[k] is not None for k in ['days','replace_day','people','meal_type','max_minutes'])
+                    or intent['clear_time_limit'] or intent['drop_unsupported_constraints'] or bool(intent['unsupported_constraints']))
 
     def result(status,message,changed=False,change=None):
         return {"status":status,"message":message,"state":updated,"plan_changed":False,
                 "quantity_changed":changed,"change":change}
 
-    if intent["intent"] == "show" and intent["quantity"] is None and not intent["unsupported_constraints"]:
+    if intent["intent"] == "show" and not has_slot_edits:
         return result("shown" if state.get("quantity_plan") else "clarification",
                       "Here is your current lunch plan, input nutrition and shopping quantities." if state.get("quantity_plan") else "No lunch plan yet. Tell me your inventory amounts and lunch days.")
-    if intent["intent"] == "clarify" and intent["quantity"] is None and intent["days"] is None and not q["items"]:
-        return result("clarification",intent["question"] or "Tell me an inventory amount in g/kg or which lunch you want to edit.")
+    if intent["intent"] == "clarify" and not has_slot_edits:
+        question=intent['question'] or 'Tell me an inventory amount in g/kg or which lunch you want to edit.'
+        if slots.get('preference_pending'):
+            slots['questions']=[slots['preference_pending']['question']]
+            updated['quantity_pending']=slots
+            question=slots['questions'][0]
+        return result('clarification',question)
 
     if intent["drop_unsupported_constraints"]:
         slots["unsupported_constraints"] = []
@@ -106,19 +136,21 @@ def handle_western_intent(state, intent, catalog):
                or q["excluded_add"] or q["excluded_remove"] or q["allow_portion_adjustment"] is not None
                or intent["days"] is not None or intent["max_minutes"] is not None
                or q['protein_groups'] is not None or q['side_action']!='keep' or q['required_add'] or q['required_remove'] or q['addition_use'] is not None)
+    # Keep mixed edits and their requested swap together across clarification turns.
+    if slots.get('queued_swap') or intent['intent']=='replace' and (changes or state.get('quantity_pending') and slots.get('action')!='replace'):
+        queue_swap(slots,intent,q)
+        intent=copy.deepcopy(intent)
+        intent['intent']='plan'
     if intent["intent"] == "replace":
+        # Store the target before asking which day; a short day answer must not
+        # discard an already-requested fish group or ingredient.
+        if q['replacement_groups']: slots['replacement_groups']=q['replacement_groups'][:]
+        if q['replacement_ingredients']: slots['replacement_ingredients']=q['replacement_ingredients'][:]
         if not state.get("quantity_plan"):
+            slots.update(action='replace',replace_day=intent['replace_day'])
+            slots['questions']=['Please create and confirm a lunch plan before requesting a day swap.']
             updated["quantity_pending"] = slots
-            return result("clarification","Please finish confirming the inventory and weighing form before swapping a lunch.")
-        if changes:
-            edit_intent=copy.deepcopy(intent)
-            edit_intent['intent']='plan'
-            edit_intent['quantity']=q
-            edit_intent['quantity']['replacement_groups']=[]
-            edit_intent['quantity']['replacement_ingredients']=[]
-            outcome=handle_western_intent(state,edit_intent,catalog)
-            outcome['message']='Inventory/condition edits are handled first; the day swap has not been applied. Repeat the full swap request after confirming these edits. '+outcome['message']
-            return outcome
+            return result("clarification",slots['questions'][0])
         if state.get('quantity_pending') and slots.get('action')!='replace':
             return result('clarification','Finish the pending questions before swapping a day. Your previous menu is retained.')
         day = intent["replace_day"] if intent["replace_day"] is not None else slots.get("replace_day")
@@ -129,7 +161,8 @@ def handle_western_intent(state, intent, catalog):
             return result("unsupported","Cannot swap yet: "+"; ".join(blockers)+". Your saved plan is retained.")
         if day is None or not any(meal["day"]==day for meal in state["quantity_plan"]["meals"]):
             updated["quantity_pending"] = slots
-            return result("clarification","Which existing lunch day should I replace?")
+            slots['questions']=['Which existing lunch day should I replace? Your requested replacement conditions are retained.']
+            return result("clarification",slots['questions'][0])
         if q['replacement_groups']: slots['replacement_groups']=q['replacement_groups']
         if q['replacement_ingredients']: slots['replacement_ingredients']=q['replacement_ingredients']
         required=[]
@@ -170,6 +203,7 @@ def handle_western_intent(state, intent, catalog):
     if intent["ingredient_context"]=="preference" and q["items"]:
         slots["inventory_confirmed"] = False
         slots["preference_amount"]=True
+    confirmed_stock={i['ingredient'] for i in (state.get('quantity_plan') or {}).get('request',{}).get('inventory',[])}
     by_name = {item["ingredient"]:copy.deepcopy(item) for item in slots["items"]}
     for edit in q["items"]:
         key,identity_question = _mention(edit['ingredient'],catalog,slots)
@@ -198,7 +232,7 @@ def handle_western_intent(state, intent, catalog):
         item = copy.deepcopy(previous)
         if identity_question: item['identity_question']=identity_question
         else: item.pop('identity_question',None)
-        if is_new and state.get('quantity_plan') and key not in slots['new_inventory_ids']:
+        if is_new and state.get('quantity_plan') and key not in confirmed_stock and key not in slots['new_inventory_ids']:
             slots['new_inventory_ids'].append(key)
         if edit["quantity"] is not None:
             if edit["operation"]=="add":
@@ -262,9 +296,12 @@ def handle_western_intent(state, intent, catalog):
         slots["questions"] = blockers
         updated["quantity_pending"] = slots
         return result("unsupported","Cannot apply these conditions yet: "+"; ".join(blockers)+". Your saved plan is retained. Please explicitly adjust or withdraw these conditions.")
-    questions, basis = _requirements(slots,catalog), []
+    questions, basis = _requirements(slots,catalog)+target_questions(slots["targets"]), []
+    if slots.get('preference_pending'):
+        questions.append(slots['preference_pending']['question'])
     if q['replacement_groups'] or q['replacement_ingredients']:
-        questions.append('Specify which day to replace; a replacement condition is not a whole-plan edit.')
+        queue_swap(slots,intent,q)
+    questions.extend(swap_questions(slots,catalog,_mention))
     if slots["days"] is None or not 1<=slots["days"]<=3:
         questions.append("How many single-person lunches? Currently 1–3 days are supported.")
     if not slots["inventory_confirmed"]:
@@ -330,10 +367,23 @@ def handle_western_intent(state, intent, catalog):
         request = validate_request(request,catalog)
     except ValueError:
         return result('clarification','Check ingredient identities, nonnegative g/kg amounts, exclusions and nutrient bounds. Your saved plan is retained.')
-    plan = plan_quantified(catalog,request)
+    retained=retain_current_mains(state.get('quantity_plan'),request,catalog) if slots.get('queued_swap') else None
+    plan = retained if retained is not None else plan_quantified(catalog,request)
     if plan["status"]!="estimated":
-        return result('infeasible',plan['message']+' Required ingredients: '+', '.join(request.get('required_ingredients',[]))+
-                      '. Protein filters: '+', '.join(request.get('protein_groups',[]))+'. Check exclusions and target bounds. Your saved plan is retained; no conditions were relaxed.')
+        message=explain_conflict(request,catalog)+' Your saved plan is retained; no conditions were relaxed.'
+        slots['questions']=[message]
+        return result('infeasible',message)
+    if slots.get('queued_swap'):
+        outcome=apply_queued_swap(plan,slots,catalog,_mention)
+        if outcome['status']!='replaced':
+            message=outcome['message']+' The combined edits and swap remain pending; the saved menu and stock are unchanged. Adjust the requested swap or cancel pending edits.'
+            slots['questions']=[message]
+            return result('no_alternative',message)
+        updated['quantity_plan']=outcome['plan']
+        updated['quantity_pending']=None
+        day=outcome['change']['day']
+        message=(f'Updated the confirmed conditions and replaced day {day}. Other main dishes are unchanged; nutrition, stock and purchases were recalculated.' if retained is not None else f'Replanned for the updated conditions and then replaced day {day}. Nutrition, stock and purchases were recalculated.')
+        return result('replaced',message,True,outcome['change'])
     updated["quantity_plan"] = plan
     updated["quantity_pending"] = None
     unused=[f for f in plan.get('inventory_feedback',[]) if f['reason']!='used']

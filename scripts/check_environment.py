@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = [
     'pip', 'streamlit', 'pandas', 'pyarrow', 'numpy', 'requests',
     'python-dotenv', 'pydantic', 'scikit-learn', 'faiss-cpu',
-    'sentence-transformers', 'google-genai', 'google-auth',
+    'sentence-transformers', 'google-genai', 'google-auth', 'langgraph', 'langchain-core',
 ]
 
 

@@ -8,6 +8,7 @@ import argparse
 import copy
 from datetime import datetime
 import json
+import time
 from pathlib import Path
 import sys
 import tempfile
@@ -17,7 +18,7 @@ sys.path.insert(0,str(ROOT/'src'))
 from meal_agent.conversation import new_state
 from meal_agent.intent import GeminiIntentParser
 from meal_agent.quantified import load_active_catalog,validate_plan
-from meal_agent.service import execute_turn
+from meal_agent.service import execute_turn, resolve_workflow
 
 CASES=[
  ('I have 500 g of beef and 400 g of lamb. Plan three lunches.','clarification'),
@@ -41,9 +42,11 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--live',action='store_true',help='Make up to nine Google model calls; may incur usage charges')
     parser.add_argument('--language',choices=['en','zh'],default='en')
+    parser.add_argument('--workflow',choices=['auto','legacy','langgraph'])
     args=parser.parse_args()
     cases=CASES if args.language=='en' else CHINESE_CASES
     if not args.live: parser.error('Use --live to explicitly run this model smoke test; unit tests do not use a model')
+    workflow=resolve_workflow(ROOT,args.workflow)
     catalog=load_active_catalog(ROOT)
     llm=GeminiIntentParser(ROOT)
     results=[]
@@ -55,14 +58,17 @@ def main():
             row={'step':index,'query':text,'expected_status':expected}
             try:
                 before=copy.deepcopy(state)
+                started=time.perf_counter()
                 class Recorder:
                     def parse(self,text,state):
                         parsed,usage=llm.parse(text,state)
                         row['parsed_intent']=parsed
                         return parsed,usage
-                outcome=execute_turn(text,state,Recorder(),None,{},root,root/'data/processed/sessions/live-smoke.json')
+                outcome=execute_turn(text,state,Recorder(),None,{},root,root/'data/processed/sessions/live-smoke.json',workflow=workflow)
                 state=outcome['state'];plan=state.get('quantity_plan')
-                row.update(status=outcome['status'],message=outcome['message'],usage=outcome['usage'])
+                row.update(status=outcome['status'],message=outcome['message'],usage=outcome['usage'],workflow=outcome['workflow_engine'],nodes=outcome['workflow_trace'],elapsed_seconds=round(time.perf_counter()-started,3))
+                assert outcome['workflow_engine']==workflow
+                if workflow=='langgraph': assert outcome['workflow_trace'].count('parse_intent')==1
                 assert outcome['status']==expected,'Unexpected workflow outcome'
                 if plan: validate_plan(plan,catalog)
                 if args.language=='zh':
@@ -87,7 +93,7 @@ def main():
             if not row['passed']: break
     folder=ROOT/'data/processed/evaluation'/('western-chat-'+args.language+'-'+datetime.now().strftime('%Y%m%d-%H%M%S'))
     folder.mkdir(parents=True,exist_ok=False)
-    report={'kind':'authored_live_multiturn_smoke_not_accuracy_benchmark','model':llm.model,
+    report={'kind':'authored_live_multiturn_smoke_not_accuracy_benchmark','model':llm.model,'workflow':workflow,
             'catalog_sha256':catalog['catalog_sha256'],'passed':len(results)==len(cases) and all(r['passed'] for r in results),'results':results}
     (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps({'passed':report['passed'],'report':str(folder/'report.json')}))

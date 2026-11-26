@@ -10,6 +10,21 @@ CS 6120 Natural Language Processing 四人课程项目。
 
 这是带来源、明确标注的项目改编配方，尚未经过厨房实测或营养师审核。新对话、数量规划表单和西餐结果为英文；支持中文输入。旧版兼容界面仍保留中文，五天集中备餐尚未完成。
 
+## LangGraph 流程与回退
+
+已增加可切换的 LangGraph 编排，继续复用现有 Gemini 接口、规划规则和计算函数。默认 `auto`：当前 Python 环境安装了 LangGraph 就使用图流程，否则使用原实现。当前独立环境 `.venv-langgraph` 已安装图运行时，原 `.venv` 保留供回退。
+
+```bash
+# 使用新的独立环境启动 LangGraph 网页
+python scripts/start_web.py --workflow langgraph
+# 停止上述服务器后，切回原环境和流程
+python scripts/start_web.py --workflow legacy
+```
+
+新克隆的项目需先创建 `.venv-langgraph`，运行该环境的 `python -m pip install -r requirements-langgraph-lock.txt`，再完成数据与 Google 配置。`python scripts/check_workflow.py` 可查看当前解释器选择的流程；要检查图环境，用 `.venv-langgraph/bin/python scripts/check_workflow.py`。
+
+回退基线是 GitHub 提交 `850c806`，会话仍使用原 JSON 格式，切换流程不要求清空库存或重建菜谱。此次接入未启用 LangGraph 的中途检查点重放或新的自动模型循环。安装、流程图、验证和完整回退说明见 [LangGraph 接入说明](docs/langgraph-integration.md)。
+
 ## 启动英文西餐演示
 
 从 GitHub 克隆后需要自行重建本地数据。先准备 [数据说明](data/README.md) 中的 Foundation Foods 2026-10 ZIP，保存为 `data/raw/diet-data-check/usda_sample.zip`，然后运行：
@@ -40,9 +55,13 @@ python -m streamlit run app.py
 
 当前 34 道主菜中，24 道缺主食组件、9 道未达到项目的蔬菜组件阈值。搭配缺口已标注，但主食自动搭配留待后续实现。词典已用于新西餐对话的食材分类与追问，旧版兼容对话仍使用原有处理方式。详见 [Milestone 1 数据说明](docs/milestone-1-data-foundation.md)。
 
-## Milestone 2：英文多轮对话
+## Milestone 2：英文多轮对话（已完成验收）
 
 新对话与表单共用 40 道西餐。追加库存会保留原条件，先确认具体食材、重量口径及是否必须安排；明确要求使用的食材会接受整份菜单的约束检查。未用食材会显示候选覆盖与原因，不会因为共享前 50 条检索结果而默默消失。支持修改库存、天数、每餐营养目标、蛋白质类别、配菜及指定某天的主菜。
+
+换菜条件现在会跨轮保留：先说“换成鱼”、再说“第二天”，不会丢失鱼类要求；同一句追加库存并换菜会在补齐信息后自动续办。聊天及按钮都可取消待确认修改，原菜单和已确认条件保留。冲突提示会指出具体目标或食材。
+
+运行 `.venv-langgraph/bin/python scripts/evaluate_m2_acceptance.py` 可验收 M2 六项要求；检查不得跳过必需案例。 六项共 30 个定向检查已通过，完整回归测试 228 项通过；新增英文 12 步、中文 5 步真实模型验收已分次完成。结果及复测过程见 [M2 验收记录](docs/milestone-2-acceptance.md)。自动主食搭配、五天备餐和独立对照实验属于后续里程碑。
 
 旧对话可点击 **Continue in Western planner** 迁移食材名称和条件，原会话保留。详见 [M2 英文对话说明](docs/milestone-2-western-chat.md)。
 

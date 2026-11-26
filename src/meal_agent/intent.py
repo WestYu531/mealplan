@@ -28,6 +28,7 @@ QUANTITY_PROPERTIES = {
         "unit":{"type":["string","null"]}})},
     "target_scope":{"type":["string","null"],"enum":["per_meal","per_day","unspecified",None]},
     "clear_targets":{"type":"boolean"},
+    "cancel_pending":{"type":"boolean"},
     "allow_portion_adjustment":{"type":["boolean","null"]},
     "protein_groups":{"anyOf":[{"type":"array","items":{"type":"string"},"maxItems":7},{"type":"null"}]},
     "side_action":{"type":"string","enum":["keep","set","clear"]},
@@ -43,7 +44,7 @@ QUANTITY_PROPERTIES = {
 def empty_quantity():
     return {"inventory_mode":"keep","items":[],"confirm_requested_basis":False,"require_meat":None,
             "excluded_add":[],"excluded_remove":[],"target_updates":[],"target_scope":None,
-            "clear_targets":False,"allow_portion_adjustment":None,"protein_groups":None,"side_action":"keep",
+            "clear_targets":False,"cancel_pending":False,"allow_portion_adjustment":None,"protein_groups":None,"side_action":"keep",
             "side_recipe_id":None,"required_add":[],"required_remove":[],"addition_use":None,"replacement_groups":[],"replacement_ingredients":[]}
 
 FIELDS = {
@@ -207,7 +208,7 @@ def validate_quantity(value):
         raise ValueError("Invalid quantity intent structure")
     if value["inventory_mode"] not in ["keep","set","patch","clear"] or value["target_scope"] not in [None,"per_meal","per_day","unspecified"]:
         raise ValueError("Invalid quantity mode or target scope")
-    for key in ["confirm_requested_basis","clear_targets"]:
+    for key in ["confirm_requested_basis","clear_targets","cancel_pending"]:
         if type(value[key]) is not bool: raise ValueError("Invalid quantity boolean")
     for key in ["require_meat","allow_portion_adjustment","addition_use"]:
         if value[key] is not None and type(value[key]) is not bool: raise ValueError("Invalid nullable quantity boolean")

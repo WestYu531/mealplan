@@ -60,7 +60,7 @@ def handle_quantity_intent(state, intent, catalog):
         from .western_conversation import handle_western_intent
         return handle_western_intent(state,intent,catalog)
     qnew = intent['quantity']
-    if qnew and (qnew['protein_groups'] is not None or qnew['side_action']!='keep' or qnew['required_add'] or qnew['required_remove'] or qnew['addition_use'] is not None or qnew['replacement_groups'] or qnew['replacement_ingredients']):
+    if qnew and (qnew['protein_groups'] is not None or qnew['side_action']!='keep' or qnew['required_add'] or qnew['required_remove'] or qnew['addition_use'] is not None or qnew['replacement_groups'] or qnew['replacement_ingredients'] or qnew['cancel_pending']):
         raise ValueError('These chat controls require the Western catalog. Start a Western conversation; the original plan is retained.')
     updated = copy.deepcopy(state)
     updated["active_mode"] = "quantified"

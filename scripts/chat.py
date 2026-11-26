@@ -24,13 +24,13 @@ def process_turn(text, state, parser, connection, aliases, session_path):
         if next_state.get("active_mode")=="quantified" and next_state.get("quantity_plan"):
             from meal_agent.quantified import load_active_catalog,render_quantified
             print(render_quantified(next_state["quantity_plan"],load_active_catalog(ROOT,next_state["quantity_plan"])))
-            print("计划文件："+next_state.get("quantity_plan_path",""))
+            print("Plan files: "+next_state.get("quantity_plan_path",""))
         else:
             print(render_plan(next_state["plan"]))
             if next_state["plan_path"]:
-                print("计划文件：" + next_state["plan_path"])
+                print("Plan files: " + next_state["plan_path"])
     if outcome["usage"]:
-        print(f"本轮模型 token 用量：{outcome['usage']['total_tokens']}", file=sys.stderr)
+        print(f"Model tokens this turn: {outcome['usage']['total_tokens']}", file=sys.stderr)
     return next_state, outcome["status"]
 
 
@@ -40,9 +40,10 @@ def main():
     parser.add_argument("--message", help="Send one message and exit; reuse session for follow-up")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", args.session):
-        parser.error("session 名称限 1–64 个英文字母、数字、下划线或短横线")
+        parser.error("Use 1–64 letters, digits, underscores or hyphens for a session name.")
     session_path = ROOT / "data/processed/sessions" / (args.session + ".json")
     connection = None
+    western = False
     try:
         aliases = load_aliases(ROOT / "config/ingredient_aliases.json", ROOT / "config/retrieval_aliases.json")
         state = load_session(session_path, aliases)
@@ -77,30 +78,30 @@ def main():
                     if western: reset.update(active_mode='quantified',conversation_family='western_en_v2',language='en')
                     save_session(session_path, reset)
                     state = reset
-                    print("当前会话已清空，已保存的计划文件仍保留。")
+                    print("Conversation reset; previously saved plans are retained.")
                     status = "reset"
                 else:
                     state, status = process_turn(text, state, model, connection, aliases, session_path)
             except (OSError, ValueError, sqlite3.Error) as exc:
-                print("本轮未更新会话：" + str(exc), file=sys.stderr)
+                print("The conversation was not updated. Check the input and configuration; the saved menu is retained." if western else "The conversation was not updated: " + str(exc), file=sys.stderr)
                 if args.message is not None:
                     return 2
             except Exception as exc:
                 # SDK exceptions can contain request internals; do not print them.
-                print(f"本轮未更新会话：模型连接或处理失败（{type(exc).__name__}）。请检查 Google 登录与配置后重试。", file=sys.stderr)
+                print(f"The conversation was not updated: model connection or processing failed ({type(exc).__name__}). Check Google sign-in/configuration and retry.", file=sys.stderr)
                 if args.message is not None:
                     return 2
             else:
                 if args.message is not None:
                     return 3 if status == "no_alternative" else 0
     except ImportError:
-        print("请先安装：python -m pip install -r requirements-chat.txt", file=sys.stderr)
+        print("Install dependencies first: python -m pip install -r requirements-chat.txt", file=sys.stderr)
         return 2
     except (OSError, ValueError, sqlite3.Error) as exc:
-        print("无法开始对话：" + str(exc), file=sys.stderr)
+        print("Unable to start the conversation: " + str(exc), file=sys.stderr)
         return 2
     except KeyboardInterrupt:
-        print("\n已退出，已保存的会话会保留。")
+        print("\nExited; saved conversations are retained.")
     finally:
         if connection is not None:
             connection.close()

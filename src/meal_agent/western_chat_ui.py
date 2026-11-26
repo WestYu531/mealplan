@@ -20,6 +20,9 @@ def fresh_state():
 
 def start(name=None):
     st.query_params['session']=name or 'web-'+uuid.uuid4().hex[:12]
+    st.query_params.pop('qplan',None)
+    for key in list(st.session_state):
+        if key.startswith(('q_','w_')):st.session_state.pop(key,None)
     for key in ['active_session','meal_state','western_notice','last_action_feedback']:
         st.session_state.pop(key,None)
 
@@ -47,6 +50,10 @@ def render_western_chat(root):
             return True
         st.session_state.update(active_session=name,meal_state=state)
     state=st.session_state['meal_state']
+    if state.get('quantity_plan_id'):
+        st.query_params['qplan']=state['quantity_plan_id']
+    elif not state.get('quantity_plan'):
+        st.query_params.pop('qplan',None)
     if state.get('conversation_family')!='western_en_v2':
         st.info('This is a saved legacy conversation. Its original workflow is retained. You can start a Western conversation using these ingredient names and conditions; exact food forms and weights will need confirmation.')
         if st.button('Continue in Western planner',key='migrate_western'):
@@ -92,7 +99,7 @@ def render_western_chat(root):
                 outcome=execute_turn(text,st.session_state['meal_state'],Parser(),None,{},root,path,direct_intent=parsed)
             st.session_state['meal_state']=outcome['state']
             if outcome.get('quantity_changed'): st.query_params['qplan']=outcome['state']['quantity_plan_id']
-            st.session_state['western_notice']=('success' if outcome['status'] in ['planned','replaced','shown'] else 'warning',outcome['message'])
+            st.session_state['western_notice']=('success' if outcome['status'] in ['planned','replaced','shown','cancelled'] else 'warning',outcome['message'])
         except IntentResponseError:
             st.session_state['western_notice']=('warning','The model reply was incomplete or invalid. Your previous plan and conditions are retained. Please retry this message.')
         except (OSError,ValueError,KeyError,TypeError):
@@ -121,6 +128,10 @@ def render_western_chat(root):
         st.caption('The example uses confirmed test inputs; your own amounts are never guessed.')
     with right:
         pending=state.get('quantity_pending')
+        if pending and st.button('Cancel pending changes',key='western_cancel_pending'):
+            cancel={**empty_intent('plan'),'quantity':{**empty_quantity(),'cancel_pending':True}}
+            action('Cancel the pending edits; keep my saved menu and confirmed conditions.',cancel)
+            st.rerun()
         if pending and pending.get('questions'):
             st.warning('To confirm: '+' '.join(pending['questions']))
         with st.expander('Current conditions and pending inventory'):
@@ -130,7 +141,20 @@ def render_western_chat(root):
             st.write('Lunch days:',pending.get('days') if pending else request.get('days','not confirmed'))
             st.write('Required ingredients:',', '.join(catalog['foods'][k]['aliases'][0] for k in request.get('required_ingredients',[])) or 'none')
             st.write('Allowed main proteins:',', '.join((pending or {}).get('catalog_options',{}).get('protein_groups',request.get('protein_groups',[]))) or 'any')
-            st.write('Confirmed nutrient bounds:',request.get('targets',{}) or 'none')
+            labels={'energy_kcal':('Energy','kcal'),'protein_g':('Protein','g'),'fat_g':('Fat','g'),'carbohydrate_g':('Carbohydrate','g')}
+            def target_lines(targets):
+                return [labels[k][0]+': '+', '.join(bound+' '+str(value)+' '+labels[k][1] for bound,value in bounds.items()) for k,bounds in targets.items()]
+            st.write('Confirmed targets per lunch:')
+            for line in target_lines(request.get('targets',{})) or ['None']: st.write(line)
+            if pending:
+                if pending.get('targets')!=request.get('targets',{}):
+                    st.write('Pending targets — '+('per lunch' if pending.get('target_scope')=='per_meal' else 'scope needs confirmation')+':')
+                    for line in target_lines(pending.get('targets',{})) or ['None']: st.write(line)
+                if pending.get('required_mentions'):
+                    st.write('Pending required foods:',', '.join(catalog['foods'][k]['aliases'][0] if k in catalog['foods'] else k for k in pending['required_mentions']))
+                queued=pending.get('queued_swap')
+                if queued:
+                    st.write('Pending day swap:',queued.get('day') or 'day not confirmed', ' · ', ', '.join([*queued.get('groups',[]),*queued.get('ingredients',[])]) or 'any eligible main')
             items=pending['items'] if pending else request.get('inventory',[])
             st.dataframe([{'Food':catalog['foods'][i['ingredient']]['aliases'][0] if i['ingredient'] in catalog['foods'] and not i.get('identity_question') else i['ingredient'],
                 'Amount':i.get('quantity'),'Unit':i.get('unit'),'Form':i.get('state','confirmed by saved plan')} for i in items],hide_index=True,width='stretch')
