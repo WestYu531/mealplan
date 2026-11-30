@@ -90,8 +90,8 @@ def render_western_chat(root):
                         start(entered);st.rerun()
                     except (OSError,ValueError,KeyError,TypeError): st.error('Could not open this saved conversation.')
         st.caption('Current conversation');st.code(name,language=None)
-        st.write('One person · 1–3 lunches · Western dishes; main, staple and vegetables with the M3 catalog')
-        st.caption('Text uses the Google model. Example, swap buttons and downloads do not. Nutrition estimates use ingredient inputs; preparation times and five-day meal prep are not supported yet.')
+        st.write('Lunches for one person · Plan up to three lunches here, or choose Five-day meal prep for your work week.')
+        st.caption('Text requests use the Google model. Examples, swaps and downloads run locally. Nutrition estimates use ingredient input weights; cooking times are not verified.')
     def action(text,parsed=None):
         class Parser:
             def parse(self,text,state): return GeminiIntentParser(root).parse(text,state)
@@ -109,17 +109,25 @@ def render_western_chat(root):
             st.session_state['western_notice']=('error',f'The model or local operation is unavailable ({type(exc).__name__}). Your saved plan is retained. Check Google sign-in/configuration and retry.')
     notice=st.session_state.get('western_notice')
     if notice: getattr(st,notice[0])(notice[1])
-    left,right=st.columns([1,2],gap='large')
+    if state.get('quantity_plan'):
+        left,right=st.columns([1,2],gap='large')
+    else:
+        left,right=st.container(),st.container()
     with left:
-        st.subheader('Plan lunches together')
+        st.header('Planning chat' if state.get('quantity_plan') else 'What’s in your kitchen?')
         st.caption('Tell me what you own, or how you want to change your plan.')
-        with st.container(height=430,border=True,autoscroll=True):
-            if not state['messages']:
-                with st.chat_message('assistant'): st.write('What ingredients do you have, and how many lunches should we plan? I will ask about exact food types and gram amounts when needed.')
-            for message in state['messages']:
-                with st.chat_message(message['role']): st.write(message['text'])
-        prompt=st.chat_input('Example: I have beef and some vegetables. Plan three lunches.',key='western_chat',max_chars=4000)
-        if prompt: action(prompt);st.rerun()
+        if state['messages'] or state.get('quantity_plan') or state.get('quantity_pending'):
+            with st.container(height=360,border=True,autoscroll=True):
+                for message in state['messages']:
+                    with st.chat_message(message['role']):st.write(message['text'])
+            prompt=st.chat_input('Ask for a change…',key='western_chat',max_chars=4000)
+        else:
+            with st.form('western_start_plan',clear_on_submit=True):
+                request=st.text_area('Your ingredients and preferences',key='western_request',max_chars=4000,
+                    placeholder='I have chicken and broccoli. Plan three lunches.')
+                submitted=st.form_submit_button('Send',type='primary')
+            prompt=request.strip() if submitted else None
+        if prompt:action(prompt);st.rerun()
         if st.button('Try a three-lunch example',key='western_chat_example',width='stretch'):
             q=empty_quantity()
             q.update(inventory_mode='set',items=[{'ingredient':n,'quantity':v,'unit':'g','state':form,'basis_confirmed':True,'operation':'set','replaces':None}
@@ -178,6 +186,4 @@ def render_western_chat(root):
                 action(f'Replace the {role} on day {day}; keep the main and other components.',{**empty_intent('replace'),'replace_day':day,'planning_mode':'quantified','quantity':q})
             render_quantified_result(root,catalog,state['quantity_plan'],on_replace=swap,on_component=swap_component,key_prefix='chatq',
                 replacement_paused=bool(pending and pending.get('action')!='replace'))
-        else:
-            st.info('Your daily dishes, cooking methods, source links and shopping quantities will appear here after the pending questions are answered.')
     return True

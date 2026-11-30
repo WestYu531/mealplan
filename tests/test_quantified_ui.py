@@ -43,7 +43,7 @@ class QuantifiedUITests(unittest.TestCase):
         return app
 
     def submit(self, app):
-        next(button for button in app.button if button.label == "计算午餐与采购数量").click().run()
+        next(button for button in app.button if button.label == "Plan my lunches").click().run()
         self.assertEqual([item.message for item in app.exception], [])
 
     def test_generate_replace_and_restore_with_quantities_without_big_index(self):
@@ -82,7 +82,7 @@ class QuantifiedUITests(unittest.TestCase):
         self.submit(app)
         self.assertEqual(app.session_state["q_plan"],before)
         self.assertEqual(app.session_state["q_plan_id"],identifier)
-        self.assertTrue(any("没有放宽" in item.value for item in app.warning))
+        self.assertTrue(any("Too few different lunches" in item.value for item in app.warning))
         app.text_area(key="q_inventory").set_value("鸡胸肉 2 个")
         self.submit(app)
         self.assertEqual(app.session_state["q_plan"],before)

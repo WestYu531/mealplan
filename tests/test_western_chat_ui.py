@@ -38,7 +38,10 @@ class WesternChatUITests(unittest.TestCase):
     def send(self,app,text,parsed):
         count=self.model.call_count
         self.model.side_effect=None;self.model.return_value=(parsed,{'total_tokens':10})
-        app.chat_input[0].set_value(text).run()
+        if app.chat_input:app.chat_input[0].set_value(text).run()
+        else:
+            app.text_area(key="western_request").set_value(text)
+            next(b for b in app.button if b.label=="Send").click().run()
         self.assertEqual([e.message for e in app.exception],[])
         self.assertEqual(self.model.call_count,count+1)
     def demo(self,app):
@@ -47,7 +50,7 @@ class WesternChatUITests(unittest.TestCase):
         return copy.deepcopy(app.session_state['meal_state']['quantity_plan'])
 
     def test_default_chat_demo_swap_and_restore_use_no_index_or_model(self):
-        app=self.app();self.assertEqual(len(app.chat_input),1)
+        app=self.app();self.assertEqual(len(app.text_area),1)
         original=self.demo(app);self.model.assert_not_called()
         app.button(key='chatq_replace_2').click().run()
         self.assertEqual([e.message for e in app.exception],[])

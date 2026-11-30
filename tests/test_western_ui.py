@@ -54,7 +54,7 @@ class WesternUITests(unittest.TestCase):
 
     def test_generate_swap_restore_and_download(self):
         app=self.app()
-        self.assertEqual(app.title[0].value,'Plan your next few lunches.')
+        self.assertEqual(app.title[0].value,'MealPlan')
         app.button(key='w_example').click().run()
         app.multiselect(key='w_groups').set_value(['pork'])
         app.selectbox(key='w_side').set_value('western:V01')

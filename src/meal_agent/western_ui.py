@@ -107,6 +107,14 @@ def render_western_workspace(root, catalog):
 
 
 def render_western_result(root, catalog, plan, on_replace=None, key_prefix="q", replacement_paused=False, on_component=None):
+    lunch,shopping=st.tabs(['Lunch plan','Shopping list ('+str(len(plan['shopping_list']))+')'])
+    with lunch:
+        render_western_meals(root,catalog,plan,on_replace,key_prefix,replacement_paused,on_component)
+    with shopping:
+        render_western_shopping(catalog,plan)
+
+
+def render_western_meals(root, catalog, plan, on_replace=None, key_prefix="q", replacement_paused=False, on_component=None):
     from .quantified_ui import _activate
     st.subheader("Your lunch dishes")
     for meal in plan["meals"]:
@@ -180,6 +188,9 @@ def render_western_result(root, catalog, plan, on_replace=None, key_prefix="q", 
                 'Days':', '.join(map(str,r['scheduled_days'])) or 'none',
                 'Eligible mains':r['eligible_main_count'],'Required':r['required_by_user'],
                 'Explanation':usage_reason(r)} for r in plan['inventory_feedback']],hide_index=True,width='stretch')
+
+
+def render_western_shopping(catalog,plan):
     st.subheader("Inventory and shopping quantities")
     st.caption("Edible input grams; original stock is reserved once. Package sizes and bone/skin losses are not inferred.")
     st.dataframe([{"Food": r["label"], "Required g": r["required_g"], "Available g": r["available_g"], "Reserved g": r["from_stock_g"], "Buy g": r["purchase_g"], "Remaining g": r["remaining_g"]} for r in plan["ingredient_balance"]], hide_index=True, width="stretch")
