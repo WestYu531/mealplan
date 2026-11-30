@@ -8,6 +8,7 @@ from .intent import (_object,QUANTITY_PROPERTIES,empty_quantity,validate_quantit
                      GeminiIntentParser,IntentResponseError,wire_schema)
 from .western_conversation import get_lexicon
 from .western_data_quality import classify_ingredient
+from .food_identity import refresh_pending_foods,deduplicate_questions
 from .quantified import grams,number,text_number,validate_request
 from .complete_lunch import resolve_component,compose_complete
 from .meal_prep import (validate_prep_request,plan_meal_prep,replace_prep_meal,
@@ -79,7 +80,7 @@ def state_from_request(state,request,catalog):
 
 def resolve_food(name,catalog,items):
     known={i['ingredient'] for i in items if i.get('basis_confirmed') and i.get('state') and i['ingredient'] in catalog['foods']}
-    classified=classify_ingredient(name,get_lexicon(catalog))
+    classified=classify_ingredient(name,get_lexicon(catalog),catalog["foods"])
     if classified['status']=='exact':return classified['food_id'],None
     choices=classified.get('candidate_food_ids',[])
     if len(choices)==1 and choices[0] in known:return choices[0],None
@@ -89,6 +90,9 @@ def resolve_food(name,catalog,items):
 def apply_prep_intent(state,intent,catalog,library,*,form_request=None):
     validate_prep_intent(intent);before=state;state=copy.deepcopy(state)
     q=copy.deepcopy(intent['quantity'] or empty_quantity())
+    state['items'],identity_updates=refresh_pending_foods(state['items'],catalog,get_lexicon(catalog))
+    for key in ['required_mentions','excluded_mentions','awaiting_inclusion','awaiting_basis']:
+        state[key]=list(dict.fromkeys(identity_updates.get(n,n) for n in state[key]))
     def result(status,message,changed=False):
         return {'status':status,'message':message,'state':state,'plan_changed':changed}
     if intent['action']=='cancel' or q['cancel_pending']:
@@ -101,7 +105,7 @@ def apply_prep_intent(state,intent,catalog,library,*,form_request=None):
         return result('cancelled','Pending changes were cancelled; the saved five-day menu is retained.')
     changed_fields=(q!=empty_quantity() or any(v is not None for v in intent['updates'].values())
         or intent['drop_unsupported_constraints'] or intent['unsupported_constraints'] or intent['swap_day'] is not None or intent['swap_recipe_id'])
-    if intent['action']=='clarify' and not changed_fields and intent['question']:
+    if intent['action']=='clarify' and not changed_fields and intent['question'] and not identity_updates:
         state['questions']=[intent['question']]
         return result('clarification',intent['question'])
     if intent['action']=='show' and not changed_fields:
@@ -259,7 +263,7 @@ def apply_prep_intent(state,intent,catalog,library,*,form_request=None):
     draft.setdefault('second_prep_start',None);draft.setdefault('second_prep_end',None)
     if draft.get('strategy')=='split_week' and (not draft['second_prep_start'] or not draft['second_prep_end']):questions.append('Confirm both start and end of the later preparation window.')
     if state['unsupported']:questions.append('Cannot apply these conditions: '+'; '.join(state['unsupported'])+'. Explicitly adjust or withdraw them.')
-    state['questions']=list(dict.fromkeys(questions))
+    state['questions']=deduplicate_questions(questions)
     if state['questions']:return result('clarification','Your saved plan is retained. '+' '.join(state['questions']))
     try:
         request=validate_prep_request(draft,catalog)

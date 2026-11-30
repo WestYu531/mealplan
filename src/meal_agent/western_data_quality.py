@@ -19,23 +19,55 @@ def normalize_name(value):
     return re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', value).casefold().strip())
 
 
-def classify_ingredient(name, lexicon):
+def _identity_tokens(value):
+    # Delimiters and adjective order carry no new food identity. Digits, ratios,
+    # percentages and qualifiers remain meaningful; this is not fuzzy matching.
+    tokens=re.findall(r'\d+(?:[./]\d+)?%?|[^\W\d_]+', normalize_name(value), re.UNICODE)
+    plurals={'breasts':'breast','thighs':'thigh','carrots':'carrot','onions':'onion','tomatoes':'tomato',
+        'peppers':'pepper','mushrooms':'mushroom','potatoes':'potato','beans':'bean','cloves':'clove','apples':'apple'}
+    return [plurals.get(t,t) for t in tokens]
+
+
+def classify_ingredient(name, lexicon, foods=None):
     """Exact identity is separate from confirmation of amount/unit/weight form."""
     key = normalize_name(name)
     if not key:
         return {'status': 'unknown', 'candidate_food_ids': []}
-    if any(term in key.split() if term.isascii() else term in key
+    tokens=_identity_tokens(key)
+    if any(term in tokens if term.isascii() else term in key
            for term in lexicon['unsupported_form_terms']):
         return {'status': 'unsupported_form', 'candidate_food_ids': [],
                 'question': 'The data uses raw/dry/as-sold input weights. Do not convert a cooked weight without verified yield data.'}
     for category in lexicon['categories']:
-        if key in map(normalize_name, category['aliases']):
+        if (key in map(normalize_name, category['aliases'])
+                or sorted(tokens) in [sorted(_identity_tokens(a)) for a in category['aliases']]):
             return {'status': 'clarification_required', 'category': category['id'],
                     'candidate_food_ids': category['candidate_food_ids'][:], 'question': category['question']}
     for identifier, food in lexicon['foods'].items():
         if key in map(normalize_name, [identifier, *food['aliases']]):
             return {'status': 'exact', 'food_id': identifier, 'state': food['state'],
                     'weight_basis': food['weight_basis'], 'basis_confirmation_required': True}
+    matches=[]
+    for identifier,entry in lexicon['foods'].items():
+        profile=(foods or {}).get(identifier,{})
+        label=profile.get('label','')
+        # These descriptors can be optional in a known alias only when the
+        # selected source profile explicitly supports them. Bone-in, skin-on,
+        # cooked, smoked, lean percentages and unknown modifiers are not erased.
+        qualifiers={'boneless','skinless'} & set(_identity_tokens(label))
+        states={'raw':{'raw','uncooked'},'dry':{'raw','dry','uncooked'},'as_sold':set()}[entry['state']]
+        ignored=qualifiers|states|{'and'}
+        signature=sorted(t for t in tokens if t not in ignored)
+        variants=[*entry['aliases'],*([label] if label else [])]
+        if signature and any(signature==sorted(t for t in _identity_tokens(v) if t not in ignored) for v in variants):
+            matches.append(identifier)
+    if len(matches)==1:
+        identifier=matches[0];entry=lexicon['foods'][identifier]
+        return {'status':'exact','food_id':identifier,'state':entry['state'],
+            'weight_basis':entry['weight_basis'],'basis_confirmation_required':True}
+    if matches:
+        return {'status':'clarification_required','candidate_food_ids':matches,
+            'question':'Which of these supported food profiles do you mean: '+', '.join(matches)+'?'}
     return {'status': 'unknown', 'candidate_food_ids': []}
 
 

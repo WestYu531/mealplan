@@ -9,6 +9,8 @@ from decimal import Decimal
 from .quantified import (MACROS, FACTORS, number, text_number, catalog_digest,
                         scale_recipe, meets_targets, make_plan, with_inventory_feedback)
 
+from .inventory_priority import inventory_priority
+
 BEAM_WIDTH = 96
 
 
@@ -155,27 +157,38 @@ def select_menu(groups, request, catalog):
     required=set(request.get('required_ingredients',[]))
     if len(groups)<request['days'] or not required <= {k for m in candidates for k in m['ingredients_g']}:
         return {'status':'infeasible','message':'Not enough distinct complete lunches or required-food coverage under the confirmed component, exclusion and whole-lunch nutrient rules. No constraints were relaxed.'}
-    stock={i['ingredient']:number(i['quantity']) for i in request['inventory']}
+    stock={i['ingredient']:number(i['quantity']) for i in request['inventory'] if number(i['quantity'])>0}
+    stock_priority=inventory_priority(catalog,request['inventory'])
     prepared=[(m,{k:number(v) for k,v in m['ingredients_g'].items()},abs(number(m['portion_factor'])-1)) for m in candidates]
     beam=[([],{},Decimal(0),set())]
     pruned=False
-    # Inclusion coverage is ranked before shopping preferences. This is still a
+    # Required coverage and normal portions stay first; then prefer capped
+    # use of existing stock before shopping convenience. This is still a
     # bounded search; no claim of global shopping optimality is made.
     main_ids=sorted(groups)
     for depth in range(request['days']):
-        next_states=[]
+        next_states=[];seen_menus=set()
         for meals,need,distance,covered in beam:
             last=meals[-1]['recipe_id'] if meals else ''
             for meal,amounts,delta in prepared:
-                if meal['recipe_id'] <= last: continue
-                if sum(k>meal['recipe_id'] for k in main_ids)<request['days']-depth-1: continue
+                if stock:
+                    # Stock-heavy prefixes may start with a later recipe ID.
+                    # Allow earlier unused mains on later days; ID order must
+                    # not make other chicken dishes unreachable after pruning.
+                    if any(m['recipe_id']==meal['recipe_id'] for m in meals):continue
+                else:
+                    if meal['recipe_id'] <= last: continue
+                    if sum(k>meal['recipe_id'] for k in main_ids)<request['days']-depth-1: continue
+                chosen=sorted([*meals,meal],key=lambda m:m['recipe_id'])
+                menu_key=tuple(signature(m) for m in chosen)
+                if menu_key in seen_menus:continue
+                seen_menus.add(menu_key)
                 merged=need.copy()
                 for key,value in amounts.items(): merged[key]=merged.get(key,Decimal(0))+value
                 cover=covered | (required & set(amounts))
                 if depth==request['days']-1 and cover!=required: continue
                 shortages=[max(v-stock.get(k,Decimal(0)),Decimal(0)) for k,v in merged.items()]
-                chosen=[*meals,meal]
-                score=(len(required-cover),distance+delta,sum(v>0 for v in shortages),sum(shortages),tuple(signature(m) for m in chosen))
+                score=(len(required-cover),distance+delta,*stock_priority(merged),sum(v>0 for v in shortages),sum(shortages),menu_key)
                 next_states.append((score,(chosen,merged,distance+delta,cover)))
         next_states.sort(key=lambda x:x[0])
         pruned |= len(next_states)>BEAM_WIDTH

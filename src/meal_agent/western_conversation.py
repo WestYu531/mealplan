@@ -10,6 +10,7 @@ from .quantity_conversation import _slots, MEAT_REQUIREMENTS
 from .western_data_quality import classify_ingredient
 from .western_pending import queue_swap, swap_questions, retain_current_mains, apply_queued_swap
 from .western_validation import target_questions, explain_conflict
+from .food_identity import refresh_pending_foods,deduplicate_questions
 
 LEXICON = json.loads((Path(__file__).resolve().parents[2]/'config/western_recipes_en_v1/ingredient_lexicon.json').read_text())
 
@@ -21,7 +22,7 @@ def get_lexicon(catalog):
 def _mention(name,catalog,slots):
     known = {i['ingredient'] for i in slots['items'] if i.get('state') and i.get('basis_confirmed') and not i.get('identity_question')}
     known.update(slots.get('catalog_options',{}).get('required_ingredients',[]))
-    classified = classify_ingredient(name,get_lexicon(catalog))
+    classified = classify_ingredient(name,get_lexicon(catalog),catalog["foods"])
     if classified['status']=='exact':
         key=classified['food_id']
         return (key,None) if key in catalog['foods'] else (name,'This food is unavailable in the saved catalog.')
@@ -101,6 +102,9 @@ def handle_western_intent(state, intent, catalog):
         return {'status':'cancelled','message':('Pending edits and queued swaps were cancelled. The saved menu, stock and confirmed conditions are unchanged.' if had_pending else 'There are no pending edits. The saved menu and confirmed conditions are unchanged.'),
                 'state':clean,'plan_changed':False,'quantity_changed':False,'change':None}
     slots = _slots(state,catalog)
+    slots['items'],identity_updates=refresh_pending_foods(slots['items'],catalog,get_lexicon(catalog))
+    for key in ['new_inventory_ids','awaiting_inclusion','required_mentions','awaiting_basis']:
+        if key in slots:slots[key]=list(dict.fromkeys(identity_updates.get(n,n) for n in slots[key]))
     if not state.get('quantity_plan') and 'lunch_composition' in catalog:
         slots.setdefault('catalog_options',{}).setdefault('complete_lunch',True)
     updated.update(conversation_family='western_en_v2',language='en')
@@ -127,7 +131,7 @@ def handle_western_intent(state, intent, catalog):
     if intent["intent"] == "show" and not has_slot_edits:
         return result("shown" if state.get("quantity_plan") else "clarification",
                       "Here is your current lunch plan, input nutrition and shopping quantities." if state.get("quantity_plan") else "No lunch plan yet. Tell me your inventory amounts and lunch days.")
-    if intent["intent"] == "clarify" and not has_slot_edits:
+    if intent["intent"] == "clarify" and not has_slot_edits and not identity_updates:
         question=intent['question'] or 'Tell me an inventory amount in g/kg or which lunch you want to edit.'
         if slots.get('preference_pending'):
             slots['questions']=[slots['preference_pending']['question']]
@@ -259,7 +263,7 @@ def handle_western_intent(state, intent, catalog):
             by_name[key]=transferred
         previous = by_name.get(key,{"ingredient":key,"quantity":None,"unit":None,"state":None,"basis_confirmed":False})
         if edit["operation"]=="remove":
-            classification=classify_ingredient(edit['ingredient'],LEXICON)
+            classification=classify_ingredient(edit['ingredient'],get_lexicon(catalog),catalog['foods'])
             removed={key}
             if classification['status']=='clarification_required':
                 removed.update(k for k in classification['candidate_food_ids'] if k in by_name)
@@ -396,10 +400,10 @@ def handle_western_intent(state, intent, catalog):
             slots['awaiting_inclusion']=additions
             questions.append('New stock is recorded: '+', '.join(catalog['foods'][k]['aliases'][0] for k in additions)+
                 '. Must these ingredients appear in at least one lunch, or are they stock only (optional to use)? Reply "include them" or "stock only".')
-    slots["questions"] = list(dict.fromkeys(questions))
+    slots["questions"] = deduplicate_questions(questions)
     updated["quantity_pending"] = slots
-    if questions:
-        return result("clarification","Your other conditions are retained. "+"; ".join(questions)+"")
+    if slots["questions"]:
+        return result("clarification","Your other conditions are retained. "+"; ".join(slots["questions"])+"")
     request = {"days":slots["days"],"inventory":entries,"targets":slots["targets"],"require_meat":slots["require_meat"],
                "excluded":slots["excluded"],"allow_portion_adjustment":slots["allow_portion_adjustment"]}
     request.update(slots.get("catalog_options",{}))

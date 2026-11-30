@@ -91,7 +91,14 @@ class WesternIntegrationTests(unittest.TestCase):
                         for k,v in m['ingredients_g'].items(): need[k]=need.get(k,Decimal(0))+number(v)
                     shortages=[max(v-stock.get(k,Decimal(0)),Decimal(0)) for k,v in need.items()]
                     factors=tuple(m['portion_factor'] for m in meals)
-                    score=(sum(abs(number(f)-1) for f in factors),sum(v>0 for v in shortages),sum(shortages),ids,factors)
+                    # Independent exhaustive reference for the stock-first
+                    # objective; do not reuse the production ranking helper.
+                    used=[min(need.get(k,Decimal(0)),amount)/amount for k,amount in stock.items() if amount>0]
+                    protein_groups={'poultry','chicken','pork','beef','lamb','duck','fish','shrimp','egg','legume'}
+                    proteins={k for k,f in catalog['foods'].items() if f['group'] in protein_groups}
+                    new_proteins=len({k for k,v in need.items() if v>0 and k in proteins and k not in stock}) if proteins & stock.keys() else 0
+                    score=(sum(abs(number(f)-1) for f in factors),-sum(v>0 for v in used),-sum(used,Decimal(0)),new_proteins,
+                        sum(v>0 for v in shortages),sum(shortages),ids,factors)
                     ranked.append((score,ids,factors))
             actual=plan_quantified(catalog,request)
             if not ranked:

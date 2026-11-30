@@ -317,6 +317,8 @@ def plan_quantified(catalog, request):
         return {"status": "infeasible", "message": message,
                 "eligible_recipes": len(groups), "requested_days": request["days"]}
     inventory = {item["ingredient"]: number(item["quantity"]) for item in request["inventory"]}
+    from .inventory_priority import inventory_priority
+    stock_priority=inventory_priority(catalog,request['inventory']) if catalog.get('language')=='en' else lambda need: ()
     best, best_key = None, None
     # Portion distance is the first objective. Larger distances cannot improve
     # the result, regardless of shopping cost. Prune them exactly, before the
@@ -336,9 +338,9 @@ def plan_quantified(catalog, request):
                 continue
             shortages = [max(value-inventory.get(key, Decimal(0)), Decimal(0)) for key, value in need.items()]
             distance = sum((abs(number(meal["portion_factor"])-1) for meal in chosen), Decimal(0))
-            # Prefer a base portion, then fewer purchase types, then less edible
-            # purchase mass. Mass is NOT price or nutritional adequacy.
-            score = (distance, sum(value > 0 for value in shortages), sum(shortages), chosen_ids,
+            # Prefer a base portion, then existing stock in the English planner,
+            # then purchase types/mass. Mass is NOT price or dietary adequacy.
+            score = (distance, *stock_priority(need), sum(value > 0 for value in shortages), sum(shortages), chosen_ids,
                      tuple(meal["portion_factor"] for meal in chosen))
             if best_key is None or score < best_key:
                 best_key, best = score, chosen

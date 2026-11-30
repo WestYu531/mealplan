@@ -9,6 +9,7 @@ from .quantified import load_active_catalog
 from .quantified_ui import render_quantified_result
 from .service import execute_turn
 from .storage import load_session, save_session, session_path
+from .inventory_confirmation import render_inventory_confirmation
 from .retrieval import load_aliases
 
 
@@ -132,8 +133,14 @@ def render_western_chat(root):
             cancel={**empty_intent('plan'),'quantity':{**empty_quantity(),'cancel_pending':True}}
             action('Cancel the pending edits; keep my saved menu and confirmed conditions.',cancel)
             st.rerun()
+        if pending and any(i.get('identity_question') for i in pending.get('items',[])) and st.button('Recheck ingredient names',key='western_recheck_identity'):
+            action('Recheck the existing ingredient names; keep all my amounts and conditions.',empty_intent('plan'))
+            st.rerun()
+        if pending and pending.get('items'):
+            render_inventory_confirmation(pending,load_active_catalog(root,state.get('quantity_plan')),action,name)
         if pending and pending.get('questions'):
-            st.warning('To confirm: '+' '.join(pending['questions']))
+            with st.expander('Other pending questions'):
+                st.warning(' '.join(pending['questions']))
         with st.expander('Current conditions and pending inventory'):
             plan=state.get('quantity_plan')
             catalog=load_active_catalog(root,plan)
@@ -162,6 +169,7 @@ def render_western_chat(root):
             st.dataframe([{'Food':catalog['foods'][i['ingredient']]['aliases'][0] if i['ingredient'] in catalog['foods'] and not i.get('identity_question') else i['ingredient'],
                 'Amount':i.get('quantity'),'Unit':i.get('unit'),'Form':i.get('state','confirmed by saved plan')} for i in items],hide_index=True,width='stretch')
         if state.get('quantity_plan'):
+            st.info('Want to change a lunch? Swap its main, staple or vegetable side below. Your ingredient stock is a preference, not a restriction to one protein.')
             catalog=load_active_catalog(root,state['quantity_plan'])
             def swap(day):
                 action(f'Replace lunch day {day}; keep all confirmed conditions.',{**empty_intent('replace'),'replace_day':day,'planning_mode':'quantified'})

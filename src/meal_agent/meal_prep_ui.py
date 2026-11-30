@@ -162,6 +162,9 @@ def render_meal_prep(root):
                 with st.chat_message(message['role']):st.write(message['text'])
         prompt=st.chat_input('For example: change Thursday’s main to a fish dish',key='p4_chat',max_chars=4000)
         if prompt:action(prompt);st.rerun()
+        if state['questions'] and any(i.get('identity_question') for i in state['items']) and st.button('Recheck ingredient names',key='p4_recheck_identity'):
+            action('Recheck the existing ingredient names; keep my amounts and prep conditions.',empty_prep_intent())
+            st.rerun()
         if state['questions']:
             st.warning('To confirm: '+' '.join(state['questions']))
             if st.button('Cancel pending prep edits',key='p4_cancel'):action('Cancel pending changes; keep my saved five-day menu.',empty_prep_intent('cancel'));st.rerun()
