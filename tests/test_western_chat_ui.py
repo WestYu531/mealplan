@@ -90,7 +90,7 @@ class WesternChatUITests(unittest.TestCase):
     def test_form_and_chat_handoff_preserve_required_foods_and_hidden_bounds(self):
         app=self.app({'mode':'quantified'})
         app.multiselect(key='w_required').set_value(['spinach'])
-        next(b for b in app.button if b.label=='Generate Western plan').click().run()
+        next(b for b in app.button if b.label=='Plan my lunches').click().run()
         self.assertEqual([e.message for e in app.exception],[])
         app.button(key='q_to_chat').click().run()
         self.assertEqual([e.message for e in app.exception],[])
@@ -124,7 +124,7 @@ class WesternChatUITests(unittest.TestCase):
         before=copy.deepcopy(app.session_state['meal_state']['quantity_plan']['request']['targets'])
         app.radio(key='planning_workspace').set_value('份量与营养（试用）').run()
         self.assertEqual([e.message for e in app.exception],[])
-        next(b for b in app.button if b.label=='Generate Western plan').click().run()
+        next(b for b in app.button if b.label=='Plan my lunches').click().run()
         self.assertEqual([e.message for e in app.exception],[])
         self.assertEqual(app.session_state['q_plan']['request']['targets'],before)
 
