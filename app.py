@@ -1,4 +1,5 @@
 """Local MealPlan interface. Run: python -m streamlit run app.py"""
+import re
 import copy
 import os
 from pathlib import Path
@@ -32,7 +33,9 @@ h2, h3 {letter-spacing: -0.02em;}
     border-radius: 14px; padding: 1rem 1.15rem;}
 [data-testid="stMetricValue"] {font-size: 1.65rem;}
 [data-testid="stChatMessage"] {border-radius: 12px;}
-[data-testid="stCaptionContainer"] {font-size: .9rem; color: #52685b;}
+[data-testid="stCaptionContainer"] p, [data-testid="stWidgetLabel"] p {font-size: 1rem; line-height: 1.5;}
+[data-testid="stCaptionContainer"] p {color: #42594d;}
+[data-testid="stForm"] {background: white;}
 button {border-radius: 10px !important;}
 @media (max-width: 760px) {.block-container {padding: 1.5rem 1rem;}}
 </style>
@@ -130,6 +133,116 @@ def render_sidebar(name, aliases):
         st.caption("Draft recipes use unverified portions and nutrition. Chat sends your text to Google and may incur charges. Swaps, checklists and exports run locally.")
 
 
+CHAT_COPY = {
+    "这是当前菜单和购物清单。": "Here is your lunch plan and shopping list.",
+    "还没有菜单。你有哪些食材，想安排几天午餐？": "What ingredients do you have, and how many lunches would you like?",
+    "请说明要规划午餐、替换哪一天，还是查看购物清单。": "Would you like to plan lunches, swap a day, or see your shopping list?",
+    "还没有可替换的菜单。请先告诉我已有食材和要安排的天数。": "First, tell me your ingredients and the number of lunches to plan.",
+    "换菜会保留原食材、天数和时间上限。若要修改这些条件，请说“重新规划”并说明新条件。": "Swaps use your current ingredients, days and time limit. To change those, ask for a new plan.",
+    "当前还不能可靠满足这些要求：": "These requirements are currently unsupported: ",
+    "。原菜单保持不变；如愿意暂时不考虑这些条件，请明确说明。": ". Please tell me which requirements you want to adjust.",
+    "。尚未生成或修改菜单；如先只做一人午餐的食材种类规划，请明确说明。": ". Would you like to plan lunches for one using ingredient names?",
+    "想替换第几天的午餐？": "Which day would you like to swap?",
+    "这一天没有已安排的午餐，请指定菜单中已有的天数。": "Choose a day with a planned lunch.",
+    "多人份量规划": "portions for multiple people",
+    "午餐以外的餐次": "meals other than lunch",
+    "每餐都要有肉": "meat in every lunch",
+    "你想吃哪些食材": "Which ingredients would you like to eat?",
+    "你目前有哪些食材": "What ingredients do you have?",
+    "你想选哪些": "Which specific ingredients would you like for: ",
+    "（例如西兰花、番茄、菠菜；也可以让我搭配）": " (for example broccoli, tomatoes or spinach; you can also ask me to choose).",
+    "（例如西兰花、番茄、菠菜）": " (for example broccoli, tomatoes or spinach).",
+    "想安排几天午餐（1–7 天）": "How many lunches would you like (1–7)?",
+    "当前支持 1–7 天，请选择天数": "Choose between 1 and 7 lunches.",
+    "请给出大于 0 的时间上限，或说明不限时间": "Enter a time limit above zero, or choose no limit.",
+    "已记下你想吃的食材：": "Your preferred ingredients: ",
+    "？当前按一人午餐草案处理。": " Planning for one person.",
+    "目前只有调料或基础烹饪用品。请补充至少一种主要食材，例如鸡蛋、豆腐或蔬菜，再安排午餐。": "Add a main ingredient such as eggs, tofu or vegetables to your seasonings.",
+    "以下食材名称暂时没有精确匹配：": "I could not match: ",
+    "。请换一种具体名称，或明确说从库存列表中移除这些项；我不会自动忽略。": ". Please give a more specific name or tell me to remove it from your inventory.",
+    "这是当前数量计划、每餐营养估算与采购克数。": "Here are your portions, nutrition estimates and grocery weights.",
+    "还没有数量计划，请先提供库存数量、单位和午餐天数。": "Enter your inventory, units and number of lunches to start a portion plan.",
+    "请补充库存克数或说明要修改哪一天。": "Enter your inventory weights or tell me which day to change.",
+    "还没有完成数量计划。请先补齐库存、单位和重量口径，再换菜。": "Confirm your inventory, units and raw or dry weights before swapping.",
+    "还有待确认的新条件，或这次同时修改了条件。请先完成重新计算，再单独指定换菜日期；原数量计划保留。": "Confirm the new settings first, then tell me which day to swap.",
+    "暂不能换菜：": "Swap paused: ",
+    "。原数量计划保留。": ". Your plan is saved.",
+    "想替换数量计划中的第几天午餐？请指定已有的日期。": "Which planned lunch would you like to swap?",
+    "数量规划暂不能满足：": "This portion plan does not support: ",
+    "。原计划保留，请明确调整这些要求。": ". Tell me how you would like to adjust your request.",
+    "想安排几天一人午餐？数量版当前支持1–3天": "How many lunches for one person (1–3)?",
+    "这些数量是你已经有的库存吗？如果没有库存，可以说“没有库存，都需要购买”": "Are these ingredients on hand? If you need to buy everything, say so.",
+    "请确认这些数量都按对应口径称量：": "Please confirm the raw or dry edible weights for: ",
+    "；肉去皮去骨，蔬菜用可食部分，米面豆用干重。对吗": ". Use boneless, skinless meat, edible vegetables and dry grains, pasta or lentils.",
+    "这些能量/营养目标是每餐还是全天？当前只计算午餐，不能把全天目标直接套到一餐": "Are your targets per lunch or per day? This planner uses per-lunch targets.",
+    "能量目标请明确用kcal/千卡": "Specify energy in kcal",
+    "营养目标请明确用g/克": "Specify macronutrients in grams",
+    "，当前不猜测或自动换算目标单位": " so the target can be checked.",
+    "已保留其他条件。": "Your other preferences are saved. ",
+    "当前只支持一人份": "portions for one person only",
+    "当前只计算午餐": "lunch only",
+    "数量版尚未核验烹饪时间；请明确撤回时间上限，不能默默忽略": "Cooking times are unverified for portion plans. Please confirm whether to remove the time limit.",
+    "你给的是想吃的克数而非已有库存；目前不支持指定食用某食材总克数，请明确改为库存信息或撤回这个食用量要求": "Portion planning uses weights you have on hand. Confirm your inventory or withdraw the requested consumption weight.",
+    "每餐都满足你填写的目标。": "Every lunch meets your targets.",
+    "没有设置营养目标，本次只做估算。": "Estimates only; no targets were set.",
+    "当前条件下没有未用过的替代食谱，原计划保留。": "No unused recipe matches your preferences. Your plan is saved.",
+    "当前10道原型食谱及允许份量范围内，符合所有条件的不同食谱不足；没有放宽目标或排除条件。": "Too few different recipes meet all your targets and exclusions.",
+    " 原数量计划保留，未自动放宽条件。": " Your current plan is saved.",
+    " 原数量计划保留，请更正这一项。": " Please correct this entry.",
+    "”还不能对应唯一的标准食材，请说明具体类型，例如去皮去骨鸡胸肉、干糙米；不把熟饭当干米": "” needs a specific ingredient type, such as boneless skinless chicken breast or dry brown rice.",
+    "请明确": "Please confirm the total weight of ",
+    "现在总共多少、什么单位，暂不猜测新增量与原库存的关系": " and its unit.",
+    "有多少？请给出数量和单位，如500克或0.5千克": ": enter the quantity and unit, e.g. 500 g or 0.5 kg.",
+    "需要目录指定的生/干可食重量，不能把你给出的熟重直接换算；请提供对应重量或从库存中移除": ": enter a raw or dry edible weight, or remove it from inventory.",
+    "鸡胸肉（生、去皮去骨）": "chicken breast raw",
+    "鸡腿肉（生、去皮去骨）": "chicken thigh raw",
+    "牛肉末（生，来源标称90%瘦肉）": "beef ground raw",
+    "长粒糙米（干）": "brown rice dry",
+    "长粒白米（干）": "white rice dry",
+    "强化小麦意大利面（干）": "pasta dry",
+    "西兰花（生）": "broccoli raw",
+    "胡萝卜（生，可食部分）": "carrot raw",
+    "葡萄型小番茄（生）": "tomato grape raw",
+    "黄洋葱（生，可食部分）": "onion raw",
+    "褐皮土豆（生、去皮）": "potato raw",
+    "小扁豆（干）": "lentils dry",
+    "蔬菜": "vegetables",
+    "肉类": "meat",
+    "海鲜": "seafood",
+    "蛋白质食材": "protein foods",
+    "鸡胸肉": "chicken breast",
+    "鸡腿肉": "chicken thigh",
+    "鸡肉": "chicken",
+    "牛肉": "beef",
+    "鸡蛋": "egg",
+    "豆腐": "tofu",
+    "西兰花": "broccoli",
+    "番茄": "tomato",
+    "菠菜": "spinach",
+    "胡萝卜": "carrot",
+    "土豆": "potato",
+    "蘑菇": "mushroom"
+}
+
+
+def assistant_text(text):
+    # Saved sessions store the original service reply. Localize it only for display.
+    text = re.sub(r"已生成 (\d+)/(\d+) 天的一人午餐候选草案，购物清单已合并。",
+                  r"Planned \1 of \2 lunches for one. Your shopping list is ready.", text)
+    text = text.replace("这是按想吃的食材推荐；库存尚未确认，清单列出全部所需种类供你核对。",
+                        " Check the ingredients against your inventory before shopping.")
+    text = text.replace("这是按想吃的食材推荐，并保留了之前确认的库存种类。",
+                        " These meals use your preferences and saved inventory.")
+    text = re.sub(r"已替换第 (\d+) 天，其他餐次和原条件保持不变。", r"Swapped day \1 and updated your shopping list.", text)
+    text = text.replace("本次候选中没有符合原条件的新菜，原菜单和购物清单保持不变。",
+                        "No new meal matches your current preferences. Your plan is saved.")
+    text = re.sub(r"已计算(\d+)天一人午餐：每餐原料克数、营养估算、库存预留、采购与剩余量已更新。", r"Your \1-day portion plan is ready. Nutrition and groceries are updated. ", text)
+    text = re.sub(r"已换第(\d+)天；其他天菜品与份量不变，营养、采购克数与原库存分配已重算。", r"Swapped day \1. Nutrition and groceries are updated.", text)
+    for original, english in CHAT_COPY.items():
+        text = text.replace(original, english)
+    return text.replace("、", ", ").replace("；", " ").replace("。", ". ").replace("？", "?").strip()
+
+
 def render_chat(connection, aliases, name):
     messages = st.session_state["meal_state"]["messages"]
     if messages:
@@ -137,7 +250,7 @@ def render_chat(connection, aliases, name):
         with st.container(height=360, border=True, autoscroll=True):
             for message in messages:
                 with st.chat_message(message["role"]):
-                    st.write(message["text"])
+                    st.write(assistant_text(message["text"]) if message["role"] == "assistant" else message["text"])
         prompt = st.chat_input("Ask for a change…", max_chars=4000, key="meal_chat")
     else:
         st.header("What’s in your kitchen?")
@@ -156,14 +269,14 @@ def render_chat(connection, aliases, name):
         intent.update(ingredients=["chicken breast", "broccoli", "egg"], days=3, max_minutes=30,planning_mode="types")
         run_action("Plan three lunches with chicken breast, broccoli and eggs, up to 30 minutes each.", connection, aliases, name, intent)
         st.rerun()
-    st.caption("The example runs locally. Your plan is saved as you make changes.")
+
 
 
 def render_meals(plan, connection, aliases, name):
     pending = st.session_state["meal_state"].get("pending") or {}
     blockers = pending.get("unsupported_constraints", [])
     if blockers:
-        st.warning("Swaps paused. These requirements need review: " + ", ".join(unsupported_labels(blockers)) + ". Your current plan is saved.")
+        st.warning("Swaps paused. These requirements need review: " + ", ".join(assistant_text(b) for b in unsupported_labels(blockers)) + ". Your current plan is saved.")
         st.caption("Update or withdraw those requirements in chat to resume swapping.")
     if plan["unfilled_days"]:
         st.warning("Days still open: " + ", ".join(map(str, plan["unfilled_days"])) + ". Try adding ingredients or adjusting the time limit.")
@@ -174,13 +287,11 @@ def render_meals(plan, connection, aliases, name):
             details.subheader(meal["title"])
             minutes = meal["total_minutes"]
             time_label = f"{minutes:g} min" if minutes is not None else "unknown"
-            st.caption(f"Recipe time: {time_label} · Original servings: {meal['servings'] or 'unknown'} (unscaled)")
+            st.write(f"Recipe time: {time_label}")
             if minutes is not None and meal.get("instruction_time_floor", 0) > minutes:
                 st.warning("A step takes longer than the listed total. Check the instructions for timing.")
             preference_mode = plan.get("planning_mode") == "preference"
             unconfirmed = inventory_unconfirmed(plan)
-            st.write(("**Matches your preferences** " + ", ".join(meal.get("matched_preferred_ingredients", []))) if preference_mode
-                     else "**On hand** " + ", ".join(meal["matched_ingredients"]))
             st.caption(f"{meal['missing_type_count']} ingredients to check against your inventory." if unconfirmed
                        else f"{meal['missing_type_count']} ingredients on your shopping list.")
             if meal.get("possible_unlisted_ingredients"):
@@ -194,8 +305,11 @@ def render_meals(plan, connection, aliases, name):
                 st.rerun()
             attempt = st.session_state.get("last_action_feedback")
             if attempt and attempt["day"] == meal["day"]:
-                getattr(st, attempt["kind"])(attempt["message"])
+                getattr(st, attempt["kind"])(assistant_text(attempt["message"]))
             with st.expander("Ingredients & instructions"):
+                st.write(f"Source recipe serves {meal['servings'] or 'an unspecified number'}. Quantities are unscaled.")
+                st.write(("**Matches your preferences** " + ", ".join(meal.get("matched_preferred_ingredients", []))) if preference_mode
+                         else "**On hand** " + ", ".join(meal["matched_ingredients"]))
                 st.write("**All ingredients**")
                 st.write(", ".join(meal["ingredient_names"]))
                 st.write("**Check against your inventory**" if unconfirmed else "**To pick up**")
@@ -309,8 +423,9 @@ def main():
         state = st.session_state["meal_state"]
         plan = state["plan"]
         notice = st.session_state.get("notice")
-        if notice:
-            getattr(st, notice[0])(notice[1])
+        latest = state["messages"][-1] if state["messages"] else {}
+        if notice and (notice[0] != "success" or notice[1] != latest.get("text")):
+            getattr(st, notice[0])(assistant_text(notice[1]))
         change = st.session_state.get("last_change")
         if change:
             with st.expander(f"Changes to day {change['day']}", expanded=True):
@@ -328,7 +443,7 @@ def main():
             with right:
                 pending=state.get("quantity_pending")
                 if pending and pending.get("questions"):
-                    st.warning("Please confirm: "+"; ".join(pending["questions"]))
+                    st.warning("Please confirm: "+" ".join(assistant_text(q) for q in pending["questions"]))
                 if state.get("quantity_plan"):
                     from meal_agent.quantified_ui import render_quantified_result
                     catalog=load_catalog(ROOT/"data/verified/quantified_catalog.json")
