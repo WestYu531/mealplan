@@ -49,12 +49,12 @@ class WesternUITests(unittest.TestCase):
         return app
 
     def submit(self,app):
-        next(b for b in app.button if b.label=='Generate Western plan').click().run()
+        next(b for b in app.button if b.label=='Plan my lunches').click().run()
         self.assertEqual([x.message for x in app.exception],[])
 
     def test_generate_swap_restore_and_download(self):
         app=self.app()
-        self.assertEqual(app.title[0].value,'Plan your next few lunches.')
+        self.assertEqual(app.title[0].value,'MealPlan')
         app.button(key='w_example').click().run()
         app.multiselect(key='w_groups').set_value(['pork'])
         app.selectbox(key='w_side').set_value('western:V01')
@@ -117,7 +117,7 @@ class WesternUITests(unittest.TestCase):
         self.assertEqual(app.session_state['q_plan'],old)
         next(b for b in app.button if b.label=='Start a new Western recipe plan').click().run()
         self.assertEqual([x.message for x in app.exception],[])
-        self.assertTrue(any(b.label=='Generate Western plan' for b in app.button))
+        self.assertTrue(any(b.label=='Plan my lunches' for b in app.button))
         self.assertTrue((self.root/'data/processed/quantified-plans'/identifier/'plan.json').exists())
 
 
