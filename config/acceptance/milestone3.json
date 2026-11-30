@@ -1,0 +1,71 @@
+{
+  "milestone": "M3",
+  "scope": "One person, 1\u20133 English Western lunches; ingredient-input estimates and project component presence rules. No balanced-diet certification, five-day prep or held-out NLP accuracy claim.",
+  "requirements": [
+    {
+      "id": "M3-1",
+      "description": "Component presence and no duplicate additions",
+      "tests": [
+        "test_complete_lunch.CompleteLunchTests.test_all_34_mains_have_complete_base_portion_options",
+        "test_complete_lunch.CompleteLunchTests.test_existing_components_are_not_duplicated",
+        "test_complete_lunch.CompleteLunchTests.test_partial_vegetables_get_a_side_but_breadcrumbs_are_not_staples",
+        "test_complete_lunch.CompleteLunchTests.test_smaller_main_rechecks_presence_and_keeps_side_base_portion"
+      ]
+    },
+    {
+      "id": "M3-2",
+      "description": "Whole-lunch nutrition and exclusions",
+      "tests": [
+        "test_complete_lunch.CompleteLunchTests.test_component_inputs_and_macros_sum_exactly_to_whole_lunch",
+        "test_complete_lunch.CompleteLunchTests.test_target_is_checked_after_staple_is_added",
+        "test_complete_lunch.CompleteLunchTests.test_exclusions_cover_staples_and_sides",
+        "test_complete_lunch.CompleteLunchTests.test_fixed_component_is_a_constraint_and_does_not_rewrite_embedded_staples"
+      ]
+    },
+    {
+      "id": "M3-3",
+      "description": "Required ingredients and shared stock",
+      "tests": [
+        "test_complete_lunch.CompleteLunchTests.test_required_food_can_come_from_added_staple",
+        "test_complete_lunch.CompleteLunchTests.test_stock_is_reserved_once_across_three_lunches"
+      ]
+    },
+    {
+      "id": "M3-4",
+      "description": "Single-component edits, validation and honest search limits",
+      "tests": [
+        "test_complete_lunch.CompleteLunchTests.test_staple_swap_keeps_main_other_component_and_other_days",
+        "test_complete_lunch.CompleteLunchTests.test_side_swap_recalculates_estimates_and_retains_staple",
+        "test_complete_lunch.CompleteLunchTests.test_embedded_component_and_impossible_swap_keep_original",
+        "test_complete_lunch.CompleteLunchTests.test_tampered_component_selection_amounts_or_estimates_are_rejected",
+        "test_complete_lunch.CompleteLunchTests.test_unknown_unsupported_and_conflicting_requests_are_not_ignored",
+        "test_complete_lunch.CompleteLunchTests.test_saved_plan_restores_original_composition_catalog",
+        "test_complete_lunch.CompleteLunchTests.test_main_swap_still_validates_whole_lunch_and_preserves_other_days",
+        "test_complete_lunch.CompleteLunchTests.test_pruned_search_does_not_claim_infeasibility"
+      ]
+    },
+    {
+      "id": "M3-5",
+      "description": "Multi-turn edits and atomic changes",
+      "tests": [
+        "test_complete_lunch.M3ConversationTests.test_new_chat_defaults_to_complete_lunches_but_old_plan_stays_dish_only",
+        "test_complete_lunch.M3ConversationTests.test_missing_day_retains_requested_component_then_replaces_only_it",
+        "test_complete_lunch.M3ConversationTests.test_stock_edit_and_component_swap_are_applied_atomically",
+        "test_complete_lunch.M3ConversationTests.test_unknown_component_is_clarified_and_can_be_cancelled",
+        "test_complete_lunch.M3ConversationTests.test_main_and_component_swap_cannot_silently_discard_each_other",
+        "test_complete_lunch.M3ConversationTests.test_component_request_with_plan_intent_queues_and_survives_short_day_reply"
+      ]
+    },
+    {
+      "id": "M3-6",
+      "description": "Graph persistence and web controls",
+      "tests": [
+        "test_complete_lunch_ui.M3PersistenceTests.test_component_swap_publishes_via_graph_and_restores_exactly",
+        "test_complete_lunch_ui.M3UITests.test_form_defaults_to_complete_lunch_and_can_restore",
+        "test_complete_lunch_ui.M3UITests.test_form_component_swap_preserves_other_days_and_downloads",
+        "test_complete_lunch_ui.M3UITests.test_chat_component_button_uses_persisted_workflow_without_model",
+        "test_complete_lunch_ui.M3UITests.test_fixed_staple_conflict_keeps_saved_form_plan"
+      ]
+    }
+  ]
+}

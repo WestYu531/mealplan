@@ -1,0 +1,647 @@
+{
+  "schema_version": "mealplan-catalog-expansion-1",
+  "release_id": "western-components-v2",
+  "base_family": "western_en_v1",
+  "expected_counts": {
+    "base_recipes": 40,
+    "base_foods": 56,
+    "base_staples": 3,
+    "added_sides": 8,
+    "added_foods": 4,
+    "added_staples": 4
+  },
+  "origin": "Candidate identities selected from the existing 522517-row Food.com mother corpus; exact live-source ingredient/method evidence separately recovered. No raw ingredient arrays were trusted as complete quantities.",
+  "license_scope": "Project-authored adapted formulations and methods are CC-BY-SA-4.0. This does not assert or change Food.com source-page licensing; original source text is not redistributed in authored configuration.",
+  "foods": {
+    "rice_white": {
+      "fdc_id": 169756,
+      "expected_description": "Rice, white, long-grain, regular, raw, unenriched",
+      "aliases": [
+        "dry unenriched long-grain white rice",
+        "unenriched long-grain white rice",
+        "未强化长粒白米（干重）"
+      ],
+      "declared_allergens": [],
+      "source": "sr_legacy",
+      "state": "dry",
+      "group": "grain",
+      "weight_basis": "dry grams",
+      "label": "Rice, white, long-grain, regular, raw, unenriched"
+    },
+    "rice_brown": {
+      "fdc_id": 169703,
+      "expected_description": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "dry long-grain brown rice",
+        "long-grain brown rice",
+        "长粒糙米（干重）"
+      ],
+      "declared_allergens": [],
+      "source": "sr_legacy",
+      "state": "dry",
+      "group": "grain",
+      "weight_basis": "dry grams",
+      "label": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)"
+    },
+    "quinoa": {
+      "fdc_id": 168874,
+      "expected_description": "Quinoa, uncooked",
+      "aliases": [
+        "dry quinoa",
+        "uncooked quinoa",
+        "干藜麦"
+      ],
+      "declared_allergens": [],
+      "source": "sr_legacy",
+      "state": "dry",
+      "group": "grain",
+      "weight_basis": "dry grams",
+      "label": "Quinoa, uncooked"
+    },
+    "couscous": {
+      "fdc_id": 169699,
+      "expected_description": "Couscous, dry",
+      "aliases": [
+        "dry wheat couscous",
+        "dry couscous",
+        "干库斯库斯"
+      ],
+      "declared_allergens": [
+        "wheat"
+      ],
+      "source": "sr_legacy",
+      "state": "dry",
+      "group": "grain",
+      "weight_basis": "dry grams",
+      "label": "Couscous, dry"
+    }
+  },
+  "sources": [
+    {
+      "key": "FC276989",
+      "source_recipe_id": 276989,
+      "title": "Easy Steamed Broccoli",
+      "url": "https://www.food.com/recipe/simple-steamed-broccoli-276989",
+      "evidence_sha256": "bc0546a8acf7cbd9965d0c13c199ebf89061c291a421975631ba073618813876",
+      "local_file": "276989.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Easy Steamed Broccoli",
+      "mother_ingredient_names": [
+        "broccoli",
+        "water"
+      ]
+    },
+    {
+      "key": "FC526917",
+      "source_recipe_id": 526917,
+      "title": "ROASTED BROCCOLI WITH SMASHED GARLIC",
+      "url": "https://www.food.com/recipe/roasted-broccoli-with-smashed-garlic-526917",
+      "evidence_sha256": "8447bf519bfaf23bf949b45270b16671b38323074dfb207005ed18d1b6e5c947",
+      "local_file": "526917.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "ROASTED BROCCOLI WITH SMASHED GARLIC",
+      "mother_ingredient_names": [
+        "broccoli florets",
+        "garlic cloves",
+        "extra virgin olive oil"
+      ]
+    },
+    {
+      "key": "FC154813",
+      "source_recipe_id": 154813,
+      "title": "Roasted Carrots in Olive Oil",
+      "url": "https://www.food.com/recipe/roasted-carrots-in-olive-oil-154813",
+      "evidence_sha256": "48b8a09065a7f62e3051f00361c32bf58552a62ee1ee9b4fc5d08720302a2be8",
+      "local_file": "154813.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Roasted Carrots in Olive Oil",
+      "mother_ingredient_names": [
+        "carrot",
+        "olive oil"
+      ]
+    },
+    {
+      "key": "FC449831",
+      "source_recipe_id": 449831,
+      "title": "Saute Spinach",
+      "url": "https://www.food.com/recipe/saute-spinach-449831",
+      "evidence_sha256": "41f372620e699cae4d151433c081e596778ad501ebd04d72d7e0a540f458a3c9",
+      "local_file": "449831.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Saute Spinach",
+      "mother_ingredient_names": [
+        "olive oil",
+        "garlic cloves",
+        "spinach"
+      ]
+    },
+    {
+      "key": "FC490654",
+      "source_recipe_id": 490654,
+      "title": "Steamed Green Beans in the Buff",
+      "url": "https://www.food.com/recipe/steamed-green-beans-in-the-buff-490654",
+      "evidence_sha256": "7b9d270836127642efda42b8d2c0cf70c8407f08b0e5b487392efc11b5e64ca7",
+      "local_file": "490654.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Steamed Green Beans in the Buff",
+      "mother_ingredient_names": [
+        "green beans",
+        "water"
+      ]
+    },
+    {
+      "key": "FC215212",
+      "source_recipe_id": 215212,
+      "title": "Roasted Green Beans and Red Peppers",
+      "url": "https://www.food.com/recipe/roasted-green-beans-and-red-peppers-215212",
+      "evidence_sha256": "a05e17bb14dc3e99506ca2e752b6bc1d0d7f8cfc68b23f17db7b8b4b084390d4",
+      "local_file": "215212.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Roasted Green Beans and Red Peppers",
+      "mother_ingredient_names": [
+        "green beans",
+        "red bell pepper",
+        "extra virgin olive oil"
+      ]
+    },
+    {
+      "key": "FC163808",
+      "source_recipe_id": 163808,
+      "title": "Zucchini, Roasted",
+      "url": "https://www.food.com/recipe/zucchini-roasted-163808",
+      "evidence_sha256": "30517a06038f0f35a4144fa669b13193310b8b0e339269965831c2a409fd8372",
+      "local_file": "163808.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Zucchini, Roasted",
+      "mother_ingredient_names": [
+        "zucchini",
+        "olive oil flavored cooking spray"
+      ]
+    },
+    {
+      "key": "FC446405",
+      "source_recipe_id": 446405,
+      "title": "Sauteed Cabbage",
+      "url": "https://www.food.com/recipe/sauteed-cabbage-446405",
+      "evidence_sha256": "69e02cbe49e04d0fdf06b3b272c75cbede5395a15b99d1901d0d4c9ad36530d4",
+      "local_file": "446405.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Sauteed Cabbage",
+      "mother_ingredient_names": [
+        "green cabbage",
+        "garlic",
+        "butter"
+      ]
+    },
+    {
+      "key": "FC180569",
+      "source_recipe_id": 180569,
+      "title": "Steamed White Rice",
+      "url": "https://www.food.com/recipe/steamed-white-rice-180569",
+      "evidence_sha256": "ed747bf8a2185dcfeb96eacf174e336202ff19060a68ea7bc81ce741ca6e461e",
+      "local_file": "180569.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Steamed White Rice",
+      "mother_ingredient_names": [
+        "long-grain rice",
+        "water"
+      ]
+    },
+    {
+      "key": "FC538684",
+      "source_recipe_id": 538684,
+      "title": "Simple Brown Rice",
+      "url": "https://www.food.com/recipe/simple-brown-rice-538684",
+      "evidence_sha256": "6477f33415b47fd484c379f12bc09a5e5decbd957204b69ad3ed83af964ae8d9",
+      "local_file": "538684.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Simple Brown Rice",
+      "mother_ingredient_names": [
+        "long grain brown rice",
+        "water",
+        "salt"
+      ]
+    },
+    {
+      "key": "FC235534",
+      "source_recipe_id": 235534,
+      "title": "Basic Quinoa",
+      "url": "https://www.food.com/recipe/basic-quinoa-235534",
+      "evidence_sha256": "087f79c4134ecef7a64ec1d61912240511ecf1247645dde924561163afc27ed5",
+      "local_file": "235534.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Basic Quinoa",
+      "mother_ingredient_names": [
+        "water",
+        "quinoa"
+      ]
+    },
+    {
+      "key": "FC421073",
+      "source_recipe_id": 421073,
+      "title": "Couscous Basics",
+      "url": "https://www.food.com/recipe/couscous-basics-421073",
+      "evidence_sha256": "cc765b7ffb19179ec048275f3f6d9e4d72c40c1ae7a73059953a97485a2dc82e",
+      "local_file": "421073.json",
+      "publisher": "Food.com",
+      "verified_on": "2026-11-29",
+      "source_license": "not_verified_source_text_not_redistributed",
+      "method_origin": "project_authored_not_source_transcription",
+      "mother_title": "Couscous Basics",
+      "mother_ingredient_names": [
+        "couscous",
+        "water",
+        "olive oil",
+        "butter",
+        "salt"
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "western:E01",
+      "title": "Plain Steamed Broccoli",
+      "role": "vegetable_side",
+      "group": "vegetable",
+      "base_servings": 1,
+      "reference_key": "FC276989",
+      "ingredients_g": {
+        "broccoli": "180"
+      },
+      "instructions": [
+        "Rinse the broccoli, remove inedible portions and weigh 180 g of edible raw florets and stem pieces.",
+        "Place in a covered saucepan with separate drinking water for steaming. Heat gently until the broccoli is tender, checking that the pan does not boil dry; drain excess water.",
+        "Serve the full portion without added oil or seasoning. Process water does not establish a cooked yield."
+      ],
+      "process_water_g": "0",
+      "required_equipment": [
+        "hob"
+      ],
+      "adaptation_notes": [
+        "All edible input grams and the single serving are project-authored; source household measures, ranges and unspecified seasoning were not converted or guessed.",
+        "Methods are original project instructions inspired by the cited source, not source text transcription.",
+        "Uses a covered-pan method rather than requiring a separate steamer basket; no head-to-gram conversion was performed."
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E02",
+      "title": "Roasted Broccoli with Garlic",
+      "role": "vegetable_side",
+      "group": "vegetable",
+      "base_servings": 1,
+      "reference_key": "FC526917",
+      "ingredients_g": {
+        "broccoli": "180",
+        "garlic": "5",
+        "olive_oil": "5",
+        "salt": "0.3",
+        "black_pepper": "0.2"
+      },
+      "instructions": [
+        "Heat the oven to 220 C. Cut the weighed broccoli into even pieces and crush the weighed garlic.",
+        "Coat broccoli and garlic with all the listed olive oil, salt and black pepper, and spread in one layer in a roasting dish.",
+        "Roast until tender with some browning, turning as needed. Include the edible garlic and remaining oil with the portion."
+      ],
+      "process_water_g": "0",
+      "required_equipment": [
+        "oven"
+      ],
+      "adaptation_notes": [
+        "All edible input grams and the single serving are project-authored; source household measures, ranges and unspecified seasoning were not converted or guessed.",
+        "Methods are original project instructions inspired by the cited source, not source text transcription.",
+        "The 220 C oven setting, weighed oil and seasonings are project choices, not a recovered reproduction of the original 450 F method."
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E03",
+      "title": "Olive Oil Roasted Carrots",
+      "role": "vegetable_side",
+      "group": "vegetable",
+      "base_servings": 1,
+      "reference_key": "FC154813",
+      "ingredients_g": {
+        "carrot": "180",
+        "olive_oil": "5",
+        "salt": "0.3",
+        "black_pepper": "0.2"
+      },
+      "instructions": [
+        "Heat the oven to 200 C. Trim and peel the carrots as needed, then weigh the edible raw amount and cut into similar pieces.",
+        "Mix with all the listed oil, salt and pepper and arrange in a shallow baking dish.",
+        "Roast until the carrots are tender, turning occasionally; include the edible oil with the serving."
+      ],
+      "process_water_g": "0",
+      "required_equipment": [
+        "oven"
+      ],
+      "adaptation_notes": [
+        "All edible input grams and the single serving are project-authored; source household measures, ranges and unspecified seasoning were not converted or guessed.",
+        "Methods are original project instructions inspired by the cited source, not source text transcription.",
+        "The source has quantity ranges and no fixed oven temperature. This is an explicitly lower-oil project formulation with its own 200 C setting; salt and pepper are disclosed project additions."
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E04",
+      "title": "Garlic Sauteed Spinach",
+      "role": "vegetable_side",
+      "group": "vegetable",
+      "base_servings": 1,
+      "reference_key": "FC449831",
+      "ingredients_g": {
+        "spinach": "180",
+        "olive_oil": "5",
+        "garlic": "4",
+        "salt": "0.3",
+        "black_pepper": "0.2"
+      },
+      "instructions": [
+        "Wash and drain the spinach, trim inedible parts, and weigh the raw edible leaves. Chop the measured garlic.",
+        "Warm all the listed oil in a pan, gently soften the garlic without burning it, then add spinach in batches.",
+        "Cook until wilted and hot throughout, add the measured salt and pepper, and serve with the remaining edible pan liquid."
+      ],
+      "process_water_g": "0",
+      "required_equipment": [
+        "hob"
+      ],
+      "adaptation_notes": [
+        "All edible input grams and the single serving are project-authored; source household measures, ranges and unspecified seasoning were not converted or guessed.",
+        "Methods are original project instructions inspired by the cited source, not source text transcription.",
+        "No conversion from the source olive-oil millilitres or garlic cloves was made. All gram amounts and seasoning are the project formulation."
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E05",
+      "title": "Plain Covered-Pan Green Beans",
+      "role": "vegetable_side",
+      "group": "vegetable",
+      "base_servings": 1,
+      "reference_key": "FC490654",
+      "ingredients_g": {
+        "green_beans": "180"
+      },
+      "instructions": [
+        "Trim the green beans and weigh 180 g of edible raw beans. Rinse and cut long beans into manageable lengths.",
+        "Cook in a covered saucepan with separate drinking water until tender, checking the water level so the pan does not boil dry.",
+        "Drain excess water and serve the full portion. No oil or salt is included and cooked yield is not inferred."
+      ],
+      "process_water_g": "0",
+      "required_equipment": [
+        "hob"
+      ],
+      "adaptation_notes": [
+        "All edible input grams and the single serving are project-authored; source household measures, ranges and unspecified seasoning were not converted or guessed.",
+        "Methods are original project instructions inspired by the cited source, not source text transcription.",
+        "Replaces a basket-steaming setup with a covered-pan method. The source cup measure and 4–6 serving range were not treated as precise weights or servings."
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E06",
+      "title": "Roasted Green Beans and Red Pepper",
+      "role": "vegetable_side",
+      "group": "vegetable",
+      "base_servings": 1,
+      "reference_key": "FC215212",
+      "ingredients_g": {
+        "green_beans": "120",
+        "red_pepper": "80",
+        "olive_oil": "5",
+        "salt": "0.3",
+        "black_pepper": "0.2"
+      },
+      "instructions": [
+        "Heat the oven to 220 C. Trim the beans and remove pepper stem and seeds before weighing the edible raw portions.",
+        "Cut the pepper into strips, combine with the beans and all listed oil, salt and pepper, and spread on a shallow tray.",
+        "Roast until both vegetables are tender, turning as needed. Serve all the listed vegetables and edible oil."
+      ],
+      "process_water_g": "0",
+      "required_equipment": [
+        "oven"
+      ],
+      "adaptation_notes": [
+        "All edible input grams and the single serving are project-authored; source household measures, ranges and unspecified seasoning were not converted or guessed.",
+        "Methods are original project instructions inspired by the cited source, not source text transcription.",
+        "Project amounts replace the original pound/count/spoon measures and unbounded seasoning. The 220 C setting is a disclosed change from the source 500 F setting."
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E07",
+      "title": "Roasted Zucchini",
+      "role": "vegetable_side",
+      "group": "vegetable",
+      "base_servings": 1,
+      "reference_key": "FC163808",
+      "ingredients_g": {
+        "zucchini": "180",
+        "olive_oil": "5",
+        "salt": "0.3",
+        "black_pepper": "0.2"
+      },
+      "instructions": [
+        "Heat the oven to 200 C. Trim the zucchini, weigh its edible raw portion, and cut into similar slices or wedges.",
+        "Toss with all the listed olive oil, salt and black pepper and arrange in a single layer on a baking tray.",
+        "Roast until tender and lightly coloured, turning if necessary; serve the full portion and edible oil."
+      ],
+      "process_water_g": "0",
+      "required_equipment": [
+        "oven"
+      ],
+      "adaptation_notes": [
+        "All edible input grams and the single serving are project-authored; source household measures, ranges and unspecified seasoning were not converted or guessed.",
+        "Methods are original project instructions inspired by the cited source, not source text transcription.",
+        "Measured olive oil replaces unmeasured cooking spray. The commercial seasoning blend is omitted and replaced by explicitly listed salt and pepper; the oven setting is a project adaptation."
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E08",
+      "title": "Garlic Butter Sauteed Cabbage",
+      "role": "vegetable_side",
+      "group": "vegetable",
+      "base_servings": 1,
+      "reference_key": "FC446405",
+      "ingredients_g": {
+        "cabbage": "180",
+        "garlic": "4",
+        "butter": "5",
+        "salt": "0.3",
+        "black_pepper": "0.2"
+      },
+      "instructions": [
+        "Discard inedible outer cabbage leaves and core, weigh the raw edible cabbage and shred it. Chop the weighed garlic.",
+        "Melt all the listed unsalted butter in a pan, gently warm the garlic, and add cabbage. Toss so the leaves cook evenly.",
+        "Cook until tender, adding the measured salt and pepper. Include all edible pan juices; no optional caraway is added."
+      ],
+      "process_water_g": "0",
+      "required_equipment": [
+        "hob"
+      ],
+      "adaptation_notes": [
+        "All edible input grams and the single serving are project-authored; source household measures, ranges and unspecified seasoning were not converted or guessed.",
+        "Methods are original project instructions inspired by the cited source, not source text transcription.",
+        "Uses a declared unsalted-butter profile and project weights rather than converting half a head, cloves or tablespoons. Optional caraway is omitted; milk is declared through the butter profile."
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "kitchen_tested": false
+    }
+  ],
+  "staples": [
+    {
+      "id": "ST04",
+      "title": "Plain Long-Grain White Rice",
+      "role": "staple_component",
+      "base_servings": 1,
+      "ingredients_g": {
+        "rice_white": "60"
+      },
+      "reference_key": "FC180569",
+      "instructions": [
+        "Weigh 60 g of the exact dry food profile: Rice, white, long-grain, regular, raw, unenriched. The portion is project-authored, not converted from source cups or yield.",
+        "Rinse if directed by the food package. Cook in a saucepan with separate drinking water, following the package water ratio and method until the grains are tender; do not assume a universal cook time.",
+        "Serve the whole portion. No oil or salt is included; absorbed process water and cooked yield are not calculated."
+      ],
+      "required_equipment": [
+        "hob"
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "method_origin": "project_authored_basic_method_not_source_transcription",
+      "process_water_policy": "separate_drinking_water_not_procurement_or_cooked_yield",
+      "portion_policy": "Project test portion, not a recommended personal intake.",
+      "review_status": "kitchen_and_dietitian_review_pending",
+      "recipe_license": "CC-BY-SA-4.0",
+      "adaptation_notes": [
+        "This plain one-person component is project-authored and source-inspired; no cup-to-gram or source-yield conversion was made.",
+        "Source oil, butter and salt are omitted where present. Use the stated exact dry food profile; cooking water comes from its package directions, not a guessed universal ratio."
+      ]
+    },
+    {
+      "id": "ST05",
+      "title": "Plain Long-Grain Brown Rice",
+      "role": "staple_component",
+      "base_servings": 1,
+      "ingredients_g": {
+        "rice_brown": "60"
+      },
+      "reference_key": "FC538684",
+      "instructions": [
+        "Weigh 60 g of the exact dry food profile: Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program). The portion is project-authored, not converted from source cups or yield.",
+        "Rinse if directed by the food package. Cook in a saucepan with separate drinking water, following the package water ratio and method until the grains are tender; do not assume a universal cook time.",
+        "Serve the whole portion. No oil or salt is included; absorbed process water and cooked yield are not calculated."
+      ],
+      "required_equipment": [
+        "hob"
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "method_origin": "project_authored_basic_method_not_source_transcription",
+      "process_water_policy": "separate_drinking_water_not_procurement_or_cooked_yield",
+      "portion_policy": "Project test portion, not a recommended personal intake.",
+      "review_status": "kitchen_and_dietitian_review_pending",
+      "recipe_license": "CC-BY-SA-4.0",
+      "adaptation_notes": [
+        "This plain one-person component is project-authored and source-inspired; no cup-to-gram or source-yield conversion was made.",
+        "Source oil, butter and salt are omitted where present. Use the stated exact dry food profile; cooking water comes from its package directions, not a guessed universal ratio."
+      ]
+    },
+    {
+      "id": "ST06",
+      "title": "Plain Quinoa",
+      "role": "staple_component",
+      "base_servings": 1,
+      "ingredients_g": {
+        "quinoa": "60"
+      },
+      "reference_key": "FC235534",
+      "instructions": [
+        "Weigh 60 g of the exact dry food profile: Quinoa, uncooked. The portion is project-authored, not converted from source cups or yield.",
+        "Rinse if directed by the food package. Cook in a saucepan with separate drinking water, following the package water ratio and method until the grains are tender; do not assume a universal cook time.",
+        "Serve the whole portion. No oil or salt is included; absorbed process water and cooked yield are not calculated."
+      ],
+      "required_equipment": [
+        "hob"
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "method_origin": "project_authored_basic_method_not_source_transcription",
+      "process_water_policy": "separate_drinking_water_not_procurement_or_cooked_yield",
+      "portion_policy": "Project test portion, not a recommended personal intake.",
+      "review_status": "kitchen_and_dietitian_review_pending",
+      "recipe_license": "CC-BY-SA-4.0",
+      "adaptation_notes": [
+        "This plain one-person component is project-authored and source-inspired; no cup-to-gram or source-yield conversion was made.",
+        "Source oil, butter and salt are omitted where present. Use the stated exact dry food profile; cooking water comes from its package directions, not a guessed universal ratio."
+      ]
+    },
+    {
+      "id": "ST07",
+      "title": "Plain Wheat Couscous",
+      "role": "staple_component",
+      "base_servings": 1,
+      "ingredients_g": {
+        "couscous": "60"
+      },
+      "reference_key": "FC421073",
+      "instructions": [
+        "Weigh 60 g of the exact dry food profile: Couscous, dry. The portion is project-authored, not converted from source cups or yield.",
+        "Use separate boiling drinking water and follow the plain wheat couscous package hydration directions. Cover off the heat until tender, then fluff; add no oil, butter or salt.",
+        "Serve the whole portion. No oil or salt is included; absorbed process water and cooked yield are not calculated."
+      ],
+      "required_equipment": [
+        "hob"
+      ],
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "method_origin": "project_authored_basic_method_not_source_transcription",
+      "process_water_policy": "separate_drinking_water_not_procurement_or_cooked_yield",
+      "portion_policy": "Project test portion, not a recommended personal intake.",
+      "review_status": "kitchen_and_dietitian_review_pending",
+      "recipe_license": "CC-BY-SA-4.0",
+      "adaptation_notes": [
+        "This plain one-person component is project-authored and source-inspired; no cup-to-gram or source-yield conversion was made.",
+        "Source oil, butter and salt are omitted where present. Use the stated exact dry food profile; cooking water comes from its package directions, not a guessed universal ratio."
+      ]
+    }
+  ]
+}

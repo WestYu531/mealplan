@@ -1,0 +1,72 @@
+{
+  "schema_version": "mealprep-guidance-1",
+  "jurisdiction": "US federal home-food-handling guidance; not commercial HACCP validation",
+  "sources": [
+    {
+      "id": "FS_STEPS",
+      "title": "FoodSafety.gov — Four Steps to Food Safety",
+      "url": "https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety",
+      "checked_on": "2026-11-29",
+      "verification": "Article text inspected through web access; direct HTML download returned HTTP error.",
+      "notes": "Separate raw and ready-to-eat foods. Chill perishable food within two hours, or one hour above 32 C. Use shallow containers. Microwave food thoroughly to 74 C and stir during heating."
+    },
+    {
+      "id": "FS_STORAGE",
+      "title": "FoodSafety.gov — Cold Food Storage Chart",
+      "url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "checked_on": "2026-11-29",
+      "verification": "Article text inspected through web access; direct HTML download returned HTTP error.",
+      "notes": "Cold storage limits assume a refrigerator at 4 C or below and a freezer at -18 C or below. Cooked meat/poultry and meat/vegetable soups or stews have a three-to-four-day refrigerator guideline. Raw ingredients have different limits."
+    },
+    {
+      "id": "FS_LEFTOVERS",
+      "title": "FoodSafety.gov — Leftovers for Safe Keeping",
+      "url": "https://www.foodsafety.gov/blog/thanksgiving-leftovers-safe-keeping-weekend-grazing",
+      "checked_on": "2026-11-29",
+      "verification": "Article text inspected through web access.",
+      "notes": "Promptly portion cooked leftovers into shallow containers and chill or freeze; do not wait for room temperature. General leftovers guidance is three to four refrigerated days. Frozen leftovers can be reheated without thawing. Cover, vent and rotate microwave-safe containers, check 74 C in several places and allow a standing time. Reheat sauces, soups and gravies to a rolling boil."
+    },
+    {
+      "id": "NCHFP_QUALITY",
+      "title": "National Center for Home Food Preservation — Foods That Do Not Freeze Well",
+      "url": "https://nchfp.uga.edu/how/freeze/freezing-basics/foods-that-do-not-freeze-well/",
+      "checked_on": "2026-11-29",
+      "verification": "Article inspected; an HTML snapshot is retained locally when available.",
+      "notes": "Quality after freezing can deteriorate for raw salad vegetables, boiled potatoes, plain cooked pasta, milk sauces, crumb toppings and fried foods. This quality guidance is separate from microbial safety; it does not certify the project recipes."
+    },
+    {
+      "id": "USU_RICE",
+      "title": "Utah State University Extension — How Long Can Cooked Rice Sit Out?",
+      "url": "https://extension.usu.edu/answers/articles/how-long-can-cooked-rice-sit-out",
+      "checked_on": "2026-11-29",
+      "verification": "Article inspected through web access.",
+      "notes": "Improperly cooled rice can develop bacterial toxins that reheating may not remove. Portion promptly into shallow containers, keep chilled at 4 C or below, and use within three to four days or freeze. Heat only the portion to be eaten and check 74 C; do not use reheating to rescue rice left out too long."
+    },
+    {
+      "id": "UCCE_RICE",
+      "title": "UC Cooperative Extension — Preparing Rice That Is Safe to Enjoy for Several Days",
+      "url": "https://class.ucanr.edu/sites/default/files/2020-09/Food_Safety_Update86444.pdf",
+      "checked_on": "2026-11-29",
+      "verification": "Two-page extension handout inspected through web access.",
+      "notes": "For rapid cooling, portion cooked rice in shallow containers and move it directly to refrigeration within one hour. The project adopts this stricter rice chilling instruction rather than the general two-hour allowance; do not wait for a whole preparation session to finish."
+    }
+  ],
+  "policy": {
+    "fridge_max_c": 4,
+    "freezer_max_c": -18,
+    "reheat_min_c": 74,
+    "project_fridge_max_hours": 72,
+    "official_general_leftovers_fridge_days": "3–4",
+    "cool_within_minutes": 120,
+    "hot_ambient_above_c": 32,
+    "hot_ambient_cool_within_minutes": 60,
+    "max_plan_days": 5,
+    "max_servings_per_cooking_run": 1,
+    "basis": "72 hours is the project conservative planning bound, not a new official limit. Times are measured from actual confirmed cooking completion. No multi-serving cook duration or cooled cooked yield is inferred.",
+    "rice_food_ids": [
+      "rice_white",
+      "rice_brown"
+    ],
+    "rice_cool_within_minutes": 60
+  }
+}

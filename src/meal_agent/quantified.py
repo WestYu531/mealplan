@@ -65,6 +65,9 @@ def validate_catalog(catalog):
         for identifier, grams in recipe["ingredients"].items():
             if identifier not in foods or number(grams) <= 0:
                 raise ValueError("食谱含未知食材或无效克数。")
+    if "lunch_composition" in catalog:
+        from .complete_lunch import validate_composition
+        validate_composition(catalog)
     return catalog
 
 
@@ -131,7 +134,7 @@ def parse_inventory_lines(text, catalog):
 
 
 def validate_request(request, catalog):
-    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment", "protein_groups", "side_recipe_id", "required_ingredients"}:
+    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment", "protein_groups", "side_recipe_id", "required_ingredients", "complete_lunch", "staple_component_id"}:
         raise ValueError("包含未知规划条件，不能静默忽略。")
     days = request.get("days", 3)
     if type(days) is not int or not 1 <= days <= 3:
@@ -180,6 +183,15 @@ def validate_request(request, catalog):
         if not isinstance(required,list) or len(required)>20 or any(not isinstance(k,str) for k in required):
             raise ValueError('Required ingredients must be a bounded food-name list.')
         normalized['required_ingredients'] = sorted({food_id(k,catalog) for k in required})
+    if "complete_lunch" in request:
+        if type(request['complete_lunch']) is not bool or request['complete_lunch'] and 'lunch_composition' not in catalog:
+            raise ValueError('Complete lunches require a composition-enabled catalog.')
+        normalized['complete_lunch'] = request['complete_lunch']
+    if 'staple_component_id' in request:
+        staple=request['staple_component_id']
+        if not normalized.get('complete_lunch') or staple is not None and (not isinstance(staple,str) or not any(c['id']==staple for c in catalog['lunch_composition']['staples'])):
+            raise ValueError('Select a supported staple in complete-lunch mode.')
+        normalized['staple_component_id']=staple
     return normalized
 
 
@@ -205,6 +217,11 @@ def scale_recipe(recipe, portion_factor, catalog):
 
 
 def compose_meal(recipe, portion_factor, catalog, request):
+    if request.get('complete_lunch'):
+        from .complete_lunch import meal_options
+        meal=next(meal_options(recipe,portion_factor,catalog,request),None)
+        if meal is None: raise ValueError('No complete lunch matches this main and portion.')
+        return meal
     meal = scale_recipe(recipe, portion_factor, catalog)
     side_id = request.get("side_recipe_id")
     if side_id:
@@ -237,6 +254,11 @@ def variants(catalog, request):
         if set(recipe["ingredients"]) & set(request["excluded"]):
             continue
         for factor in FACTORS if request["allow_portion_adjustment"] else ("1",):
+            if request.get('complete_lunch'):
+                from .complete_lunch import meal_options
+                output.setdefault(recipe['id'],[]).extend(meal_options(recipe,factor,catalog,request))
+                if not output[recipe['id']]: output.pop(recipe['id'])
+                continue
             meal = compose_meal(recipe, factor, catalog, request)
             if ((not request["require_meat"] or meal["contains_meat"]) and meets_targets(meal, request["targets"])
                     and not set(meal["ingredients_g"]) & set(request["excluded"])):
@@ -286,6 +308,9 @@ def plan_quantified(catalog, request):
     validate_catalog(catalog)
     request = validate_request(request, catalog)
     groups = variants(catalog, request)
+    if request.get('complete_lunch'):
+        from .complete_lunch import select_menu
+        return select_menu(groups,request,catalog)
     if len(groups) < request["days"]:
         message = ("Not enough distinct main dishes satisfy your filters and combined main/side nutrient targets. No constraints were relaxed."
                    if catalog.get("language") == "en" else "当前食谱及允许份量范围内，符合所有条件的不同食谱不足；没有放宽目标或排除条件。")
@@ -389,7 +414,11 @@ def validate_plan(plan, catalog):
         if (catalog.get("supports_dish_roles") and recipe.get("role") != "protein_dish"
                 or request.get("protein_groups") and recipe.get("group") not in request["protein_groups"]):
             raise ValueError("Saved plan contains a side as its main or violates the selected protein groups.")
-        expected = compose_meal(recipe, meal["portion_factor"], catalog, request)
+        if request.get('complete_lunch'):
+            from .complete_lunch import compose_complete
+            expected=compose_complete(recipe,meal['portion_factor'],catalog,request,meal.get('component_selection',{}))
+        else:
+            expected = compose_meal(recipe, meal["portion_factor"], catalog, request)
         if any(meal.get(key) != value for key, value in expected.items()):
             raise ValueError("计划中的食材、营养或步骤已与来源不一致。")
         if (not meets_targets(meal, request["targets"]) or set(meal["ingredients_g"]) & set(request["excluded"])
@@ -432,13 +461,15 @@ def render_quantified(plan, catalog):
 
 def inventory_feedback(plan,catalog):
     choices = variants(catalog,validate_request(plan['request'],catalog))
-    eligible = [values[0] for values in choices.values()]
+    eligible = [meal for values in choices.values() for meal in values]
     feedback=[]
     for item in plan['request']['inventory']:
         key=item['ingredient']
         days=[m['day'] for m in plan['meals'] if key in m['ingredients_g']]
         all_count=sum(key in r['ingredients'] for r in catalog['recipes'])
-        eligible_count=sum(key in m['ingredients_g'] for m in eligible)
+        if plan['request'].get('complete_lunch'):
+            all_count += sum(key in r['ingredients_g'] for r in catalog['lunch_composition']['staples'])
+        eligible_count=len({m['recipe_id'] for m in eligible if key in m['ingredients_g']})
         reason = ('zero_stock' if number(item['quantity'])==0 else 'used' if days else
                   'no_catalog_recipe' if not all_count else 'filtered_out' if not eligible_count else 'not_selected')
         feedback.append({'ingredient':key,'available_g':item['quantity'],'scheduled_days':days,

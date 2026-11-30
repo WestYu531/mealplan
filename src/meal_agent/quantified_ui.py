@@ -140,10 +140,10 @@ def render_quantified_workspace(root):
     render_quantified_result(root,catalog,plan)
 
 
-def render_quantified_result(root, catalog, plan, on_replace=None, key_prefix="q", replacement_paused=False):
+def render_quantified_result(root, catalog, plan, on_replace=None, key_prefix="q", replacement_paused=False, on_component=None):
     if catalog.get("language") == "en":
         from .western_ui import render_western_result
-        render_western_result(root, catalog, plan, on_replace, key_prefix, replacement_paused)
+        render_western_result(root, catalog, plan, on_replace, key_prefix, replacement_paused, on_component)
         return
     st.subheader("每日份量与营养估算")
     for meal in plan["meals"]:

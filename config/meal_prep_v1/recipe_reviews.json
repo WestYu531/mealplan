@@ -1,0 +1,1286 @@
+{
+  "schema_version": "mealprep-reviews-1",
+  "reviewed_on": "2026-11-29",
+  "scope": "Document screening for a bounded prototype; not kitchen, sensory or microbial validation. Unknowns are preserved.",
+  "reviews": [
+    {
+      "id": "western:C01",
+      "title": "Lemon and Rosemary Roast Chicken",
+      "role": "protein_dish",
+      "formulation_sha256": "b98fc923b22d11525c7123fc84a67aec9aa251c63a49d11a1f06d955afc4f03c",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: recipe-specific preparation/equipment or freezing-quality review remains incomplete. Retained for ordinary lunch planning.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:C02",
+      "title": "Chicken Cacciatore with Peppers and Mushrooms",
+      "role": "protein_dish",
+      "formulation_sha256": "126f6ffcc7c1f1cce4fc4ba0e5daa18fbfa9dc3dee915b9d1ccea2dad4284560",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:C03",
+      "title": "Oven-Baked Chicken Parmesan",
+      "role": "protein_dish",
+      "formulation_sha256": "14585e3fb668544fd62cf255e39f13243fd8f27ad2176d20eb707127688e6604",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: crumb coating texture and multi-stage preparation remain untested; a generic freezer claim is insufficient.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:C04",
+      "title": "Creamy Chicken and Spinach Pasta",
+      "role": "protein_dish",
+      "formulation_sha256": "c92ac14c2f8ba898ff48d539b7701cebe5692075ca85e9fa7f43f2bc9781f4d4",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: dairy sauce formulation needs recipe-specific reheating/freezing review; general quality guidance cannot certify this dish.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:C05",
+      "title": "Chicken and Broccoli Potato Bake",
+      "role": "protein_dish",
+      "formulation_sha256": "9a484e7ac432e2de8f73b56c6304dc29389a8fffb408386c6de2601cc15d50d5",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: dairy sauce formulation needs recipe-specific reheating/freezing review; general quality guidance cannot certify this dish.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:C06",
+      "title": "Paprika Tomato Barbecue Chicken Thighs",
+      "role": "protein_dish",
+      "formulation_sha256": "5cd24e51ff8b97047bf0a82f8b512840a1a131f730c612e726cf3605ee53af49",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob",
+        "oven"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:P01",
+      "title": "Lemon Rosemary Pork Tenderloin",
+      "role": "protein_dish",
+      "formulation_sha256": "923cb7cfc994a037192939853cce81b46773ddf6d549472f0bc9822c51d60637",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "oven"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:P02",
+      "title": "Apple-Glazed Pork and Onions",
+      "role": "protein_dish",
+      "formulation_sha256": "4ecd44cae41c97d3be625adb6ebc38d1fec28fa95f44e09ed44a0758b6c758dd",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:P03",
+      "title": "Paprika-Grilled Pork with Bell Peppers",
+      "role": "protein_dish",
+      "formulation_sha256": "293065a1d622aacb00e80ce6965e5efc85a983411f7bf1187b0929ac9fa133fc",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob",
+        "grill_pan"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:P04",
+      "title": "Pork Medallions with Creamy Mushrooms",
+      "role": "protein_dish",
+      "formulation_sha256": "04a9852c5128c9ee1087f155c01279f32cd4bf34bd5aed5470c8be5cb4e98fb2",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: dairy sauce formulation needs recipe-specific reheating/freezing review; general quality guidance cannot certify this dish.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:P05",
+      "title": "Pork Meatloaf with Tomato Topping",
+      "role": "protein_dish",
+      "formulation_sha256": "8b6ccfd21b6e7dbe366b609143704d71f94870a2b8db7dd3c8e7e1e605ac4adb",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "oven"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:P06",
+      "title": "Danish-Style Pork Meatballs",
+      "role": "protein_dish",
+      "formulation_sha256": "5f01e381956d31986bc72b8097f342da7ec8815cac5b9134ac2ab8a9690454ea",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: dairy sauce formulation needs recipe-specific reheating/freezing review; general quality guidance cannot certify this dish.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:B01",
+      "title": "Beef and Mushroom Stroganoff-Style Skillet",
+      "role": "protein_dish",
+      "formulation_sha256": "c5fab87f7983ee3f6755e17c70a9d4b9d2b25fc86ce51c8db80852fcd31731a0",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: dairy sauce formulation needs recipe-specific reheating/freezing review; general quality guidance cannot certify this dish.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:B02",
+      "title": "Beef and Root Vegetable Stew",
+      "role": "protein_dish",
+      "formulation_sha256": "42c610b8808da25ac74f0edf672ea46af1076503b9ca87006790358ddd224cad",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: recipe-specific preparation/equipment or freezing-quality review remains incomplete. Retained for ordinary lunch planning.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:B03",
+      "title": "Italian-Style Beef Meatballs in Tomato Sauce",
+      "role": "protein_dish",
+      "formulation_sha256": "e0120ba4974273153a12c77b51d9e1debbf1e6d4276f7586bc0c62fe2990eefb",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:B04",
+      "title": "Herbed Beef Burger Patties",
+      "role": "protein_dish",
+      "formulation_sha256": "9b0915c54b169f4215e40a2f0a05065c1096a8c8611d42a0afaf94e6ce563038",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob",
+        "grill_pan"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:B05",
+      "title": "Texas-Style Tomato Beef Chili",
+      "role": "protein_dish",
+      "formulation_sha256": "69a200342f938a6a1288f0143716d5463ed39e076d6de8d332ff57cfc52aa14d",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:B06",
+      "title": "Beef Bolognese Spaghetti",
+      "role": "protein_dish",
+      "formulation_sha256": "c55b1449f43db4a65430258a8d0ab1441dd59c921a365fa13f8aba11a142cbef",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: recipe-specific preparation/equipment or freezing-quality review remains incomplete. Retained for ordinary lunch planning.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:L01",
+      "title": "Rosemary-Grilled Lamb and Zucchini",
+      "role": "protein_dish",
+      "formulation_sha256": "1bc00e2fe543c374c4ec96b6969287ba59ea7c7f0976bd23914219e06f71a181",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob",
+        "grill_pan"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:L02",
+      "title": "Irish-Style Lamb and Potato Stew",
+      "role": "protein_dish",
+      "formulation_sha256": "3340fec49ec4acf75b7356007f3ed0700f09793c6b34bf9ba977bd9fec39ccb1",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: recipe-specific preparation/equipment or freezing-quality review remains incomplete. Retained for ordinary lunch planning.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:L03",
+      "title": "Lamb Shepherd's Pie",
+      "role": "protein_dish",
+      "formulation_sha256": "b71c4bd1fb5dc20b74e0f3af234bc3455b33f7f0ab7e598fe08fbd26295944fa",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: dairy sauce formulation needs recipe-specific reheating/freezing review; general quality guidance cannot certify this dish.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:D01",
+      "title": "Orange-Glazed Duck with Carrots",
+      "role": "protein_dish",
+      "formulation_sha256": "dc438959b9a156fa68c6c3a0f54c1921216b03209e8213d4f9aadd05ae18d2f0",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "oven"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:D02",
+      "title": "Balsamic-Seared Duck with Mushrooms",
+      "role": "protein_dish",
+      "formulation_sha256": "0e8f958c81f2fc239d243fd15eead31429c6cc2ed60a1e13b10d64b596420443",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:D03",
+      "title": "Creamy Duck Mushroom and Barley Soup",
+      "role": "protein_dish",
+      "formulation_sha256": "e2896e3120f20377586d08dcf413661f7d7b817ac2394152574b30bfd738405f",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: dairy sauce formulation needs recipe-specific reheating/freezing review; general quality guidance cannot certify this dish.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:F01",
+      "title": "Honey Mustard Baked Salmon",
+      "role": "protein_dish",
+      "formulation_sha256": "301e7eeb6d7ec532264d90b8dd28cca868a5f298f8307ea07b97641cefeb2214",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "oven"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:F02",
+      "title": "Rosemary Salmon with Green Beans",
+      "role": "protein_dish",
+      "formulation_sha256": "1f5628ca15cbcf4666d4b0d41ae3572d167718d651740f884810a6c3bc54f065",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: recipe-specific preparation/equipment or freezing-quality review remains incomplete. Retained for ordinary lunch planning.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:F03",
+      "title": "Tomato and Basil Poached Salmon",
+      "role": "protein_dish",
+      "formulation_sha256": "a62dc71d1c6b3155f73a86778ca90a0e9c88fbaceb8899b9a94ad134b37b4e9f",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:F04",
+      "title": "Parmesan-Crusted Baked Cod",
+      "role": "protein_dish",
+      "formulation_sha256": "a2eb40e604b8e3042db0c2050b632288a066aad6e49ab40113936e6ec8a730e5",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: crumb coating texture and multi-stage preparation remain untested; a generic freezer claim is insufficient.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:F05",
+      "title": "Cod with Creamy Onions and Garlic",
+      "role": "protein_dish",
+      "formulation_sha256": "06dea37ca99469895216ff11d1b05f598791b6cab38c2fc3cd5a0e27a4147346",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: dairy sauce formulation needs recipe-specific reheating/freezing review; general quality guidance cannot certify this dish.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:F06",
+      "title": "Oven Cod and Potato Wedges",
+      "role": "protein_dish",
+      "formulation_sha256": "1ee0552f24d9519c87d8a0999d4080368f63cb9fcb9d6713748979d17a46378e",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: recipe-specific preparation/equipment or freezing-quality review remains incomplete. Retained for ordinary lunch planning.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:S01",
+      "title": "Garlic Shrimp Scampi Pasta",
+      "role": "protein_dish",
+      "formulation_sha256": "291a6cf33ee5f36af45d4d11cb82ddc609512765794a68b2784c20bda11205db",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: recipe-specific preparation/equipment or freezing-quality review remains incomplete. Retained for ordinary lunch planning.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:S02",
+      "title": "Lemon Butter Shrimp Skillet",
+      "role": "protein_dish",
+      "formulation_sha256": "28e7c3c7d659dcc7c2dabaebaa97b76514feaf4dae8fa7c0cbd947bd8b463de3",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: recipe-specific preparation/equipment or freezing-quality review remains incomplete. Retained for ordinary lunch planning.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:S03",
+      "title": "Creole-Style Tomato Shrimp",
+      "role": "protein_dish",
+      "formulation_sha256": "a87ba1e8efaba84f60ba00775c9eda9a2aff1a7aeddfd0bd4b06f2d1ed5ee184",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:S04",
+      "title": "Paprika-Grilled Shrimp and Peppers",
+      "role": "protein_dish",
+      "formulation_sha256": "772f73b6e0f0a93a681b6b2f508ce4b7428f2f1e567b1552b29db11c9d113624",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: recipe-specific preparation/equipment or freezing-quality review remains incomplete. Retained for ordinary lunch planning.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:V01",
+      "title": "Ratatouille",
+      "role": "vegetable_side",
+      "formulation_sha256": "00f55f9a9166191d9643afc6d7fa63e375d679e9d15b2ede647d48954f296751",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:V02",
+      "title": "Garlic and Parsley Sauteed Mushrooms",
+      "role": "vegetable_side",
+      "formulation_sha256": "a181ef7fd155d19c08e478d82e85ee9537c8a315a0e52e1d17b077d07b305e52",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project-screened cooked dish; ingredient list and authored method inspected. General leftover rules apply conditionally; recipe-specific freezer quality and kitchen performance remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:V03",
+      "title": "Creamed Spinach with Milk Roux",
+      "role": "vegetable_side",
+      "formulation_sha256": "c648f390805983c36d5de1898802ecebc9bec392286da252e4ff9c2187463cdb",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: dairy sauce formulation needs recipe-specific reheating/freezing review; general quality guidance cannot certify this dish.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:V04",
+      "title": "Apple-Cider Cabbage Slaw",
+      "role": "vegetable_side",
+      "formulation_sha256": "efb5f92525f632db42fb605338e66c5f7c6e7b6bf858ab165ee9dc67d29c9031",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: raw salad storage is not covered by this cooked-leftover workflow; freezing also has documented texture limitations.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:V05",
+      "title": "Green Beans with Tomato and Onion",
+      "role": "vegetable_side",
+      "formulation_sha256": "5332fe2b6061fc0a85ed6593b594ba1cfaeff0fd17b0e4a62108ad8e8767d8fc",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: dairy sauce formulation needs recipe-specific reheating/freezing review; general quality guidance cannot certify this dish.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:V06",
+      "title": "Mediterranean Cucumber and Tomato Salad",
+      "role": "vegetable_side",
+      "formulation_sha256": "5413653143590684dd4152989adc2a26a922e627fa719d93d682fa97189a5d5f",
+      "status": "review_pending",
+      "eligible_for_m4": false,
+      "required_equipment": [],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Not activated for M4: raw salad storage is not covered by this cooked-leftover workflow; freezing also has documented texture limitations.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "ST01",
+      "title": "Plain pasta",
+      "role": "staple_component",
+      "formulation_sha256": "6d0c2576aff4ee982605b3b2fc5ea854c240adb66e9d88e2a83398fd963ee2a7",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project basic component; use the declared input portion and package method. Freezing quality is untested. Plain pasta and boiled potato have specific quality cautions in NCHFP guidance.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "ST02",
+      "title": "Plain pearl barley",
+      "role": "staple_component",
+      "formulation_sha256": "8e5dfbeafdbf3e3b44cafb713126973719297a072a158a2b90e44e9a6cc77382",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project basic component; use the declared input portion and package method. Barley-specific freezer quality is unknown, not assumed good.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "ST03",
+      "title": "Plain boiled russet potato",
+      "role": "staple_component",
+      "formulation_sha256": "e111bd8868d690cc8f5b6951066c1e446fabceaaf9c31077da2a1dde8b8c3b5b",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Project basic component; use the declared input portion and package method. Freezing quality is untested. Plain pasta and boiled potato have specific quality cautions in NCHFP guidance.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E01",
+      "title": "Plain Steamed Broccoli",
+      "role": "vegetable_side",
+      "formulation_sha256": "26f8bb2c11760b0aa7369020e243b4cd338c52e02b097909bab0e79b5aa18f0b",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E02",
+      "title": "Roasted Broccoli with Garlic",
+      "role": "vegetable_side",
+      "formulation_sha256": "c14789bcda36ca7877a6fed95a6c41fd43df206c1f15ec21568e3d38dc37e096",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "oven"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E03",
+      "title": "Olive Oil Roasted Carrots",
+      "role": "vegetable_side",
+      "formulation_sha256": "3f4f0e97a9c3d17ea56fdf5e0940a8ddb56baed1d4cf85067b97b3147fd03d46",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "oven"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E04",
+      "title": "Garlic Sauteed Spinach",
+      "role": "vegetable_side",
+      "formulation_sha256": "ffcf0254a901c01b7d43cebc0cbe6a772678837b9f64b452955ce7c1a3496d67",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E05",
+      "title": "Plain Covered-Pan Green Beans",
+      "role": "vegetable_side",
+      "formulation_sha256": "9d69ca09dd524a7740fb7be5b040d4f31d449ebff4947ba2b3d65441036feb3f",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E06",
+      "title": "Roasted Green Beans and Red Pepper",
+      "role": "vegetable_side",
+      "formulation_sha256": "3542ffdf9f0fff4fbe78283aea58458f18d8514288a27ff47e27ebb47a1d0c9e",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "oven"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E07",
+      "title": "Roasted Zucchini",
+      "role": "vegetable_side",
+      "formulation_sha256": "331ff7938644b12dab16b6d9432b6465884c72294712456cbb5d6cc4b93dadbb",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "oven"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:E08",
+      "title": "Garlic Butter Sauteed Cabbage",
+      "role": "vegetable_side",
+      "formulation_sha256": "2966a9c0dd8dc231e3f7a441e9686f5df5aa401c550034a639bd7d9da833a1cc",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "ST04",
+      "title": "Plain Long-Grain White Rice",
+      "role": "staple_component",
+      "formulation_sha256": "2ff3068bc496149d64e5c07cde7ace234f200897f928ffff443384744c4a1285",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested. Rice-specific rapid-chilling guidance is required.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS",
+        "USU_RICE",
+        "UCCE_RICE"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "ST05",
+      "title": "Plain Long-Grain Brown Rice",
+      "role": "staple_component",
+      "formulation_sha256": "b447297aef36ed04278f46c2d8d286f7dbe29fa6ce2ac9388e02f7e4d7756953",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested. Rice-specific rapid-chilling guidance is required.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS",
+        "USU_RICE",
+        "UCCE_RICE"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "ST06",
+      "title": "Plain Quinoa",
+      "role": "staple_component",
+      "formulation_sha256": "bb90dda7f181b7cd724836569cd6e20e57dad6cfd45ad7d668f09295ed7079cf",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    },
+    {
+      "id": "ST07",
+      "title": "Plain Wheat Couscous",
+      "role": "staple_component",
+      "formulation_sha256": "7fef83c60e6af7e3468ba81877cd5dd558b0c56a44f55de42ac0283f91d449f4",
+      "status": "project_screened_candidate",
+      "eligible_for_m4": true,
+      "required_equipment": [
+        "hob"
+      ],
+      "assessment_origin": "project_authored_document_review_not_source_author_endorsement",
+      "reason": "Source ingredients and method identity recovered from a selected Food.com mother-corpus record. Explicitly project-adapted single-portion inputs and equipment have been document-screened; actual cooking duration, multi-serving capacity and freezer texture remain untested.",
+      "storage_rule_sources": [
+        "FS_STEPS",
+        "FS_STORAGE",
+        "FS_LEFTOVERS"
+      ],
+      "quality_rule_sources": [
+        "NCHFP_QUALITY"
+      ],
+      "freezer_quality": "not_kitchen_tested",
+      "batch_capacity": "unknown_use_individual_portion_runs",
+      "kitchen_tested": false
+    }
+  ]
+}

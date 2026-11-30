@@ -78,8 +78,9 @@ Three additional **data components**, not three new main dishes, are ready:
 
 They include authored methods, input forms, calculated macros and direct FDC
 references. Their portions are functional test choices, not recommended intake.
-They are not automatically added to current app plans; M3 will compose and
-recalculate main/staple/side combinations.
+M3 now adds these components when needed in composition-enabled new plans and
+recalculates main/staple/side combinations. Old plans keep their original mode.
+See [M3 behavior and validation](milestone-3-complete-lunches.md).
 
 Two method wording gaps were clarified without changing ingredient grams:
 B02 now names its potato, carrot, onion and tomato; B05 explicitly names the

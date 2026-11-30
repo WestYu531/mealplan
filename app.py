@@ -261,10 +261,15 @@ def main():
     st.markdown("**MEALPLAN / LUNCH PLANNER**" if western_available else "**MEALPLAN　/　午餐规划助手**")
     st.title("Plan your next few lunches." if western_available else "这几天的午餐，一起安排好。")
     st.caption("Use what you have, swap a main dish and keep your shopping quantities together." if western_available else "用好已有食材，随时换一道菜，把需要买的东西放进同一张清单。")
-    workspace = st.radio("Planning workspace" if western_available else "规划方式", ["对话规划", "份量与营养（试用）"],
-                         index=1 if st.query_params.get("mode") == "quantified" else 0,
-                         format_func=(lambda x: {"对话规划":"Chat planner", "份量与营养（试用）":"Portions and nutrition"}[x]) if western_available else (lambda x: x),
+    workspace = st.radio("Planning workspace" if western_available else "规划方式", ["对话规划", "份量与营养（试用）", "五天备餐"] if western_available else ["对话规划", "份量与营养（试用）"],
+                         index=2 if western_available and st.query_params.get("mode")=="prep" else 1 if st.query_params.get("mode") == "quantified" else 0,
+                         format_func=(lambda x: {"对话规划":"Chat planner", "份量与营养（试用）":"Portions and nutrition", "五天备餐":"Five-day meal prep"}[x]) if western_available else (lambda x: x),
                          horizontal=True, key="planning_workspace")
+    if workspace == "五天备餐":
+        st.query_params["mode"]="prep"
+        from meal_agent.meal_prep_ui import render_meal_prep
+        render_meal_prep(ROOT)
+        return
     if workspace == "份量与营养（试用）":
         st.query_params["mode"] = "quantified"
         from meal_agent.quantified_ui import render_quantified_workspace

@@ -12,6 +12,10 @@ def _object(properties):
     return {"type":"object", "properties":properties, "required":list(properties), "additionalProperties":False}
 
 QUANTITY_PROPERTIES = {
+    "complete_lunch": {"type":["boolean","null"]},
+    "staple_action": {"type":"string","enum":["keep","set","clear"]},
+    "staple_component_id": {"type":["string","null"]},
+    "replacement_component": {"anyOf":[_object({"role":{"type":"string","enum":["staple","vegetable_side"]}, "id":{"type":["string","null"]}}), {"type":"null"}]},
     "inventory_mode": {"type":"string","enum":["keep","set","patch","clear"]},
     "items": {"type":"array","maxItems":20,"items":_object({
         "ingredient":{"type":"string"}, "operation":{"type":"string","enum":["set","add","remove"]},
@@ -42,7 +46,7 @@ QUANTITY_PROPERTIES = {
 
 
 def empty_quantity():
-    return {"inventory_mode":"keep","items":[],"confirm_requested_basis":False,"require_meat":None,
+    return {"complete_lunch":None,"staple_action":"keep","staple_component_id":None,"replacement_component":None,"inventory_mode":"keep","items":[],"confirm_requested_basis":False,"require_meat":None,
             "excluded_add":[],"excluded_remove":[],"target_updates":[],"target_scope":None,
             "clear_targets":False,"cancel_pending":False,"allow_portion_adjustment":None,"protein_groups":None,"side_action":"keep",
             "side_recipe_id":None,"required_add":[],"required_remove":[],"addition_use":None,"replacement_groups":[],"replacement_ingredients":[]}
@@ -210,11 +214,21 @@ def validate_quantity(value):
         raise ValueError("Invalid quantity mode or target scope")
     for key in ["confirm_requested_basis","clear_targets","cancel_pending"]:
         if type(value[key]) is not bool: raise ValueError("Invalid quantity boolean")
-    for key in ["require_meat","allow_portion_adjustment","addition_use"]:
+    for key in ["require_meat","allow_portion_adjustment","addition_use","complete_lunch"]:
         if value[key] is not None and type(value[key]) is not bool: raise ValueError("Invalid nullable quantity boolean")
+    if value['staple_action'] not in ['keep','set','clear'] or value['staple_action']=='set' and not value['staple_component_id']:
+        raise ValueError('Invalid staple action')
+    staple=value['staple_component_id']
+    if staple is not None and (not isinstance(staple,str) or len(staple)>160) or value['staple_action']!='set' and staple is not None:
+        raise ValueError('Invalid staple identity')
+    component=value['replacement_component']
+    if component is not None and (not isinstance(component,dict) or set(component)!={'role','id'} or component['role'] not in ['staple','vegetable_side'] or component['id'] is not None and (not isinstance(component['id'],str) or not 1<=len(component['id'])<=160)):
+        raise ValueError('Invalid component replacement')
     for key in ["excluded_add","excluded_remove","required_add","required_remove","replacement_ingredients"]:
         if not isinstance(value[key],list) or len(value[key])>(10 if key=='replacement_ingredients' else 20) or any(not isinstance(x,str) or not x.strip() or len(x)>150 for x in value[key]):
             raise ValueError("Invalid quantity exclusion")
+    if value['replacement_component'] is not None and (value['replacement_groups'] or value['replacement_ingredients']):
+        raise ValueError('Choose a main swap or component swap, not both.')
     if not isinstance(value['replacement_groups'],list) or len(value['replacement_groups'])>7 or any(g not in ['chicken','pork','beef','lamb','duck','fish','shrimp'] for g in value['replacement_groups']):
         raise ValueError('Invalid replacement protein groups')
     groups = value['protein_groups']
@@ -285,7 +299,7 @@ def context_for_model(state):
         "quantity_pending":state.get("quantity_pending"),
         "current_quantity_plan":None if not state.get("quantity_plan") else {
             "request":state["quantity_plan"]["request"],
-            "meals":[{"day":m["day"],"title":m["title"]} for m in state["quantity_plan"]["meals"]]},
+            "meals":[{"day":m["day"],"title":m["title"],"components": [{"id":c["recipe_id"],"title":c["title"],"role":c["role"]} for c in m.get("components",[])]} for m in state["quantity_plan"]["meals"]]},
     }
 
 
@@ -311,12 +325,14 @@ class GeminiIntentParser:
                 catalog=load_active_catalog(self.root, state.get("quantity_plan"))
                 if catalog.get('language')=='en' and not state.get('legacy_requested') and (state.get('conversation_family')=='western_en_v2' or state.get('active_mode')=='quantified' or not state.get('plan') and not state.get('pending')):
                     from .western_prompt import WESTERN_SYSTEM_PROMPT
-                    from .western_conversation import LEXICON
+                    from .western_conversation import get_lexicon
                     system_prompt=WESTERN_SYSTEM_PROMPT
-                    context['ingredient_clarifications']=LEXICON['categories']
+                    context['ingredient_clarifications']=get_lexicon(catalog)['categories']
+                    context['staple_options']=[{'id':c['id'],'title':c['title']} for c in catalog.get('lunch_composition',{}).get('staples',[])]
+                    context['complete_lunch_available']='lunch_composition' in catalog
                     context['side_options']=[{'id':r['id'],'title':r['title']} for r in catalog['recipes'] if r['role']=='vegetable_side']
-                from .western_conversation import LEXICON
-                context["quantity_food_catalog"]=[{"id":key,"label":food["label"],"aliases":(LEXICON["foods"][key]["aliases"] if catalog.get("language")=="en" else food["aliases"]),"state":food["state"]} for key,food in catalog["foods"].items()]
+                from .western_conversation import get_lexicon
+                context["quantity_food_catalog"]=[{"id":key,"label":food["label"],"aliases":(get_lexicon(catalog)["foods"][key]["aliases"] if catalog.get("language")=="en" else food["aliases"]),"state":food["state"]} for key,food in catalog["foods"].items()]
             except (OSError,ValueError,KeyError,TypeError):
                 context["quantity_catalog_unavailable"]=True
         # ADC is obtained by the SDK; credential contents are never read or logged.

@@ -1,8 +1,9 @@
 # Milestone 2 — English Western multi-turn chat
 
 Status: complete for the bounded scope and acceptance matrix below. Formal
-held-out evaluation, automatic full-lunch pairing and five-day prep remain M5,
-M3 and M4 respectively; they are not unimplemented M2 features.
+held-out evaluation remains M5. Five-day prep is now available in the separate
+[M4 workspace](milestone-4-meal-prep.md). M3 adds
+[full-lunch composition](milestone-3-complete-lunches.md) to new enabled plans.
 
 ## Current behavior
 
@@ -12,8 +13,8 @@ engine as the form. It needs no Food.com Parquet file or SQLite index. Google AD
 and project configuration are needed for text interpretation; example/swap/export
 buttons do not call a model. The form remains available under Portions and nutrition.
 
-Supported scope remains one person, 1–3 lunches. Automatic staple pairing and
-five-day preparation/storage are later milestones. An ingredient-input nutrition
+Supported scope remains one person, 1–3 lunches. Automatic staple pairing is
+now implemented by M3; five-day preparation/storage is in the separate M4 workspace. An ingredient-input nutrition
 estimate is not a kitchen measurement or a balanced-meal certification.
 
 ## Inventory and requirements are separate

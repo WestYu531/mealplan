@@ -1,0 +1,35 @@
+{
+  "first_lunch_date": "2026-11-30",
+  "lunch_time": "12:00",
+  "timezone": "America/Los_Angeles",
+  "prep_start": "2026-11-29T14:00",
+  "prep_end": "2026-11-29T18:00",
+  "second_prep_start": null,
+  "second_prep_end": null,
+  "strategy": "weekend_only",
+  "repetition": "moderate",
+  "equipment": [
+    "hob",
+    "oven",
+    "grill_pan"
+  ],
+  "freezer": true,
+  "cold_chain": true,
+  "microwave": true,
+  "thermometer": true,
+  "future_supply_confirmed": false,
+  "lunch": {
+    "days": 1,
+    "complete_lunch": true,
+    "inventory": [],
+    "targets": {
+      "energy_kcal": {
+        "min": "400",
+        "max": "750"
+      },
+      "protein_g": {
+        "min": "30"
+      }
+    }
+  }
+}

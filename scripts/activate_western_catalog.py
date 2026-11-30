@@ -13,13 +13,18 @@ from meal_agent.quantified import load_catalog
 
 def activate(root=ROOT):
     root = Path(root)
-    report, _ = audit_project(root)
+    report, options = audit_project(root)
     if not report['activation_allowed']:
         raise ValueError('Western data gate blocked activation. Run python scripts/check_western_data.py --overwrite to inspect the report. Existing catalogs are retained.')
     dataset = json.loads((root / "data/processed/western-recipes-en-v1/dataset.json").read_text())
     if dataset.get('dataset_sha256') != report['dataset_sha256']:
         raise ValueError('Dataset changed during activation; run the audit again.')
     catalog = adapt_western_dataset(dataset)
+    from meal_agent.complete_lunch import enable_composition
+    catalog = enable_composition(catalog,options['planning_policy'],report['staple_components'])
+    if (root/'config/catalog_expansion_v2/release.json').exists():
+        from meal_agent.catalog_expansion import load_expansion_inputs,expand_catalog
+        catalog=expand_catalog(catalog,*load_expansion_inputs(root))
     destination = root / "data/verified/western_catalog.json"
     if destination.exists():
         previous = load_catalog(destination)

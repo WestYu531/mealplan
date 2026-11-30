@@ -14,10 +14,14 @@ from .western_validation import target_questions, explain_conflict
 LEXICON = json.loads((Path(__file__).resolve().parents[2]/'config/western_recipes_en_v1/ingredient_lexicon.json').read_text())
 
 
+def get_lexicon(catalog):
+    return catalog.get('ingredient_lexicon',LEXICON)
+
+
 def _mention(name,catalog,slots):
     known = {i['ingredient'] for i in slots['items'] if i.get('state') and i.get('basis_confirmed') and not i.get('identity_question')}
     known.update(slots.get('catalog_options',{}).get('required_ingredients',[]))
-    classified = classify_ingredient(name,LEXICON)
+    classified = classify_ingredient(name,get_lexicon(catalog))
     if classified['status']=='exact':
         key=classified['food_id']
         return (key,None) if key in catalog['foods'] else (name,'This food is unavailable in the saved catalog.')
@@ -31,6 +35,21 @@ def _mention(name,catalog,slots):
 
 def _settings(slots,q,catalog):
     options=slots.setdefault('catalog_options',{})
+    if q['complete_lunch'] is not None:
+        options['complete_lunch']=q['complete_lunch']
+        if not q['complete_lunch']:
+            options.pop('staple_component_id',None)
+            slots.pop('invalid_staple',None)
+    if q['staple_action']=='clear':
+        options.pop('staple_component_id',None)
+        slots.pop('invalid_staple',None)
+    elif q['staple_action']=='set':
+        from .complete_lunch import resolve_component
+        identity=resolve_component(catalog,'staple',q['staple_component_id'])
+        if identity:
+            options.update(complete_lunch=True,staple_component_id=identity)
+            slots.pop('invalid_staple',None)
+        else: slots['invalid_staple']='Choose a supported staple: '+', '.join(c['title'] for c in catalog.get('lunch_composition',{}).get('staples',[]))
     slots.setdefault('required_mentions',options.get('required_ingredients',[])[:])
     if q['protein_groups'] is not None: options['protein_groups']=q['protein_groups'][:]
     if q['side_action']=='clear':
@@ -56,6 +75,7 @@ def _requirements(slots,catalog):
         if question: questions.append('For the ingredient you require: '+question)
         else: required.append(key)
     if slots.get('invalid_side'): questions.append(slots['invalid_side'])
+    if slots.get('invalid_staple'): questions.append(slots['invalid_staple'])
     slots['catalog_options']['required_ingredients']=sorted(set(required))
     return questions
 
@@ -81,6 +101,8 @@ def handle_western_intent(state, intent, catalog):
         return {'status':'cancelled','message':('Pending edits and queued swaps were cancelled. The saved menu, stock and confirmed conditions are unchanged.' if had_pending else 'There are no pending edits. The saved menu and confirmed conditions are unchanged.'),
                 'state':clean,'plan_changed':False,'quantity_changed':False,'change':None}
     slots = _slots(state,catalog)
+    if not state.get('quantity_plan') and 'lunch_composition' in catalog:
+        slots.setdefault('catalog_options',{}).setdefault('complete_lunch',True)
     updated.update(conversation_family='western_en_v2',language='en')
     slots.setdefault('new_inventory_ids',[])
     slots.setdefault('awaiting_inclusion',[])
@@ -135,7 +157,7 @@ def handle_western_intent(state, intent, catalog):
                or q["clear_targets"] or q["target_scope"] is not None or q["require_meat"] is not None
                or q["excluded_add"] or q["excluded_remove"] or q["allow_portion_adjustment"] is not None
                or intent["days"] is not None or intent["max_minutes"] is not None
-               or q['protein_groups'] is not None or q['side_action']!='keep' or q['required_add'] or q['required_remove'] or q['addition_use'] is not None)
+               or q['protein_groups'] is not None or q['side_action']!='keep' or q['required_add'] or q['required_remove'] or q['addition_use'] is not None or q['complete_lunch'] is not None or q['staple_action']!='keep')
     # Keep mixed edits and their requested swap together across clarification turns.
     if slots.get('queued_swap') or intent['intent']=='replace' and (changes or state.get('quantity_pending') and slots.get('action')!='replace'):
         queue_swap(slots,intent,q)
@@ -144,6 +166,8 @@ def handle_western_intent(state, intent, catalog):
     if intent["intent"] == "replace":
         # Store the target before asking which day; a short day answer must not
         # discard an already-requested fish group or ingredient.
+        if q['replacement_groups'] or q['replacement_ingredients']: slots.pop('replacement_component',None)
+        if q['replacement_component'] is not None: slots['replacement_component']=copy.deepcopy(q['replacement_component'])
         if q['replacement_groups']: slots['replacement_groups']=q['replacement_groups'][:]
         if q['replacement_ingredients']: slots['replacement_ingredients']=q['replacement_ingredients'][:]
         if not state.get("quantity_plan"):
@@ -165,6 +189,22 @@ def handle_western_intent(state, intent, catalog):
             return result("clarification",slots['questions'][0])
         if q['replacement_groups']: slots['replacement_groups']=q['replacement_groups']
         if q['replacement_ingredients']: slots['replacement_ingredients']=q['replacement_ingredients']
+        if slots.get('replacement_component'):
+            from .complete_lunch import resolve_component,replace_component
+            component=slots['replacement_component']
+            identity=resolve_component(catalog,component['role'],component['id']) if component['id'] else None
+            if component['id'] and identity is None:
+                slots['questions']=['Choose an exact supported component from the lunch planner. The requested day is retained.']
+                updated['quantity_pending']=slots
+                return result('clarification',slots['questions'][0])
+            if not state['quantity_plan']['request'].get('complete_lunch'):
+                return result('unsupported','Create a complete-lunch plan before replacing an individual component. Your saved menu is retained.')
+            outcome=replace_component(catalog,state['quantity_plan'],day,component['role'],identity)
+            updated['quantity_pending']=None
+            if outcome['status']=='replaced':
+                updated['quantity_plan']=outcome['plan']
+                return result('replaced',f'Replaced the {component["role"]} on day {day}. The main, other components and other days are retained; nutrition and shopping were recalculated.',True,outcome['change'])
+            return result('no_alternative',outcome['message'])
         required=[]
         for name in slots.get('replacement_ingredients',[]):
             key,question=_mention(name,catalog,slots)
@@ -299,7 +339,7 @@ def handle_western_intent(state, intent, catalog):
     questions, basis = _requirements(slots,catalog)+target_questions(slots["targets"]), []
     if slots.get('preference_pending'):
         questions.append(slots['preference_pending']['question'])
-    if q['replacement_groups'] or q['replacement_ingredients']:
+    if q['replacement_groups'] or q['replacement_ingredients'] or q['replacement_component']:
         queue_swap(slots,intent,q)
     questions.extend(swap_questions(slots,catalog,_mention))
     if slots["days"] is None or not 1<=slots["days"]<=3:
@@ -370,9 +410,9 @@ def handle_western_intent(state, intent, catalog):
     retained=retain_current_mains(state.get('quantity_plan'),request,catalog) if slots.get('queued_swap') else None
     plan = retained if retained is not None else plan_quantified(catalog,request)
     if plan["status"]!="estimated":
-        message=explain_conflict(request,catalog)+' Your saved plan is retained; no conditions were relaxed.'
+        message=(plan['message'] if plan['status']=='search_limited' else explain_conflict(request,catalog))+' Your saved plan is retained; no conditions were relaxed.'
         slots['questions']=[message]
-        return result('infeasible',message)
+        return result(plan['status'],message)
     if slots.get('queued_swap'):
         outcome=apply_queued_swap(plan,slots,catalog,_mention)
         if outcome['status']!='replaced':

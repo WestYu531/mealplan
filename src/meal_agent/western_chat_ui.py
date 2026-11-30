@@ -89,7 +89,7 @@ def render_western_chat(root):
                         start(entered);st.rerun()
                     except (OSError,ValueError,KeyError,TypeError): st.error('Could not open this saved conversation.')
         st.caption('Current conversation');st.code(name,language=None)
-        st.write('One person · 1–3 lunches · Western main dishes and optional vegetable side')
+        st.write('One person · 1–3 lunches · Western dishes; main, staple and vegetables with the M3 catalog')
         st.caption('Text uses the Google model. Example, swap buttons and downloads do not. Nutrition estimates use ingredient inputs; preparation times and five-day meal prep are not supported yet.')
     def action(text,parsed=None):
         class Parser:
@@ -140,6 +140,7 @@ def render_western_chat(root):
             request=plan['request'] if plan else {}
             st.write('Lunch days:',pending.get('days') if pending else request.get('days','not confirmed'))
             st.write('Required ingredients:',', '.join(catalog['foods'][k]['aliases'][0] for k in request.get('required_ingredients',[])) or 'none')
+            st.write('Lunch composition:', 'main + staple + vegetables' if (pending or {}).get('catalog_options',{}).get('complete_lunch',request.get('complete_lunch',bool(catalog.get('lunch_composition')) and not plan)) else 'dish-only (saved mode)')
             st.write('Allowed main proteins:',', '.join((pending or {}).get('catalog_options',{}).get('protein_groups',request.get('protein_groups',[]))) or 'any')
             labels={'energy_kcal':('Energy','kcal'),'protein_g':('Protein','g'),'fat_g':('Fat','g'),'carbohydrate_g':('Carbohydrate','g')}
             def target_lines(targets):
@@ -154,7 +155,9 @@ def render_western_chat(root):
                     st.write('Pending required foods:',', '.join(catalog['foods'][k]['aliases'][0] if k in catalog['foods'] else k for k in pending['required_mentions']))
                 queued=pending.get('queued_swap')
                 if queued:
-                    st.write('Pending day swap:',queued.get('day') or 'day not confirmed', ' · ', ', '.join([*queued.get('groups',[]),*queued.get('ingredients',[])]) or 'any eligible main')
+                    component=queued.get('component')
+                    target=(component['role'].replace('_',' ')+': '+(component['id'] or 'any eligible alternative')) if component else ', '.join([*queued.get('groups',[]),*queued.get('ingredients',[])]) or 'any eligible main'
+                    st.write('Pending day swap:',queued.get('day') or 'day not confirmed', ' · ', target)
             items=pending['items'] if pending else request.get('inventory',[])
             st.dataframe([{'Food':catalog['foods'][i['ingredient']]['aliases'][0] if i['ingredient'] in catalog['foods'] and not i.get('identity_question') else i['ingredient'],
                 'Amount':i.get('quantity'),'Unit':i.get('unit'),'Form':i.get('state','confirmed by saved plan')} for i in items],hide_index=True,width='stretch')
@@ -162,7 +165,10 @@ def render_western_chat(root):
             catalog=load_active_catalog(root,state['quantity_plan'])
             def swap(day):
                 action(f'Replace lunch day {day}; keep all confirmed conditions.',{**empty_intent('replace'),'replace_day':day,'planning_mode':'quantified'})
-            render_quantified_result(root,catalog,state['quantity_plan'],on_replace=swap,key_prefix='chatq',
+            def swap_component(day,role,identifier):
+                q={**empty_quantity(),'replacement_component':{'role':role,'id':identifier}}
+                action(f'Replace the {role} on day {day}; keep the main and other components.',{**empty_intent('replace'),'replace_day':day,'planning_mode':'quantified','quantity':q})
+            render_quantified_result(root,catalog,state['quantity_plan'],on_replace=swap,on_component=swap_component,key_prefix='chatq',
                 replacement_paused=bool(pending and pending.get('action')!='replace'))
         else:
             st.info('Your daily dishes, cooking methods, source links and shopping quantities will appear here after the pending questions are answered.')

@@ -1,0 +1,86 @@
+{
+  "milestone": "M4",
+  "scope": "One person; Monday\u2013Friday hot lunches; source-backed project screening, 72-hour conservative chilled planning and conditional frozen storage; no kitchen/freezer-quality validation or exact duration claims.",
+  "requirements": [
+    {
+      "id": "M4-1",
+      "description": "Versioned document screening and source provenance",
+      "tests": [
+        "test_meal_prep.PrepDataTests.test_all_40_dishes_and_three_staples_have_explicit_review_status",
+        "test_meal_prep.PrepDataTests.test_changed_recipe_formulation_cannot_inherit_old_screening",
+        "test_meal_prep.PrepDataTests.test_relaxed_temperatures_or_storage_bounds_are_blocked",
+        "test_meal_prep.PrepDataTests.test_pending_salads_and_cream_dishes_are_not_silently_enabled",
+        "test_meal_prep.PrepDataTests.test_every_guidance_reference_has_a_clickable_source_and_review_date"
+      ]
+    },
+    {
+      "id": "M4-2",
+      "description": "Five lunches, equipment and repetition",
+      "tests": [
+        "test_meal_prep.PrepMenuTests.test_five_lunches_respect_each_repetition_mode",
+        "test_meal_prep.PrepMenuTests.test_equipment_filters_cover_every_added_component",
+        "test_meal_prep.PrepMenuTests.test_targets_and_exclusions_apply_to_the_whole_lunch",
+        "test_meal_prep.PrepMenuTests.test_unknown_or_missing_conditions_are_rejected",
+        "test_meal_prep.PrepMenuTests.test_unsupported_cold_chain_reheat_or_thermometer_is_not_ignored"
+      ]
+    },
+    {
+      "id": "M4-3",
+      "description": "Dated storage and conditional safety",
+      "tests": [
+        "test_meal_prep.PrepStorageTests.test_sunday_to_friday_cannot_be_all_refrigerated",
+        "test_meal_prep.PrepStorageTests.test_early_sunday_preparation_changes_wednesday_storage",
+        "test_meal_prep.PrepStorageTests.test_no_freezer_needs_a_feasible_later_session",
+        "test_meal_prep.PrepStorageTests.test_later_raw_supply_is_a_separate_confirmation",
+        "test_meal_prep.PrepStorageTests.test_storage_clock_rejects_nonexistent_and_ambiguous_dst_times",
+        "test_meal_prep.PrepStorageTests.test_wrong_weekday_and_inverted_windows_are_rejected"
+      ]
+    },
+    {
+      "id": "M4-4",
+      "description": "Batch quantities, inventory and local replacement",
+      "tests": [
+        "test_meal_prep.PrepBatchEditTests.test_combined_stock_and_session_purchases_sum_once",
+        "test_meal_prep.PrepBatchEditTests.test_batch_totals_and_macros_equal_independent_meal_sums",
+        "test_meal_prep.PrepBatchEditTests.test_main_swap_changes_only_one_day_and_rebuilds_batches",
+        "test_meal_prep.PrepBatchEditTests.test_component_swap_keeps_main_and_other_component",
+        "test_meal_prep.PrepBatchEditTests.test_tampered_dates_temperatures_batch_counts_or_stock_fail_restore",
+        "test_meal_prep.PrepBatchEditTests.test_failed_or_pending_dish_swap_retains_exact_original",
+        "test_meal_prep.PrepBatchEditTests.test_export_cites_recipes_author_adaptations_and_food_safety_sources"
+      ]
+    },
+    {
+      "id": "M4-5",
+      "description": "Multi-turn partial edits and recovery",
+      "tests": [
+        "test_meal_prep.PrepConversationTests.test_form_generates_one_consistent_confirmed_state",
+        "test_meal_prep.PrepConversationTests.test_missing_swap_day_retains_fish_target_across_short_reply",
+        "test_meal_prep.PrepConversationTests.test_missing_day_component_intent_keeps_main",
+        "test_meal_prep.PrepConversationTests.test_addition_clarifies_identity_weight_and_inclusion_without_dropping_stock",
+        "test_meal_prep.PrepConversationTests.test_unsafe_condition_edit_preserves_plan_and_can_be_cancelled",
+        "test_meal_prep.PrepConversationTests.test_unknown_side_then_cancel_does_not_leave_hidden_blocker",
+        "test_meal_prep.PrepConversationTests.test_unsupported_requests_survive_unrelated_answers_until_withdrawn",
+        "test_meal_prep.PrepConversationTests.test_target_units_and_scope_are_not_inferred",
+        "test_meal_prep.PrepConversationTests.test_casual_preference_question_does_not_regenerate_the_confirmed_plan",
+        "test_meal_prep.PrepConversationTests.test_new_bare_stock_or_target_number_does_not_inherit_old_units",
+        "test_meal_prep.PrepConversationTests.test_unit_only_new_target_requires_a_number_and_preserves_menu",
+        "test_meal_prep.PrepConversationTests.test_withdrawing_food_rule_resolves_existing_identity_without_claiming_stock"
+      ]
+    },
+    {
+      "id": "M4-6",
+      "description": "Atomic workflow, restoration and English interface",
+      "tests": [
+        "test_meal_prep_workflow.PrepWorkflowTests.test_graph_and_legacy_publish_equivalent_plans_without_model_calls",
+        "test_meal_prep_workflow.PrepWorkflowTests.test_provider_failure_does_not_mutate_or_write_existing_state",
+        "test_meal_prep_workflow.PrepWorkflowTests.test_session_write_failure_removes_only_the_new_artifact",
+        "test_meal_prep_workflow.PrepWorkflowTests.test_original_library_restores_after_current_library_changes",
+        "test_meal_prep_workflow.PrepWorkflowTests.test_path_traversal_is_rejected",
+        "test_meal_prep_workflow.PrepUITests.test_five_day_workspace_generates_from_confirmed_form_and_restores",
+        "test_meal_prep_workflow.PrepUITests.test_swap_button_updates_saved_plan_batches_and_downloads",
+        "test_meal_prep_workflow.PrepUITests.test_unsafe_form_change_keeps_saved_plan_and_cancellation_recovers",
+        "test_meal_prep_workflow.PrepUITests.test_new_prep_conversation_keeps_saved_files"
+      ]
+    }
+  ]
+}

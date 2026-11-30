@@ -10,8 +10,8 @@ def render_western_workspace(root, catalog):
     from .quantified_ui import _activate, _transfer_to_chat
     st.subheader("Western lunch planner")
     st.caption("Plan one person's lunches for 1–3 days using measured edible ingredient inputs.")
-    st.info("40 project-adapted English recipes: 34 main dishes and 6 optional vegetable sides. Ingredient nutrition is estimated; recipes are pending kitchen review.")
-    with st.expander("Browse all 40 recipes and supported ingredients"):
+    st.info(f"{len(catalog['recipes'])} project-adapted English recipes; main dishes and vegetable sides. Ingredient nutrition is estimated; recipes are pending kitchen review.")
+    with st.expander(f"Browse all {len(catalog['recipes'])} recipes and supported ingredients"):
         groups = {g: sum(r.get("group") == g for r in catalog["recipes"]) for g in ["chicken", "pork", "beef", "lamb", "duck", "fish", "shrimp", "vegetable"]}
         st.write(" · ".join(f"{g.title()}: {count}" for g, count in groups.items()))
         for recipe in catalog["recipes"]:
@@ -25,7 +25,7 @@ def render_western_workspace(root, catalog):
             st.session_state.update(q_plan=restored, q_plan_id=identifier,
                                     w_inventory="\n".join(f"{catalog['foods'][i['ingredient']]['aliases'][0]} {i['quantity']} g" for i in request["inventory"]),
                                     w_days=request["days"], w_meat=request["require_meat"], w_excluded=request["excluded"],
-                                    w_adjust=request["allow_portion_adjustment"], w_groups=request.get("protein_groups", []), w_side=request.get("side_recipe_id"), w_required=request.get("required_ingredients",[]))
+                                    w_adjust=request["allow_portion_adjustment"], w_groups=request.get("protein_groups", []), w_side=request.get("side_recipe_id"), w_required=request.get("required_ingredients",[]), w_complete=request.get("complete_lunch",False), w_staple=request.get("staple_component_id"))
             for widget, macro, bound in [("w_energy_min", "energy_kcal", "min"), ("w_energy_max", "energy_kcal", "max"), ("w_protein_min", "protein_g", "min")]:
                 value = request["targets"].get(macro, {}).get(bound)
                 st.session_state[widget] = float(value) if value is not None else None
@@ -39,9 +39,17 @@ def render_western_workspace(root, catalog):
     with st.form("western_request_form"):
         st.text_area("Available inventory — one food per line; leave blank to buy everything", key="w_inventory", placeholder="pork tenderloin 500 g\nolive oil 100 g")
         st.caption("Use g or kg in the exact listed form: raw edible meat/fish/produce, dry pasta/barley, and as-sold oil/dairy. No cup, piece, cooked-weight or bone-yield conversion is guessed.")
+        complete=False
+        staple=None
+        if 'lunch_composition' in catalog:
+            st.session_state.setdefault('w_complete',True)
+            complete=st.checkbox('Compose each lunch with a main, staple and vegetables',key='w_complete')
+            staple_titles={c['id']:c['title'] for c in catalog['lunch_composition']['staples']}
+            staple=st.selectbox('Staple to add when the main lacks one',options=[None,*staple_titles],format_func=lambda x:staple_titles.get(x,'Choose automatically'),key='w_staple',disabled=not complete)
+            st.caption('Existing staple ingredients in a main are retained. Added staples and sides use their declared base portions; only the main portion can scale.')
         days = st.number_input("Lunch days", min_value=1, max_value=3, step=1, key="w_days")
         groups = st.multiselect("Main-dish protein groups — empty means any", options=["chicken", "pork", "beef", "lamb", "duck", "fish", "shrimp"], key="w_groups")
-        side = st.selectbox("Optional vegetable side — same side with each main", options=[None, *side_titles], format_func=lambda x: side_titles.get(x, "No added side"), key="w_side")
+        side = st.selectbox("Optional vegetable side — same side with each main", options=[None, *side_titles], format_func=lambda x: side_titles.get(x, "Automatic if needed" if complete else "No added side"), key="w_side")
         meat = st.checkbox("Animal protein in each lunch (including fish and shrimp)", key="w_meat")
         excluded = st.multiselect("Exclude exact ingredients", options=list(catalog["foods"]), format_func=lambda x: catalog["foods"][x]["aliases"][0], key="w_excluded")
         required = st.multiselect('Must appear in at least one lunch', options=list(catalog['foods']), format_func=lambda x: catalog['foods'][x]['aliases'][0],key='w_required')
@@ -53,7 +61,7 @@ def render_western_workspace(root, catalog):
         protein = c.number_input("Minimum protein (g)", min_value=0.0, value=None, step=1.0, key="w_protein_min")
         adjust = st.checkbox("Allow 0.75, 1, 1.25 or 1.5 base portions", key="w_adjust")
         st.caption('Previously confirmed fat/carbohydrate bounds and protein maximum are retained when editing this saved plan; change them in chat.')
-        st.caption("Listed oils, butter and sauces are included. A main and side are not automatically a complete lunch; add an appropriate staple where needed. No personal weight-loss target is inferred.")
+        st.caption("Whole-lunch estimates include all listed oils, sauces and added components. Component presence is a project rule, not certification of nutritional adequacy. No personal weight-loss target is inferred.")
         submitted = st.form_submit_button("Generate Western plan", type="primary")
     if submitted:
         try:
@@ -69,7 +77,10 @@ def render_western_workspace(root, catalog):
             request = {"days": int(days), "inventory": parse_inventory_lines(st.session_state["w_inventory"], catalog),
                        "targets": targets, "require_meat": meat, "excluded": excluded,
                        "allow_portion_adjustment": adjust, "protein_groups": groups, "side_recipe_id": side,"required_ingredients":required}
-            with st.spinner("Checking portions, main/side nutrition and shopping quantities…"):
+            if 'lunch_composition' in catalog:
+                request['complete_lunch']=complete
+                if complete: request['staple_component_id']=staple
+            with st.spinner("Checking portions, whole-lunch nutrition and shopping quantities…"):
                 plan = plan_quantified(catalog, request)
             if plan["status"] == "estimated":
                 _activate(root, catalog, plan)
@@ -95,7 +106,7 @@ def render_western_workspace(root, catalog):
     render_western_result(root, catalog, plan)
 
 
-def render_western_result(root, catalog, plan, on_replace=None, key_prefix="q", replacement_paused=False):
+def render_western_result(root, catalog, plan, on_replace=None, key_prefix="q", replacement_paused=False, on_component=None):
     from .quantified_ui import _activate
     st.subheader("Your lunch dishes")
     for meal in plan["meals"]:
@@ -105,6 +116,12 @@ def render_western_result(root, catalog, plan, on_replace=None, key_prefix="q", 
             for column, key, label, unit in zip(st.columns(4), ["energy_kcal", "protein_g", "fat_g", "carbohydrate_g"], ["Energy estimate", "Protein", "Fat", "Carbohydrate"], ["kcal", "g", "g", "g"]):
                 column.metric(label, f"{float(meal['nutrition'][key]):.1f} {unit}")
             st.write(" · ".join(f"{catalog['foods'][key]['aliases'][0]} {value} g" for key, value in meal["ingredients_g"].items()))
+            if meal.get('component_presence'):
+                traits=meal['component_presence']
+                st.caption('Project component check: protein main · staple ('+', '.join(traits['staple_food_ids'])+') · vegetables '+traits['vegetable_input_g']+' g input. Not a dietary adequacy certification.')
+                for component in meal['components']:
+                    st.write(component['role'].replace('_',' ').title()+': '+component['title'])
+                    st.caption(' · '.join(catalog['foods'][k]['aliases'][0]+' '+v+' g' for k,v in component['ingredients_g'].items()))
             st.caption("Declared ingredient allergens: " + (", ".join(x.replace("_", " ") for x in meal.get("declared_allergens", [])) or "none listed; not an allergy certification"))
             if st.button("Swap main dish and recalculate", key=f"{key_prefix}_replace_{meal['day']}", disabled=replacement_paused):
                 try:
@@ -121,6 +138,30 @@ def render_western_result(root, catalog, plan, on_replace=None, key_prefix="q", 
                     st.rerun()
                 except (OSError, ValueError, KeyError, TypeError) as exc:
                     st.error(str(exc))
+            if plan['request'].get('complete_lunch'):
+                for role,key,label in [('staple','staple_id','staple'),('vegetable_side','side_id','vegetable side')]:
+                    current=meal['component_selection'][key]
+                    if not current:
+                        st.caption('The '+label+' is contained in the main recipe; change the main to replace it.')
+                        continue
+                    components=(catalog['lunch_composition']['staples'] if role=='staple' else [r for r in catalog['recipes'] if r['role']=='vegetable_side'])
+                    titles={c['id']:c['title'] for c in components if c['id']!=current}
+                    choice=st.selectbox('Replace '+label+' on day '+str(meal['day']),options=[None,*titles],format_func=lambda x,t=titles:t.get(x,'Choose an alternative automatically'),key=f"{key_prefix}_{role}_choice_{meal['day']}",disabled=replacement_paused)
+                    if st.button('Swap '+label+' and recalculate',key=f"{key_prefix}_{role}_swap_{meal['day']}",disabled=replacement_paused):
+                        try:
+                            if on_component:
+                                on_component(meal['day'],role,choice)
+                                st.rerun()
+                            from .complete_lunch import replace_component
+                            outcome=replace_component(catalog,plan,meal['day'],role,choice)
+                            if outcome['status']=='replaced':
+                                _activate(root,catalog,outcome['plan'])
+                                st.session_state['q_change']=outcome['change']
+                                st.session_state['w_notice']=('success','Component replaced; whole-lunch estimates and purchases recalculated.')
+                            else: st.session_state['w_notice']=('warning',outcome['message'])
+                            st.rerun()
+                        except (OSError,ValueError,KeyError,TypeError) as exc:
+                            st.error(str(exc))
             attempt = st.session_state.get("last_action_feedback") if key_prefix == "chatq" else None
             if attempt and attempt["day"] == meal["day"]:
                 getattr(st, attempt["kind"])(attempt["message"])
@@ -128,12 +169,9 @@ def render_western_result(root, catalog, plan, on_replace=None, key_prefix="q", 
                 for i, step in enumerate(meal["steps"], 1):
                     st.write(f"{i}. {step}")
                 for component in meal.get("components", []):
-                    ref = component["reference"]
-                    st.markdown(f"[{ref.get('title', ref['key'])}]({ref['url']}) · [CC BY-SA 4.0]({ref['license_url']})")
-                    st.markdown(f"Wikibooks contributors; snapshot collected by Gosse Minnema. [Contributor history]({ref['history_url']}).")
-                    st.markdown("Project formulation: [English recipe specifications](https://github.com/WestYu531/mealplan/blob/main/config/western_recipes_en_v1/recipes.json), recipe ID " + component["recipe_id"].split(":")[-1] + ".")
-                    for note in component["adaptation_notes"]:
-                        st.caption(note)
+                    from .provenance import component_sources
+                    for line in component_sources(component):st.markdown(line)
+                    if component['role']=='staple_component':st.caption('Project-authored formulation; nutrient references are linked below.')
                 st.markdown(f"[Cooking safety reference]({catalog['safety_source']})")
     if plan.get('inventory_feedback'):
         from .western_conversation import usage_reason

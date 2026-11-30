@@ -28,7 +28,7 @@ def explain_conflict(request,catalog):
     if overlap:
         return 'The same food is required and excluded: '+', '.join(label(k) for k in sorted(overlap))+'. Remove its inclusion requirement or exclusion.'
     choices=variants(catalog,request)
-    available={k for values in choices.values() for k in values[0]['ingredients_g']}
+    available={k for values in choices.values() for meal in values for k in meal['ingredients_g']}
     missing=required-available
     if missing:
         details=[]

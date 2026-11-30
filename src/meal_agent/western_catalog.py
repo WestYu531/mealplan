@@ -78,18 +78,22 @@ def scale_english_steps(steps, multiplier):
 
 def render_western_plan(plan, catalog):
     lines = ["# Western lunch plan", "", "Ingredient-input nutrition estimates, not cooked-meal measurements. These are project adaptations pending kitchen review.",
-             "A main dish and optional vegetable side do not certify a complete or balanced lunch. Add an appropriate staple where needed.", ""]
+             ("Includes a protein main, a staple and vegetables under project component rules; not certification of a balanced diet." if plan["request"].get("complete_lunch") else "A main dish and optional vegetable side do not certify a complete or balanced lunch. Add an appropriate staple where needed."), ""]
     for meal in plan["meals"]:
         lines += [f"## Day {meal['day']}: {meal['title']}", "", f"Base dish portion x {meal['portion_factor']}",
                   ", ".join(k + "=" + v for k, v in meal["nutrition"].items()), ""]
         lines += [f"- {catalog['foods'][key]['label']}: {value} g" for key, value in meal["ingredients_g"].items()]
         lines += [""] + [f"{i}. {s}" for i, s in enumerate(meal["steps"], 1)]
+        if meal.get('component_presence'):
+            traits=meal['component_presence']
+            lines += ['', 'Component check: staple '+', '.join(traits['staple_food_ids'])+'; non-starchy vegetable inputs '+traits['vegetable_input_g']+' g.']
         for component in meal.get("components", []):
-            ref = component["reference"]
-            lines += ["", f"Reference: [{ref.get('title', ref['key'])}]({ref['url']}); project-adapted, [CC BY-SA 4.0]({ref['license_url']})."]
-            lines += [f"Attribution: Wikibooks contributors; snapshot collected by Gosse Minnema. [Contributor history]({ref['history_url']}).",
-                      "Project formulation: [English recipe specifications](https://github.com/WestYu531/mealplan/blob/main/config/western_recipes_en_v1/recipes.json), recipe ID " + component["recipe_id"].split(":")[-1] + "."]
-            lines += ["- Adaptation: " + note for note in component["adaptation_notes"]]
+            if component.get('ingredients_g'):
+                lines += ['', component['role']+': '+component['title'],
+                    'Inputs: '+', '.join(catalog['foods'][k]['aliases'][0]+' '+v+' g' for k,v in component['ingredients_g'].items()),
+                    'Component estimates: '+', '.join(k+'='+v for k,v in component['nutrition'].items())]
+            from .provenance import component_sources
+            lines += ['',*component_sources(component)]
     lines += ["", "## Inventory and shopping (edible input grams)", "", "| Food | Required | Available | Reserved | Purchase | Remaining |", "|---|---:|---:|---:|---:|---:|"]
     lines += ["| " + " | ".join([r["label"], *[r[k] for k in ["required_g", "available_g", "from_stock_g", "purchase_g", "remaining_g"]]]) + " |" for r in plan["ingredient_balance"]]
     if plan.get('inventory_feedback'):

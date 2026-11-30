@@ -177,7 +177,7 @@ class WesternDataQualityTests(unittest.TestCase):
             identifier,_=save_quantified(root,old,previous)
             processed=root/'data/processed/western-recipes-en-v1';processed.mkdir(parents=True)
             (processed/'dataset.json').write_text(json.dumps(self.dataset))
-            with patch('activate_western_catalog.audit_project',return_value=(self.audit(),{})):
+            with patch('activate_western_catalog.audit_project',return_value=(self.audit(),self.config)):
                 _,current=activate(root)
             self.assertNotEqual(current['catalog_sha256'],previous['catalog_sha256'])
             self.assertEqual(load_active_catalog(root),current)

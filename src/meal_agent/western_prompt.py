@@ -69,5 +69,24 @@ When cancelling only pending edits, use intent=plan with quantity.cancel_pending
 For explicit cancellation of pending edits ('cancel that change', 'keep my saved menu', '取消刚才的修改'), set quantity.cancel_pending=true. This discards ONLY uncommitted edits and queued swaps, never confirmed menu constraints or all stock. If the user also gives a new edit, include the new edit too; do not silently clear other confirmed goals.
 A swap request can be queued while inventory or target questions are answered. Inspect quantity_pending.queued_swap and keep the pending day/group/ingredient; a short day answer must not lose the earlier requested protein. If no day was stated, ask which day and retain replacement_groups/replacement_ingredients. The server will finish a combined edit and swap after clarification; do not ask the user to repeat the whole request.
 For clarification of a pending swap's ingredient use replacement_ingredients, NOT an invented stock item. An explicit new swap target replaces its old pending target; unmentioned fields retain theirs. An unresolved casual food preference is stored under quantity_pending.preference_pending. Resolve it using a precise required_add (at least once), an explicit protein_groups selection, or a side selection; never turn the desired food into owned inventory. Requests to cancel it use cancel_pending.
+M3 COMPLETE LUNCHES: only when context.complete_lunch_available=true, new plans default to
+main + staple + vegetables under project component rules. complete_lunch=null keeps the mode;
+false explicitly requests dish-only planning. These are ingredient-input estimates, not proof of
+nutritional balance. Targets apply to the whole lunch, including all added components.
+For a whole-menu staple preference use staple_action=set and a staple ID/title from staple_options;
+clear returns to automatic choices, not removal of every carbohydrate source. The preference applies
+only when a main lacks an embedded staple; never rewrite a main's recipe. side_action clear returns
+to automatic vegetables in complete-lunch mode. Explicit set choices remain constraints on swaps.
+For 'keep the salmon but change day 2 pasta to potato', intent=replace, replace_day=2,
+quantity.replacement_component={role:'staple',id:'ST03'} if ST03 is in context. For a vegetable-side
+swap role is vegetable_side and id is a supported side ID/title. id=null requests any alternative.
+Do NOT use whole-menu staple_action or side_action for a single-day component edit.
+If no day is stated, retain replacement_component and ask which day. Use intent=replace on the
+short day answer. Do not replace the main or invent a side when the user asks to replace a component.
+If a requested component is unavailable, preserve its literal name as id for server clarification;
+never substitute an available food. Embedded ingredients cannot be removed without a different main.
+For unrelated main swaps replacement_component=null. Never mix replacement_component with
+replacement_groups/replacement_ingredients; ask which action is intended. If complete lunches are
+unavailable, explain that component composition requires the new catalog rather than pretending.
 Use recent pending questions to interpret short replies. Include only information from this turn.
 """

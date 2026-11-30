@@ -63,3 +63,44 @@ Blocking errors prevent activation of a new Western catalog. Changed previous
 Western catalogs are retained in `data/verified/catalog-archive/` for saved plans.
 See [M1 data foundation](../docs/milestone-1-data-foundation.md) for interpretation.
 These outputs remain excluded from Git; their authored contracts are under config.
+
+
+## M4 preparation screening data
+
+The existing 40 dishes are preserved. `config/meal_prep_v1/recipe_reviews.json`
+records document-screening status for all dishes and three existing staple
+components; it is not kitchen or freezer-quality certification. Guidance and
+clickable source provenance are in `config/meal_prep_v1/guidance.json`.
+
+After activating the Western M3 catalog, run:
+
+```sh
+python scripts/build_prep_library.py
+```
+
+This builds `data/verified/meal_prep_library.json` and a human-readable table at
+`data/processed/meal-prep-review-v1/review.md`. Both are local generated data.
+No new recipe corpus or API key is required for this build. Source snapshots,
+plans, model-test reports and conversations remain excluded from Git. See
+[the M4 scope, sources and checks](../docs/milestone-4-meal-prep.md).
+
+
+## Mother-corpus component addendum (current active catalog)
+
+The base 40-dish release is retained. The current catalog adds eight Food.com
+source-inspired cooked vegetable adaptations and four plain staple components:
+48 dishes, seven staples and 60 exact USDA food identities. The prep subset is
+15 mains, ten cooked sides and seven staples. All added quantities and methods
+are explicitly project-authored, not recovered source-measure conversions.
+
+After building the original Western dataset and retaining both USDA archives:
+
+```sh
+python scripts/expand_recipe_catalog.py --fetch-sources --activate
+```
+
+The four grain profiles come from the existing SR Legacy archive. The large
+mother corpus is needed only for optional `--screen-mother` candidate discovery.
+Selected source pages must match the pinned ingredient/method evidence before
+promotion. Recipe/source changes block activation pending review; no model
+fills missing measures. [Current addendum, limits and source links](../docs/catalog-expansion-v2.md).

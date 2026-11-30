@@ -1,6 +1,6 @@
 {
   "schema_version": "mealplan-staple-components-1",
-  "integration_status": "data_ready_not_automatically_added_to_app_plans",
+  "integration_status": "integrated_in_m3_composition_enabled_catalogs",
   "components": [
     {
       "id": "ST01",

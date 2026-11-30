@@ -91,5 +91,6 @@ backend fallback, or hidden live-call loop was added to production processing.
 
 Automatic main/staple/vegetable composition belongs to M3, five-day preparation
 and storage to M4, independent held-out evaluation and baselines to M5, and public
-deployment/final delivery to M6. Those remain separate project work, rather than
-unfinished parts of M2.
+deployment/final delivery to M6. M3 is now implemented; see [M3 composition and checks](milestone-3-complete-lunches.md).
+M4 is now available in its separate preparation workspace. M5–M6 remain
+separate project work, rather than unfinished parts of M2.
