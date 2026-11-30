@@ -24,7 +24,7 @@ ROOT = Path(os.environ.get("MEALPLAN_PROJECT_ROOT", SOURCE_ROOT))
 
 CSS = """
 <style>
-.block-container {max-width: 1600px; padding: 2rem 2.5rem 3rem;}
+.block-container {max-width: 1220px; padding: 2rem 2.5rem 3rem;}
 h1 {letter-spacing: -0.045em; font-weight: 700;}
 h2, h3 {letter-spacing: -0.02em;}
 [data-testid="stVerticalBlockBorderWrapper"] {background: white; border-radius: 16px;}
@@ -32,7 +32,8 @@ h2, h3 {letter-spacing: -0.02em;}
     border-radius: 14px; padding: 1rem 1.15rem;}
 [data-testid="stMetricValue"] {font-size: 1.65rem;}
 [data-testid="stChatMessage"] {border-radius: 12px;}
-[data-testid="stCaptionContainer"] {font-size: .9rem; color: #52685b;}
+[data-testid="stCaptionContainer"] p, [data-testid="stWidgetLabel"] p {font-size: 1rem; line-height: 1.5;}
+[data-testid="stCaptionContainer"] p {color: #42594d;}
 button {border-radius: 10px !important;}
 @media (max-width: 760px) {.block-container {padding: 1.5rem 1rem;}}
 </style>
@@ -258,12 +259,10 @@ def main():
     western_available = (ROOT / "data/verified/western_catalog.json").exists()
     st.set_page_config(page_title="MealPlan · Lunch planner" if western_available else "MealPlan · 午餐规划", page_icon="🥬", layout="wide", initial_sidebar_state="collapsed")
     st.markdown(CSS, unsafe_allow_html=True)  # Constant styling only; no user HTML.
-    st.markdown("**MEALPLAN / LUNCH PLANNER**" if western_available else "**MEALPLAN　/　午餐规划助手**")
-    st.title("Plan your next few lunches." if western_available else "这几天的午餐，一起安排好。")
-    st.caption("Use what you have, swap a main dish and keep your shopping quantities together." if western_available else "用好已有食材，随时换一道菜，把需要买的东西放进同一张清单。")
+    st.title("MealPlan")
     workspace = st.radio("Planning workspace" if western_available else "规划方式", ["对话规划", "份量与营养（试用）"],
                          index=1 if st.query_params.get("mode") == "quantified" else 0,
-                         format_func=(lambda x: {"对话规划":"Chat planner", "份量与营养（试用）":"Portions and nutrition"}[x]) if western_available else (lambda x: x),
+                         format_func=(lambda x: {"对话规划":"Meal planner", "份量与营养（试用）":"Portions & nutrition"}[x]) if western_available else (lambda x: x),
                          horizontal=True, key="planning_workspace")
     if workspace == "份量与营养（试用）":
         st.query_params["mode"] = "quantified"
