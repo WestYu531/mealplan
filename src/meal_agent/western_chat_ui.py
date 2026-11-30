@@ -107,25 +107,35 @@ def render_western_chat(root):
         except Exception as exc:
             st.session_state['western_notice']=('error',f'The model or local operation is unavailable ({type(exc).__name__}). Your saved plan is retained. Check Google sign-in/configuration and retry.')
     notice=st.session_state.get('western_notice')
-    if notice: getattr(st,notice[0])(notice[1])
-    left,right=st.columns([1,2],gap='large')
+    latest = state['messages'][-1] if state['messages'] else {}
+    if notice and (notice[0] != 'success' or notice[1] != latest.get('text') or 'cancelled' in notice[1].lower()):
+        getattr(st,notice[0])(notice[1])
+    if state['messages'] or state.get('quantity_plan'):
+        left, right = st.columns([1, 2], gap='large')
+    else:
+        left, right = st.container(), st.container()
     with left:
-        st.subheader('Plan lunches together')
-        st.caption('Tell me what you own, or how you want to change your plan.')
-        with st.container(height=430,border=True,autoscroll=True):
-            if not state['messages']:
-                with st.chat_message('assistant'): st.write('What ingredients do you have, and how many lunches should we plan? I will ask about exact food types and gram amounts when needed.')
-            for message in state['messages']:
-                with st.chat_message(message['role']): st.write(message['text'])
-        prompt=st.chat_input('Example: I have beef and some vegetables. Plan three lunches.',key='western_chat',max_chars=4000)
+        if state['messages']:
+            st.subheader('Planning chat')
+        else:
+            st.header('What’s in your kitchen?')
+            st.write('Tell us what you have and how many lunches you need.')
+        if state['messages']:
+            with st.container(height=360, border=True, autoscroll=True):
+                for message in state['messages']:
+                    with st.chat_message(message['role']):
+                        st.write(message['text'])
+        prompt=st.chat_input('I have chicken and broccoli. Plan three lunches.',key='western_chat',max_chars=4000)
         if prompt: action(prompt);st.rerun()
-        if st.button('Try a three-lunch example',key='western_chat_example',width='stretch'):
+        if st.button('Try a 3-day plan',key='western_chat_example',width='stretch'):
             q=empty_quantity()
             q.update(inventory_mode='set',items=[{'ingredient':n,'quantity':v,'unit':'g','state':form,'basis_confirmed':True,'operation':'set','replaces':None}
                 for n,v,form in [('chicken breast','500','raw'),('dry pasta','300','dry'),('broccoli','500','raw'),('olive oil','100','as_sold')]])
             intent={**empty_intent('plan'),'days':3,'ingredient_context':'inventory','planning_mode':'quantified','quantity':q}
             action('Demo: confirmed edible input stock for three lunches.',intent);st.rerun()
-        st.caption('The example uses confirmed test inputs; your own amounts are never guessed.')
+
+    if not state['messages'] and not state.get('quantity_plan'):
+        return True
     with right:
         pending=state.get('quantity_pending')
         if pending and st.button('Cancel pending changes',key='western_cancel_pending'):
@@ -134,7 +144,7 @@ def render_western_chat(root):
             st.rerun()
         if pending and pending.get('questions'):
             st.warning('To confirm: '+' '.join(pending['questions']))
-        with st.expander('Current conditions and pending inventory'):
+        with st.expander('Plan details'):
             plan=state.get('quantity_plan')
             catalog=load_active_catalog(root,plan)
             request=plan['request'] if plan else {}
