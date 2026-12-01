@@ -23,21 +23,44 @@ from meal_agent.quantified import load_active_catalog
 # The optional override lets UI tests use an isolated tiny dataset.
 ROOT = Path(os.environ.get("MEALPLAN_PROJECT_ROOT", SOURCE_ROOT))
 
+# Colours, radii and fonts come from .streamlit/config.toml; this only adds layout
+# and the small card/tag classes used by the plan views.
 CSS = """
 <style>
-.block-container {max-width: 1220px; padding: 2rem 2.5rem 3rem;}
-h1 {letter-spacing: -0.045em; font-weight: 700;}
-h2, h3 {letter-spacing: -0.02em;}
-[data-testid="stVerticalBlockBorderWrapper"] {background: white; border-radius: 16px;}
-[data-testid="stMetric"] {background: white; border: 1px solid #dce7df;
-    border-radius: 14px; padding: 1rem 1.15rem;}
-[data-testid="stMetricValue"] {font-size: 1.65rem;}
-[data-testid="stChatMessage"] {border-radius: 12px;}
-[data-testid="stCaptionContainer"] p, [data-testid="stWidgetLabel"] p {font-size: 1rem; line-height: 1.5;}
-[data-testid="stCaptionContainer"] p {color: #42594d;}
-[data-testid="stForm"] {background: white;}
-button {border-radius: 10px !important;}
-@media (max-width: 760px) {.block-container {padding: 1.5rem 1rem;}}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
+.block-container {max-width: 1360px; padding: 1.5rem 2rem 3rem;}
+h1 {font-size: 1.6rem !important; font-weight: 800 !important; letter-spacing: -0.02em; padding-bottom: 0.25rem !important;}
+h2 {font-size: 1.35rem !important; letter-spacing: -0.01em;}
+h3 {font-size: 1.15rem !important; letter-spacing: -0.01em;}
+[data-testid="stCaptionContainer"] p {color: #66706A; font-size: 0.875rem;}
+
+/* Mode switch as a pill track */
+[data-testid="stRadio"] [role="radiogroup"] {background: #DCE2DA; border-radius: 999px; padding: 4px; gap: 4px; width: fit-content;}
+[data-testid="stRadioOption"] {padding: 6px 16px; border-radius: 999px; margin: 0;}
+[data-testid="stRadioOption"] > div > div:not([data-testid="stMarkdownContainer"]) {display: none;}
+[data-testid="stRadioOption"][data-selected="true"] {background: #F4F6F2;}
+[data-testid="stRadioOption"][data-selected="true"] p {font-weight: 600;}
+[data-testid="stChatMessageAvatarUser"] {background-color: #8BA392 !important; color: #FFFFFF;}
+[data-testid="stChatMessageAvatarAssistant"] {background-color: #557060 !important; color: #FFFFFF;}
+
+/* Chat panel and lunch cards share one surface style */
+div[class*="st-key-western_chat_panel"], div[class*="_meal_card_"] {background: #F4F6F2; border-radius: 20px; padding: 16px 20px;}
+[data-testid="stChatMessage"] {background: transparent; padding: 0.5rem 0;}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {background: #DCE6D6; border-radius: 16px; padding: 0.6rem 0.9rem;}
+[data-testid="stExpander"] details {border-color: #D3DBD1; background: transparent;}
+
+.mp-week {display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 0.25rem 0 0.25rem;}
+.mp-week h3 {margin: 0; padding: 0;}
+.mp-week span {color: #66706A; font-size: 0.875rem;}
+.mp-day {font-size: 0.8125rem; font-weight: 600; color: #66706A;}
+.mp-title {font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 1.125rem; font-weight: 700; line-height: 1.3; margin: 2px 0 4px;}
+.mp-meta {font-size: 0.8125rem; color: #66706A;}
+.mp-pills {display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px;}
+.mp-pill {font-size: 0.8125rem; padding: 1px 10px; border-radius: 999px;}
+.mp-stock {background: #DCE2DA; color: #44584A;}
+.mp-buy {background: #EBDCD8; color: #7D4E48;}
+.mp-neutral {background: #E6EAE3; color: #66706A;}
+@media (max-width: 760px) {.block-container {padding: 1rem;}}
 </style>
 """
 
@@ -377,7 +400,7 @@ def main():
     workspace = st.radio("Planning mode", ["对话规划", "份量与营养（试用）", "五天备餐"] if western_available else ["对话规划", "份量与营养（试用）"],
                          index=2 if western_available and st.query_params.get("mode")=="prep" else 1 if st.query_params.get("mode") == "quantified" else 0,
                          format_func=(lambda x: {"对话规划":"Meal planner", "份量与营养（试用）":"Portions & nutrition (beta)", "五天备餐":"Five-day meal prep"}[x]) if western_available else (lambda x: {"对话规划":"Meal planner", "份量与营养（试用）":"Portions & nutrition (beta)"}[x]),
-                         horizontal=True, key="planning_workspace")
+                         horizontal=True, key="planning_workspace", label_visibility="collapsed")
     if workspace == "五天备餐":
         st.query_params["mode"]="prep"
         from meal_agent.meal_prep_ui import render_meal_prep
