@@ -11,12 +11,35 @@ from .service import execute_turn
 from .storage import load_session, save_session, session_path
 from .inventory_confirmation import render_inventory_confirmation
 from .retrieval import load_aliases
+from .view_model import cooking_steps, protein_rows
 
 
 def fresh_state():
     state=new_state()
     state.update(active_mode='quantified',conversation_family='western_en_v2',language='en')
     return state
+
+
+def render_plan_visuals(plan):
+    """Collapsed chart and step sections under the chat; opened on click."""
+    rows, target = protein_rows(plan)
+    with st.expander("Protein per lunch"):
+        import altair as alt
+        bars = alt.Chart(alt.Data(values=rows)).mark_bar(color="#557060", cornerRadiusEnd=6, size=18).encode(
+            x=alt.X("protein:Q", title="Protein (g)"), y=alt.Y("day:N", title=None, sort=None),
+            tooltip=[alt.Tooltip("day:N", title="Lunch"), alt.Tooltip("protein:Q", title="Protein (g)", format=".0f")])
+        chart = bars
+        if target is not None:
+            rule = alt.Chart(alt.Data(values=[{"target": target}])).mark_rule(
+                color="#333D36", strokeDash=[4, 3], strokeWidth=2).encode(x="target:Q")
+            chart = bars + rule
+        st.altair_chart(chart.properties(height=alt.Step(36)), width="stretch")
+        st.caption(f"Dashed line: your {target:g} g per-lunch minimum." if target is not None
+                   else "No protein target set; values are estimates only.")
+    with st.expander("Cooking steps by day"):
+        for day in cooking_steps(plan):
+            st.markdown(f"**Day {day['day']} · {day['title']}**")
+            st.markdown("\n".join(f"{i}. {step}" for i, step in enumerate(day["steps"], 1)) or "No steps listed.")
 
 
 def start(name=None):
@@ -117,9 +140,11 @@ def render_western_chat(root):
         st.header('Planning chat' if state.get('quantity_plan') else 'What’s in your kitchen?')
         st.caption('Tell me what you own, or how you want to change your plan.')
         if state['messages'] or state.get('quantity_plan') or state.get('quantity_pending'):
-            with st.container(height=360,border=True,autoscroll=True):
+            with st.container(height=520,border=False,autoscroll=True,key='western_chat_panel'):
                 for message in state['messages']:
                     with st.chat_message(message['role']):st.write(message['text'])
+            if state.get('quantity_plan'):
+                render_plan_visuals(state['quantity_plan'])
             prompt=st.chat_input('Ask for a change…',key='western_chat',max_chars=4000)
         else:
             with st.form('western_start_plan',clear_on_submit=True):
@@ -177,7 +202,7 @@ def render_western_chat(root):
             st.dataframe([{'Food':catalog['foods'][i['ingredient']]['aliases'][0] if i['ingredient'] in catalog['foods'] and not i.get('identity_question') else i['ingredient'],
                 'Amount':i.get('quantity'),'Unit':i.get('unit'),'Form':i.get('state','confirmed by saved plan')} for i in items],hide_index=True,width='stretch')
         if state.get('quantity_plan'):
-            st.info('Want to change a lunch? Swap its main, staple or vegetable side below. Your ingredient stock is a preference, not a restriction to one protein.')
+            st.caption('Swap a main below, or its staple or side. Your stock is a preference, not a restriction to one protein.')
             catalog=load_active_catalog(root,state['quantity_plan'])
             def swap(day):
                 action(f'Replace lunch day {day}; keep all confirmed conditions.',{**empty_intent('replace'),'replace_day':day,'planning_mode':'quantified'})

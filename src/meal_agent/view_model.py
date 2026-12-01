@@ -1,0 +1,75 @@
+"""Display-ready summaries of a quantity plan for the Streamlit pages.
+
+The UI reads plan fields through these helpers only, so changes to the plan or
+catalog format need updating here rather than in every rendering function.
+"""
+from decimal import Decimal
+
+from .quantified import number
+
+
+def food_name(catalog, key):
+    food = catalog.get("foods", {}).get(key)
+    if food and food.get("aliases"):
+        return food["aliases"][0]
+    return key.replace("_", " ")
+
+
+def _whole(value):
+    return int(number(value).to_integral_value())
+
+
+def meal_card(meal, catalog):
+    """Title, rounded nutrition and per-ingredient stock/buy status for one lunch."""
+    nutrition = meal.get("nutrition", {})
+    allocation = {item["ingredient"]: item for item in meal.get("allocation", [])}
+    ingredients = []
+    for key in meal.get("ingredients_g", {}):
+        item = allocation.get(key)
+        if item is None:
+            kind = "neutral"
+        elif number(item["purchase_g"]) > 0:
+            kind = "buy"
+        elif number(item["from_stock_g"]) > 0:
+            kind = "stock"
+        else:
+            kind = "neutral"
+        ingredients.append({"name": food_name(catalog, key), "kind": kind})
+    return {
+        "day": meal["day"],
+        "title": meal["title"],
+        "energy_kcal": _whole(nutrition.get("energy_kcal", 0)),
+        "protein_g": _whole(nutrition.get("protein_g", 0)),
+        "carbohydrate_g": _whole(nutrition.get("carbohydrate_g", 0)),
+        "fat_g": _whole(nutrition.get("fat_g", 0)),
+        "portion_factor": meal.get("portion_factor"),
+        "ingredients": ingredients,
+    }
+
+
+def week_summary(plan):
+    meals = plan.get("meals", [])
+    if not meals:
+        return {"lunches": 0, "avg_energy_kcal": 0, "avg_protein_g": 0}
+    count = Decimal(len(meals))
+    energy = sum((number(m["nutrition"]["energy_kcal"]) for m in meals), Decimal(0)) / count
+    protein = sum((number(m["nutrition"]["protein_g"]) for m in meals), Decimal(0)) / count
+    return {"lunches": len(meals), "avg_energy_kcal": _whole(energy), "avg_protein_g": _whole(protein)}
+
+
+def protein_rows(plan):
+    """Per-day protein and the confirmed per-lunch minimum, if any."""
+    rows = [{"day": f"Day {m['day']}", "protein": float(number(m["nutrition"]["protein_g"]))}
+            for m in sorted(plan.get("meals", []), key=lambda m: m["day"])]
+    minimum = plan.get("request", {}).get("targets", {}).get("protein_g", {}).get("min")
+    return rows, (float(number(minimum)) if minimum is not None else None)
+
+
+def shopping_items(plan, catalog):
+    return [{"name": food_name(catalog, item["ingredient"]), "grams": _whole(item["purchase_g"])}
+            for item in plan.get("shopping_list", [])]
+
+
+def cooking_steps(plan):
+    return [{"day": m["day"], "title": m["title"], "steps": list(m.get("steps", []))}
+            for m in sorted(plan.get("meals", []), key=lambda m: m["day"])]
