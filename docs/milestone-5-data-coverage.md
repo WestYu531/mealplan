@@ -1,0 +1,196 @@
+# M5 — Data coverage, expansion and empirical review
+
+This is the revised M5 data milestone. Earlier M1–M4 records retain their original
+meaning; the independent evaluation previously called M5 is now planned as M7.
+
+## Status
+
+- M5.1 complete: active-data coverage audit, explicit gaps and source/version fingerprints.
+- M5.2 first batch complete: screened the full mother corpus, retained 72 unverified
+  candidates, recovered and pinned two selected original recipe sources.
+- M5.3 first batch implemented and activated: two new mains, five newly completed
+  existing-formulation preparation document reviews; original formulations retained.
+- M5.4 offline before/after checks complete. Team cooking and reheated/freezer
+  texture observations remain pending; **zero kitchen-tested formulations**.
+
+## First M5 release
+
+The catalog now has **50 dishes: 36 mains and 14 vegetable sides**, plus seven
+separate staples and the same 60 USDA food profiles. Preparation enables **22
+mains, ten sides and seven staples**. This is a bounded document-screened release.
+
+Added mains (all grams, one-person portions and methods are authored adaptations):
+
+- `western:M501` Garlic and Parsley Lamb Patties, inspired by
+  [Tasty Ground Lamb Burgers](https://www.food.com/recipe/tasty-ground-lamb-burgers-424214).
+  Existing raw ground-lamb USDA profile; unspecified lean ratio is not inferred.
+  Fresh garlic replaces powder; pan cooking replaces broiling; no implicit bun/egg.
+- `western:M502` Olive Oil and Black Pepper Baked Cod, inspired by
+  [Roasted Cod](https://www.food.com/recipe/roasted-cod-177118).
+  Existing Atlantic-cod profile; no species inference from the original generic cod.
+  No implicit tapenade, salt, coating or side.
+
+Original Food.com ingredient/method evidence is retained locally and hash-pinned.
+Only newly authored formulation text and metadata are in configuration. The source
+page license is not asserted or changed; original directions are not redistributed.
+
+Existing C01, B02, L02, S02 and S04 now have document reviews bound to their exact
+unchanged formulations and retained source snapshots. Reviews record equipment,
+method assessment and recipe-specific quality limitations. Potatoes can deteriorate
+in texture, shrimp can toughen, butter/lemon can separate and seasonings can change.
+These are limitations, not measured trial results. F06 coated cod remains pending.
+General guidance was rechecked through web access; its handling policy is unchanged.
+
+| Gap | Before prep mains | After prep mains |
+|---|---:|---:|
+| Exact chicken breast | 0 | 1 |
+| Exact top sirloin | 0 | 1 |
+| Exact cod | 0 | 1 |
+| Exact ground lamb | 0 | 1 |
+| All lamb | 1 | 3 |
+| All shrimp | 1 | 3 |
+
+Ground-lamb ordinary mains increased from one to two. The declared first-round
+minimum-coverage gaps are closed; this does **not** mean all common foods/forms or
+arbitrary dietary requests are covered. Single-option exact prep foods remain thin.
+
+Base-portion complete-lunch combinations increased from 763 to 959; prep-component
+eligible combinations increased from 294 to 514. Under no-milk-ingredient exclusions,
+ordinary eligible mains increased from 20 to 22. Combinations are not recipe counts
+and do not prove five-day feasibility for arbitrary equipment/dates.
+
+Rebuild the original M1/v2 inputs first, then use the dedicated M5 builder:
+
+```sh
+.venv-langgraph/bin/python scripts/build_m5_release.py --fetch-sources
+# After preview, activate the checked catalog/preparation-library pair:
+.venv-langgraph/bin/python scripts/build_m5_release.py --activate
+```
+
+The builder reruns the original data gate and v2 evidence checks, validates pinned
+new sources and review bindings, compares coverage, checks new-main arithmetic and
+runs five-day required-food probes for chicken breast, sirloin, cod, ground lamb
+and shrimp. It archives the old pair and rolls back active pointers on publication
+failure. A mismatched active version is not overwritten. Older single builders
+explicitly reject downgrading an active M5 pair. Old saved plans keep original data;
+start a new conversation to use the release.
+
+Validation: **365 full regression tests**, M3 **29** and M4 **44** acceptance checks
+passed on the preview, plus **seven** source-backed M5 integration cases. All **35
+existing local quantity plans** passed baseline validation; archive-based recovery
+and publication rollback also have regressions. Live model accuracy and kitchen
+performance were not tested in this release. The earlier 48-dish baseline below is
+retained for comparison, not the current catalog count.
+
+## Reproduce
+
+Run from the project root using the existing graph environment:
+
+```sh
+.venv-langgraph/bin/python scripts/audit_m5_coverage.py
+# Optional discovery over the retained 522,517-row mother corpus:
+.venv-langgraph/bin/python scripts/audit_m5_coverage.py --screen-mother
+.venv-langgraph/bin/python -m unittest discover -s tests -p test_data_coverage.py -v
+```
+
+Each run creates a fresh UTC-named folder under `data/processed/m5-data/`.
+The output folder is printed. Prior reports cannot be overwritten. No model calls,
+network requests, catalog activation, user-state changes or preview-server startup
+are involved. A missing/mismatched catalog or prep library fails rather than
+producing a partial coverage claim. Source file fingerprints accompany each report;
+changing an input during the run rejects publication.
+
+Outputs:
+
+- `coverage.md` / `coverage.json`: catalog counts, exact-food and protein-group
+  coverage, component candidates under authored restrictions, dictionary probes,
+  pending preparation reviews and interpretation limits.
+- `foods.csv` / `recipes.csv` / `gaps.csv`: detailed coverage and explicit gaps.
+- `kitchen-review-template.csv`: one untested record per current dish for team observations.
+  These blank records are not evidence that a trial was performed.
+- Optional `discovery.json` / `candidate-shortlist.csv`: counts after documented
+  heuristic screening and at most eight candidates per bucket. Source URLs are
+  constructed, unvisited and explicitly marked as unverified.
+
+The UTF-8 CSVs contain ingredient/source data; the audit introduces no new build
+time CSV dependency. Reports are generated artifacts and should stay out of Git.
+
+## Baseline findings
+
+The active expanded catalog contains 48 dishes (34 mains, 14 vegetable sides),
+seven staple components and 60 exact food identities. Preparation screening enables
+15 mains, ten sides and seven staples. No formulation has kitchen-test evidence.
+
+| Protein group | Ordinary mains | Preparation-enabled mains |
+|---|---:|---:|
+| Chicken | 6 | 2 |
+| Pork | 6 | 4 |
+| Beef | 6 | 3 |
+| Lamb | 3 | 1 |
+| Duck | 3 | 2 |
+| Fish | 6 | 2 |
+| Shrimp | 4 | 1 |
+
+Broad meat-group counts hide exact-food gaps. The two chicken prep mains both use
+thighs: there are **zero chicken-breast prep mains**. Top sirloin and cod also have
+zero prep mains. Ground lamb has just one ordinary main and zero prep mains.
+These are audit observations, not reasons to silently enable pending recipes.
+
+Without extra exclusions/targets, the active planner generates **763 base-portion
+complete-lunch combinations across 34 mains**. Restricting all components to prep
+eligibility leaves **294 combinations across 15 mains**. Alternative staples/sides
+inflate combinations; neither figure is a unique-recipe count. These are individual
+candidate counts, not proof of a valid five-day menu for arbitrary dates/equipment.
+
+The no-milk-ingredient probe retains 20 ordinary mains. With 400–750 kcal and at
+least 35 g protein as *functional test inputs*, 32 ordinary mains have a base-portion
+candidate; permitting the planner's existing portion factors gives 33. This is not
+personal nutrition advice or independent NLP accuracy. Numerical details are in
+the generated report and are tied to its catalog digest.
+
+Dictionary probes expose missing supported identities or phrases such as chicken
+legs/wings, pork chops, canned tuna and bell pepper. An `unknown` result is not
+proof that a live model cannot parse it; a supported candidate must still match
+the exact food. Bone-in chicken cannot be fixed by treating it as boneless thigh.
+Tofu, lentils and egg-main discovery are possible future coverage directions,
+not newly supported vegetarian planning claims.
+
+## Expansion order
+
+1. Recover/review sources for a small balanced batch addressing chicken breast,
+   top sirloin, cod, ground lamb and the thin lamb/shrimp preparation coverage.
+   First consider whether existing pending formulations can be reviewed properly;
+   do not add duplicates just to increase counts.
+2. Add at least one independently sourced ground-lamb main if it meets the data
+   standard. Use existing exact food profiles where genuinely compatible.
+3. Treat unsupported cuts/forms separately from recipe expansion. Add a new exact
+   profile and input-form policy only after nutrient evidence exists. Keep unknown
+   raw/cooked yields unresolved rather than inventing conversion factors.
+4. Retain English/Western focus, no turkey, and practical common ingredients.
+   The mother-corpus filter is a review aid; human/source checks still decide style,
+   whole-main suitability, form, licensing, quantity and method completeness.
+5. For approved changes, run the original data gates, M3/M4 checks, saved-plan
+   restoration and the same M5 probes before and after activation. Publish exact
+   additions and changed coverage, not just an increased recipe total.
+
+Original sources support inspiration, authored formulations support project grams,
+and FDC profiles support input-food nutrient estimates. Preparation document review
+is separate from measured cooking, chilling, reheating or freezer-quality trials.
+The latter require team observations and must retain their actual scope.
+
+## Recorded first-release evidence
+
+Activated catalog: `c21c64c2056bb08ecf415997a6cfe1bacd424e8a8d668200d15262c843e1b89f`.
+Preparation library: `1e7040d5467ba3ac5c88fbacc87c61fb02d969ac7c971e9ac6a7d9a693d37c9d`.
+Local generated release evidence is in
+`data/processed/m5-data/release-20261202T024743935534Z/`, including before/after
+coverage, source-backed integration cases, M3/M4 acceptance, full-regression log,
+post-activation restoration of all 35 unchanged local plans, downgrade-guard checks
+and rendered sample exports for both new dishes. The final active-catalog audit
+and 50-row kitchen template are in
+`data/processed/m5-data/20261202T024920779929Z/`.
+
+No preview server or VM was started. No real model quota was consumed. The next
+empirical step is the four representative trials in `m5-kitchen-trials.md`; broader
+food-profile coverage and additional one-option preparation foods remain separate
+review batches. The project has not completed kitchen validation by passing code.

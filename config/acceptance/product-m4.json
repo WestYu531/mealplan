@@ -1,0 +1,60 @@
+{
+  "schema_version": "revised-m4-product-acceptance-1",
+  "scope": "Development acceptance; source-catalog end-to-end journey is separate from fixture-based regressions. Not independent NLP accuracy.",
+  "requirements": [
+    {
+      "id": "P4-1",
+      "description": "Simple food names, related options and one confirmation form",
+      "tests": [
+        "test_inventory_confirmation.InventoryConfirmationTests.test_options_stay_in_the_named_food_family",
+        "test_inventory_confirmation.InventoryConfirmationUITests.test_saved_ambiguous_chicken_can_be_confirmed_without_another_model_call",
+        "test_inventory_confirmation.InventoryConfirmationUITests.test_screenshot_beef_session_generates_and_restores_without_reasking"
+      ]
+    },
+    {
+      "id": "P4-2",
+      "description": "Append food, preserve old stock, include explicitly requested additions",
+      "tests": [
+        "test_western_chat_ui.WesternChatUITests.test_added_food_pauses_swap_then_confirmation_includes_it",
+        "test_inventory_priority.InventoryPriorityTests.test_stock_is_prioritized_across_all_available_distinct_mains"
+      ]
+    },
+    {
+      "id": "P4-3",
+      "description": "Swap mains/staples/sides and preserve other days and conditions",
+      "tests": [
+        "test_complete_lunch_ui.M3UITests.test_chat_component_button_uses_persisted_workflow_without_model",
+        "test_inventory_priority.InventoryPriorityTests.test_user_can_explicitly_swap_to_fish_without_losing_other_days",
+        "test_western_chat_ui.WesternChatUITests.test_queued_swap_is_shown_and_completes_after_stock_clarification"
+      ]
+    },
+    {
+      "id": "P4-4",
+      "description": "Discovery within Meal planner and controlled unmeasured-pantry transfer",
+      "tests": [
+        "test_recipe_finder_ui.RecipeFinderUITests.test_one_planner_entry_and_legacy_recipe_link",
+        "test_recipe_finder_ui.RecipeFinderUITests.test_chat_routes_to_real_discovery_without_overwriting_measured_plan",
+        "test_recipe_finder_ui.RecipeFinderUITests.test_pantry_handoff_is_a_new_unconfirmed_plan_and_old_session_is_retained"
+      ]
+    },
+    {
+      "id": "P4-5",
+      "description": "Multi-turn search, exact cached citations and truthful unsupported conditions",
+      "tests": [
+        "test_recipe_finder_ui.RecipeFinderUITests.test_multiturn_filters_cached_steps_and_failure_are_transactional",
+        "test_discovery_conversation.DiscoveryConversationTests.test_cached_source_selection_and_bounded_answers",
+        "test_recipe_finder_ui.RecipeFinderUITests.test_nutrition_and_prep_question_is_read_only_not_an_inventory_loop"
+      ]
+    },
+    {
+      "id": "P4-6",
+      "description": "Failure recovery, saved state and ingredient/scope consent",
+      "tests": [
+        "test_western_chat_ui.WesternChatUITests.test_malformed_model_reply_keeps_state_and_does_not_retry_on_rerender",
+        "test_western_chat_ui.WesternChatUITests.test_cancel_pending_button_is_model_free_and_restores_usable_menu",
+        "test_recipe_finder_ui.RecipeFinderUITests.test_pantry_change_resets_ownership_and_time_change_resets_scope_acceptance",
+        "test_recipe_finder_ui.RecipeFinderUITests.test_task_switch_retains_search_draft_results_and_pending_planner_state"
+      ]
+    }
+  ]
+}

@@ -397,10 +397,24 @@ def main():
     st.set_page_config(page_title="MealPlan · Lunch planner" if western_available else "MealPlan · 午餐规划", page_icon="🥬", layout="wide", initial_sidebar_state="collapsed")
     st.markdown(CSS, unsafe_allow_html=True)  # Constant styling only; no user HTML.
     st.title("MealPlan")
-    workspace = st.radio("Planning mode", ["对话规划", "份量与营养（试用）", "五天备餐"] if western_available else ["对话规划", "份量与营养（试用）"],
-                         index=2 if western_available and st.query_params.get("mode")=="prep" else 1 if st.query_params.get("mode") == "quantified" else 0,
-                         format_func=(lambda x: {"对话规划":"Meal planner", "份量与营养（试用）":"Portions & nutrition (beta)", "五天备餐":"Five-day meal prep"}[x]) if western_available else (lambda x: {"对话规划":"Meal planner", "份量与营养（试用）":"Portions & nutrition (beta)"}[x]),
-                         horizontal=True, key="planning_workspace", label_visibility="collapsed")
+    workspaces = ["对话规划", "份量与营养（试用）"] + (["五天备餐"] if western_available else []) + ([] if western_available else ["查找食谱"])
+    requested_workspace = st.session_state.pop('next_workspace', None)
+    # Old recipe-search links and queued routes enter the same Meal planner.
+    if western_available and (requested_workspace == '查找食谱' or st.query_params.get('mode') == 'recipes'):
+        requested_workspace = '对话规划'
+        st.session_state['next_planner_task'] = 'ideas'
+    if requested_workspace in workspaces:
+        st.session_state['planning_workspace'] = requested_workspace
+    requested_mode = st.query_params.get('mode')
+    initial = '查找食谱' if requested_mode == 'recipes' and not western_available else '五天备餐' if requested_mode == 'prep' and western_available else '份量与营养（试用）' if requested_mode == 'quantified' else '对话规划'
+    workspace = st.radio("Planning mode", workspaces, index=None if "planning_workspace" in st.session_state else workspaces.index(initial),
+        format_func=lambda value: {"对话规划": "Meal planner", "份量与营养（试用）": "Portions & nutrition (beta)", "五天备餐": "Five-day meal prep", "查找食谱": "Find recipes"}[value],
+        horizontal=True, key="planning_workspace", label_visibility="collapsed")
+    if workspace == "查找食谱":
+        st.query_params['mode'] = 'recipes'
+        from meal_agent.recipe_finder_ui import render_recipe_finder
+        render_recipe_finder(ROOT)
+        return
     if workspace == "五天备餐":
         st.query_params["mode"]="prep"
         from meal_agent.meal_prep_ui import render_meal_prep

@@ -89,6 +89,8 @@ def build_library(catalog,guidance,review_spec):
 
 def activate_prep_library(root):
     root=Path(root);catalog=load_active_catalog(root)
+    if catalog.get('m5_release'):
+        raise ValueError('M5 is active. Rebuild its catalog and preparation library together with scripts/build_m5_release.py --activate.')
     folder=root/'config/meal_prep_v1'
     guidance=json.loads((folder/'guidance.json').read_text())
     reviews=json.loads((folder/'recipe_reviews.json').read_text())

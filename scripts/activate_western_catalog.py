@@ -13,6 +13,9 @@ from meal_agent.quantified import load_catalog
 
 def activate(root=ROOT):
     root = Path(root)
+    active = root / 'data/verified/western_catalog.json'
+    if active.exists() and json.loads(active.read_text()).get('m5_release'):
+        raise ValueError('M5 is active. Rebuild both catalog and preparation library with scripts/build_m5_release.py --activate; the older builder cannot downgrade this pair.')
     report, options = audit_project(root)
     if not report['activation_allowed']:
         raise ValueError('Western data gate blocked activation. Run python scripts/check_western_data.py --overwrite to inspect the report. Existing catalogs are retained.')

@@ -1,0 +1,19 @@
+{
+  "scope": "Authored development smoke queries, not held-out relevance labels or accuracy evaluation",
+  "queries": [
+    {"id": "D01", "query": "chicken broccoli", "ingredients": ["chicken breast", "broccoli"], "max_minutes": 30},
+    {"id": "D02", "query": "salmon lemon", "ingredients": ["salmon", "lemon"]},
+    {"id": "D03", "query": "ground beef tomato", "ingredients": ["ground beef", "tomato"]},
+    {"id": "D04", "query": "lamb onion", "ingredients": ["ground lamb", "onion"]},
+    {"id": "D05", "query": "cod potato", "ingredients": ["cod", "potato"]},
+    {"id": "D06", "query": "shrimp garlic", "ingredients": ["shrimp", "garlic"], "max_minutes": 30},
+    {"id": "D07", "query": "spinach egg", "ingredients": ["spinach", "egg"]},
+    {"id": "D08", "query": "chickpea tomato", "ingredients": ["chickpea", "tomato"]},
+    {"id": "D09", "query": "tofu rice", "ingredients": ["tofu", "rice"]},
+    {"id": "D10", "query": "", "ingredients": ["鸡胸肉", "西兰花"]},
+    {"id": "D11", "query": "chicken broccoli", "ingredients": ["chicken breast", "broccoli"], "required": ["chicken breast", "broccoli"], "excluded": ["peanut"]},
+    {"id": "D12", "query": "chicken", "ingredients": ["chicken breast"], "required": ["unobtainium test ingredient"], "expect_empty": true},
+    {"id": "D13", "query": "chocolate cake", "ingredients": ["chocolate"], "lunch_only": false},
+    {"id": "D14", "query": "chicken lemon", "ingredients": ["chicken breast", "lemon"], "category": "Chicken"}
+  ]
+}

@@ -25,7 +25,11 @@ def source_backed_probe(root):
         raise ValueError('Activate the checked M3 catalog first: scripts/activate_western_catalog.py')
     request=validate_request({'days':1,'complete_lunch':True},catalog)
     mains=[r for r in catalog['recipes'] if r['role']=='protein_dish']
-    if len(mains)!=34: raise ValueError('Unexpected main-dish count for this release.')
+    extension=catalog.get('m5_release')
+    if extension and (extension.get('release_id')!='m5-coverage-v1' or extension.get('added_main_ids')!=['western:M501','western:M502']):
+        raise ValueError('Unrecognized M5 extension; update the acceptance contract explicitly.')
+    expected_mains=36 if extension else 34
+    if len(mains)!=expected_mains: raise ValueError('Unexpected main-dish count for this release.')
     results=[]
     for recipe in mains:
         choices=list(meal_options(recipe,'1',catalog,request))
