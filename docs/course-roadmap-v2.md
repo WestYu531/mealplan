@@ -49,7 +49,7 @@ must actually use the corpus; downloading a large file is not implementation.
 | New M2 | Full-corpus reproducible cleaning and exploration | Full pipeline/analysis completed; four 10-record review packets prepared; 40 human development reviews pending |
 | New M3 | Lexical baseline, semantic retrieval and hybrid comparison | All four full-corpus retrieval methods implemented; manual relevance judgment/formal evaluation pending |
 | New M4 | Retrieval/agent/calculation integration and usable clarification | Unified planner and multi-turn integration delivered; 18 registered checks and a 7-step real-model development journey passed; broader wording/manual usability acceptance pending |
-| New M5 | Maintain/expand audited formulations and record actual cooking observations | First data batch delivered; kitchen observations pending |
+| New M5 | Maintain/expand audited formulations and record actual cooking observations | 50-dish baseline retained; full 518,817-row calculability audit reproduced (0 direct candidates; 25,451 structurally complete lunch records need source recovery); source enrichment and kitchen observations pending |
 | New M6 | Independent query evaluation, comparisons, constraint retention, latency/cost | Design before tuning; no held-out result claimed yet |
 | New M7 | Reproducible setup, deployment, report and four English demo queries | Pending final integration/evaluation |
 

@@ -27,6 +27,12 @@ python3 scripts/plot_corpus_analysis.py data/processed/corpus-v2/<timestamp>
 
 新版 M4 已增加可复现的端到端验收：18项关键检查及7步正式菜谱库流程通过，另用3次真实模型请求验证了初次规划、追加食材和只换主食。运行 `.venv-langgraph/bin/python scripts/evaluate_product_acceptance.py` 默认不调用付费模型。完整说明见 [产品整合验收](docs/product-integration-v1.md)。M2 的40条抽查已整理成四份每人10条的材料，操作见 [数据抽查材料](docs/corpus-foundation-v2.md)；目前尚未由人工填写审核结果。
 
+精确规划扩充已增加 [全库可计算性审计](docs/milestone-5-data-coverage.md)：脚本扫描全部518,817条保留数据，直接标准化候选为0；48,210条结构较完整、需要回源补单位/身份信息，其中25,451条属于现有午餐候选。数字用量没有单位时不当作克数。两次完整运行结果一致，411项回归检查通过；现有50道菜及用户计划保持不变。运行：
+
+```bash
+.venv-langgraph/bin/python scripts/audit_calculability.py --corpus-run data/processed/corpus-v2/20261202T042149926430Z
+```
+
 ## LangGraph 流程与回退
 
 已增加可切换的 LangGraph 编排，继续复用现有 Gemini 接口、规划规则和计算函数。默认 `auto`：当前 Python 环境安装了 LangGraph 就使用图流程，否则使用原实现。当前独立环境 `.venv-langgraph` 已安装图运行时，原 `.venv` 保留供回退。

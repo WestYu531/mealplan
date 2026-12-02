@@ -194,3 +194,113 @@ No preview server or VM was started. No real model quota was consumed. The next
 empirical step is the four representative trials in `m5-kitchen-trials.md`; broader
 food-profile coverage and additional one-option preparation foods remain separate
 review batches. The project has not completed kitchen validation by passing code.
+
+
+## Revised M5: full-corpus calculability audit — 2026-12-01
+
+Expansion now starts with a fixed-rule audit of **every retained source record**,
+rather than manually selecting additional project formulations. Existing 50-dish
+formulations remain a separately authored and reviewed baseline. They are not
+claimed as successful automatic conversion of Food.com rows.
+
+Implementation: `scripts/audit_calculability.py`,
+`src/meal_agent/calculability_audit.py`, and
+`config/calculability_audit_policy.json`. No model or network is used by the audit.
+It verifies raw/clean input hashes, joins each retained ID to exactly one original
+record and audits original ingredient/quantity arrays before normalization can
+remove blank entries. It never zips unequal lists, guesses units from instructions
+or source nutrition, converts arbitrary cups/counts to grams, or matches generic
+food aliases as proof of raw/dry/fat/bone/skin identity.
+
+A standardization candidate needs all quantities to have explicit supported mass
+units, finite positive amounts, valid servings, complete ingredient/step fields
+and exact full food-profile matches. Mass factors are documented in the policy
+against NIST Handbook 44 Appendix C. Volume and count fields need documented
+food-specific edible-mass evidence. A candidate is still **not** calculation-ready:
+source pairing, formulation review and existing catalog gates remain necessary.
+All output records retain precise_calculation_ready=false.
+
+### Observed full-population result
+
+Raw source rows scanned: **522,517**. Retained rows matched/audited: **518,817**.
+The 3,700 rows previously excluded by cleaning are not counted again as new rejects.
+
+| Audit classification | All retained | Existing lunch candidates |
+|---|---:|---:|
+| Standardization candidate | 0 | 0 |
+| Needs source review | 48,210 | 25,451 |
+| Not supported by current rules | 470,607 | 279,242 |
+
+The needs-review pool passes structural gates but lacks quantity units and/or
+exact food identity evidence. It includes multiple cuisines and non-lunch records;
+25,451 is a lunch-candidate subset, **not** a verified Western or calculable menu
+count. Not-supported records have structural blockers such as mismatched lists,
+missing/unresolved quantities, invalid servings or incomplete instruction entries.
+That status does not imply their original web recipes can never be repaired.
+
+| Overlapping blocker | Retained records |
+|---|---:|
+| Ingredient/quantity list length mismatch | 404,215 |
+| Missing quantity values | 179,902 |
+| Unresolved quantity syntax | 72,685 |
+| Missing/invalid servings | 181,368 |
+| At least one numeric quantity without a unit | 517,875 |
+| At least one ingredient lacks an exact full match to the current 60 profiles | 518,745 |
+
+These blocker counts overlap and must not be summed. Across all original quantity
+entries in retained rows, 4,473,544 are positive numeric tokens without a unit,
+297,514 are missing and 96,073 have unsupported syntax. No explicit supported
+mass/volume/count unit was found in those quantity strings. Equal list length
+alone therefore cannot recover grams.
+
+Sequential survivors: 518,817 with ingredients → 114,602 with matching original
+list lengths → 76,128 with positive parseable quantities → 48,213 with servings →
+48,210 with nonblank instructions → **0 with explicit mass for every ingredient**.
+Exact-profile gating also yields zero, but unit loss is independently sufficient
+to block automatic calculation. The zero result is specific to these source fields,
+profile snapshot and transparent rules; it is not evidence that no useful source
+recipes exist.
+
+### Reproduction and validation
+
+Prerequisites: reproduce/download the pinned raw snapshot, rebuild the full clean
+corpus using `scripts/prepare_corpus.py`, and rebuild the active checked catalog
+following the README. The audit requires only the data dependencies and existing
+catalog. It neither fetches missing units nor modifies active recipes.
+
+```sh
+.venv-langgraph/bin/python scripts/audit_calculability.py \
+  --corpus-run data/processed/corpus-v2/20261202T042149926430Z
+# Repeat the same command: a new output folder is created; earlier evidence stays.
+.venv-langgraph/bin/python -m unittest discover -s tests -p test_calculability_audit.py
+```
+
+Use your own full-corpus run directory when reproducing on another machine.
+Compare `deterministic-summary.json` and `audit-records.parquet`; timestamps,
+elapsed time and absolute input paths in the descriptive report can differ.
+The canonical record hash supports semantic comparison if Parquet batching or
+package versions differ. Exact byte reproduction assumes the pinned environment.
+
+Two final runs are `data/processed/m5-data/calculability-20261202T063244890388Z/`
+and `calculability-20261202T063340687149Z/`. Both classify every retained row.
+They contain a per-recipe Parquet classification, counts/denominators, ordered gate
+survivors, original-field review samples and input/output fingerprints. Samples
+are chosen by stable seeded hashes within available status/primary-reason strata;
+empty strata have no invented samples. No human review is claimed.
+
+Validation: two identical deterministic summaries and Parquet files; every output
+record independently rehashed; **411 full regression tests passed**. The 35 saved
+baseline plans and all audit inputs/active catalog/prep files remained unchanged.
+Audit output is local generated data and remains excluded from GitHub.
+
+### Next expansion step
+
+Start source-field recovery from the structurally complete lunch pool. Fix the
+selection policy, food buckets and seed before inspecting individual candidates;
+record the whole selected batch, including unavailable/rejected sources. Recover
+full ingredient lines and servings from a versioned source snapshot, preserve raw
+source evidence, then extract quantities/units and map exact food forms. Where a
+source offers only volume/count, require documented food-specific portion mass.
+Unknown stays unknown. Re-run the same gates and publish the conversion funnel,
+source checks and rejection reasons before any catalog activation. Project-authored
+adaptations must remain labelled and separate from source-faithful standardization.
