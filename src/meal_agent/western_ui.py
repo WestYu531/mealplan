@@ -52,30 +52,33 @@ def _blank_row():
     return {"Ingredient": None, "Amount": None, "Unit": "g"}
 
 
-def _set_inventory(rows):
-    """Replace the inventory list; new row ids give the inputs fresh widget keys."""
-    st.session_state["w_inventory_rows"] = [{**row, "id": uuid.uuid4().hex[:8]} for row in (rows or [_blank_row()])]
+def set_inventory(rows, prefix="w"):
+    """Replace an inventory list; new row ids give the inputs fresh widget keys."""
+    st.session_state[f"{prefix}_inventory_rows"] = [{**row, "id": uuid.uuid4().hex[:8]} for row in (rows or [_blank_row()])]
 
 
-def _add_inventory_row():
-    st.session_state["w_inventory_rows"].append({**_blank_row(), "id": uuid.uuid4().hex[:8]})
+def _add_inventory_row(prefix):
+    st.session_state[f"{prefix}_inventory_rows"].append({**_blank_row(), "id": uuid.uuid4().hex[:8]})
 
 
-def _remove_inventory_row(row_id):
-    st.session_state["w_inventory_rows"] = [r for r in st.session_state["w_inventory_rows"] if r["id"] != row_id]
+def _remove_inventory_row(row_id, prefix):
+    key = f"{prefix}_inventory_rows"
+    st.session_state[key] = [r for r in st.session_state[key] if r["id"] != row_id]
 
 
-def _inventory_inputs(catalog):
+def inventory_inputs(catalog, prefix="w"):
     """One line per ingredient: name, amount, unit and a delete button beside it. Returns the current rows."""
+    if f"{prefix}_inventory_rows" not in st.session_state:
+        set_inventory([], prefix)
     names = list(inventory_options(catalog))
     widths = [6, 2, 1.2, 0.6]
     header = st.columns(widths, vertical_alignment="bottom")
     for column, text in zip(header, ["Ingredient", "Amount", "Unit"]):
         column.markdown(f'<div class="mp-colhead">{text}</div>', unsafe_allow_html=True)
-    rows = st.session_state["w_inventory_rows"]
+    rows = st.session_state[f"{prefix}_inventory_rows"]
     for row in rows:
         row.setdefault("id", uuid.uuid4().hex[:8])
-        key = "w_inv_" + row["id"]
+        key = f"{prefix}_inv_" + row["id"]
         for suffix, field in [("name", "Ingredient"), ("amount", "Amount"), ("unit", "Unit")]:
             st.session_state.setdefault(f"{key}_{suffix}", row.get(field) if field != "Unit" else (row.get("Unit") or "g"))
         name, amount, unit, remove = st.columns(widths, vertical_alignment="center")
@@ -85,10 +88,10 @@ def _inventory_inputs(catalog):
                                             label_visibility="collapsed")
         row["Unit"] = unit.selectbox("Unit", ["g", "kg"], key=f"{key}_unit", label_visibility="collapsed")
         remove.button("", icon=":material/delete:", key=f"{key}_remove", help="Remove this ingredient",
-                      on_click=_remove_inventory_row, args=(row["id"],))
+                      on_click=_remove_inventory_row, args=(row["id"], prefix))
     if not rows:
         st.caption("No ingredients yet: everything will be bought.")
-    st.button("Add ingredient", icon=":material/add:", key="w_inv_add", on_click=_add_inventory_row)
+    st.button("Add ingredient", icon=":material/add:", key=f"{prefix}_inv_add", on_click=_add_inventory_row, args=(prefix,))
     return [{field: row[field] for field in INVENTORY_COLUMNS} for row in rows]
 
 
@@ -122,15 +125,13 @@ def render_western_workspace(root, catalog):
             st.session_state.update(q_plan=restored, q_plan_id=identifier,
                                     w_days=request["days"], w_meat=request["require_meat"], w_excluded=request["excluded"],
                                     w_adjust=request["allow_portion_adjustment"], w_groups=request.get("protein_groups", []), w_side=request.get("side_recipe_id") or AUTO, w_required=request.get("required_ingredients",[]), w_complete=request.get("complete_lunch",False), w_staple=request.get("staple_component_id") or AUTO)
-            _set_inventory(inventory_rows(request["inventory"], catalog))
+            set_inventory(inventory_rows(request["inventory"], catalog))
             for widget, macro, bound in [("w_energy_min", "energy_kcal", "min"), ("w_energy_max", "energy_kcal", "max"), ("w_protein_min", "protein_g", "min")]:
                 value = request["targets"].get(macro, {}).get(bound)
                 st.session_state[widget] = float(value) if value is not None else None
         except (OSError, ValueError, KeyError, TypeError):
             st.warning("This plan could not be restored with its original data. Existing saved files are retained.")
     st.session_state.setdefault("w_days", 3)
-    if "w_inventory_rows" not in st.session_state:
-        _set_inventory([])
     sides = [r for r in catalog["recipes"] if r["role"] == "vegetable_side"]
     side_titles = {r["id"]: r["title"] for r in sides}
     foods = list(catalog["foods"])
@@ -140,8 +141,8 @@ def render_western_workspace(root, catalog):
         head, example = st.columns([4, 1], vertical_alignment="center")
         _section_label(head, "① What you have")
         if example.button("Fill example", key="w_example", width="stretch"):
-            _set_inventory(inventory_rows(parse_inventory_lines(EXAMPLE_INVENTORY, catalog), catalog))
-        rows = _inventory_inputs(catalog)
+            set_inventory(inventory_rows(parse_inventory_lines(EXAMPLE_INVENTORY, catalog), catalog))
+        rows = inventory_inputs(catalog)
         st.caption("Leave empty to buy everything.", help="Weigh raw edible meat, fish and produce; dry pasta, rice and barley; oils and dairy as sold. "
                    "Cups, pieces, cooked weights and bone-in weights are not converted.")
 
