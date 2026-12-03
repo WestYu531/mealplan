@@ -68,7 +68,7 @@ python -m streamlit run app.py
 
 已有输出时不要重复覆盖；更换配方后可用 `build_western_recipe_dataset.py --overwrite` 重新构建，再运行激活脚本。详细来源、许可证和重建步骤见 [英文西餐说明](docs/western-recipe-dataset.md)。该演示不需要 Food.com 大文件或检索索引；表单生成、换菜与采购计算不调用模型，也不需要 Google 凭证。自然语言对话另需 [Google Cloud 配置](docs/google-cloud-setup.md)，会调用模型并可能计费。
 
-打开 `http://127.0.0.1:8501`，默认进入英文对话，可点击 **Try a three-lunch example** 免费测试。也可切换到 **Portions and nutrition**，点击 **Fill example inventory**，选择蛋白质类别和配菜，然后点击 **Generate Western plan**。**Swap main dish and recalculate** 只替换指定天的主菜，并重新计算采购数量；保存的网址可恢复计划。每餐可展开方法、原食谱链接、项目改编说明和营养来源。源码仓库为私有时，项目配方链接需要仓库访问权限。
+打开 `http://127.0.0.1:8501`，默认进入英文对话，可点击 **Try a three-lunch example** 免费测试。也可切换到 **Portions and nutrition**，点击 **Fill example**，选择蛋白质类别和配菜，然后点击 **Generate plan**。**Swap main dish and recalculate** 只替换指定天的主菜，并重新计算采购数量；保存的网址可恢复计划。每餐可展开方法、原食谱链接、项目改编说明和营养来源。源码仓库为私有时，项目配方链接需要仓库访问权限。
 
 原始下载、生成的菜谱库、测试产物、个人会话和凭证不上传 GitHub。仓库中的 `config/western_recipes_en_v1/` 是重建所需的项目配方、食材映射与来源清单，不是用户生成的菜单。
 

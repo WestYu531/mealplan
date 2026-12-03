@@ -44,11 +44,13 @@ h3 {font-size: 1.15rem !important; letter-spacing: -0.01em;}
 [data-testid="stChatMessageAvatarAssistant"] {background-color: #557060 !important; color: #FFFFFF;}
 
 /* Chat panel and lunch cards share one surface style */
-div[class*="st-key-western_chat_panel"], div[class*="_meal_card_"] {background: #F4F6F2; border-radius: 20px; padding: 16px 20px;}
+div[class*="st-key-western_chat_panel"], div[class*="_meal_card_"], div[class*="st-key-w_card_"] {background: #F4F6F2; border-radius: 20px; padding: 16px 20px;}
 [data-testid="stChatMessage"] {background: transparent; padding: 0.5rem 0;}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {background: #DCE6D6; border-radius: 16px; padding: 0.6rem 0.9rem;}
 [data-testid="stExpander"] details {border-color: #D3DBD1; background: transparent;}
 
+.mp-colhead {font-size: 0.8125rem; font-weight: 600; color: #66706A; margin-bottom: 2px;}
+.mp-section {font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 1.05rem; font-weight: 700; margin: 0 0 4px;}
 .mp-week {display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 0.25rem 0 0.25rem;}
 .mp-week h3 {margin: 0; padding: 0;}
 .mp-week span {color: #66706A; font-size: 0.875rem;}

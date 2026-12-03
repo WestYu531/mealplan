@@ -49,7 +49,7 @@ class WesternUITests(unittest.TestCase):
         return app
 
     def submit(self,app):
-        next(b for b in app.button if b.label=='Generate Western plan').click().run()
+        next(b for b in app.button if b.label=='Generate plan').click().run()
         self.assertEqual([x.message for x in app.exception],[])
 
     def test_generate_swap_restore_and_download(self):
@@ -85,10 +85,28 @@ class WesternUITests(unittest.TestCase):
         self.submit(app)
         self.assertEqual(app.session_state['q_plan'],old)
         self.assertTrue(any('No constraints were relaxed' in x.value for x in app.warning))
-        app.text_area(key='w_inventory').set_value('chicken breast 2 cups')
+        app.session_state['w_inventory_rows']=[{'Ingredient':'chicken breast','Amount':None,'Unit':'g'}]
         self.submit(app)
         self.assertEqual(app.session_state['q_plan'],old)
         self.assertTrue(app.error)
+
+    def test_example_inventory_fills_table_and_restores_from_saved_plan(self):
+        app=self.app()
+        app.button(key='w_example').click().run()
+        rows=app.session_state['w_inventory_rows']
+        self.assertEqual([r['Unit'] for r in rows],['g']*len(rows))
+        self.assertIn('chicken breast',[r['Ingredient'] for r in rows])
+        self.submit(app)
+        inventory=app.session_state['q_plan']['request']['inventory']
+        self.assertEqual(len(inventory),len(rows))
+        restored=self.app({'mode':'quantified','qplan':app.session_state['q_plan_id']})
+        self.assertEqual(sorted(r['Ingredient'] for r in restored.session_state['w_inventory_rows']),sorted(r['Ingredient'] for r in rows))
+        first=restored.session_state['w_inventory_rows'][0]['id']
+        restored.button(key=f'w_inv_{first}_remove').click().run()
+        self.assertEqual(len(restored.session_state['w_inventory_rows']),len(rows)-1)
+        restored.button(key='w_inv_add').click().run()
+        self.assertEqual(restored.session_state['w_inventory_rows'][-1]['Ingredient'],None)
+        self.assertEqual(restored.selectbox(key='w_side').value,'auto')
 
     def test_handoff_preserves_filters_and_chat_day_edit(self):
         from meal_agent.intent import empty_intent
@@ -117,7 +135,7 @@ class WesternUITests(unittest.TestCase):
         self.assertEqual(app.session_state['q_plan'],old)
         next(b for b in app.button if b.label=='Start a new Western recipe plan').click().run()
         self.assertEqual([x.message for x in app.exception],[])
-        self.assertTrue(any(b.label=='Generate Western plan' for b in app.button))
+        self.assertTrue(any(b.label=='Generate plan' for b in app.button))
         self.assertTrue((self.root/'data/processed/quantified-plans'/identifier/'plan.json').exists())
 
 
