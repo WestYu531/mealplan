@@ -63,6 +63,18 @@ def _parse(state: TurnState, runtime):
     elif (goal_intent := local_goal_intent(state['text'],state['previous'])) is not None:
         intent=goal_intent
     else:
+        # Literal food lists are local registry queries, not model assertions
+        # about which ingredients exist. No ownership or quantity is inferred.
+        from .food_lookup import bare_food_list
+        previous=state['previous']
+        western=(previous.get('conversation_family')=='western_en_v2' or not previous.get('legacy_requested') and not previous.get('plan') and not previous.get('pending'))
+        local=None
+        if western and (ctx['root']/'data/verified/western_catalog.json').exists():
+            catalog=load_active_catalog(ctx['root'],previous.get('quantity_plan'))
+            if catalog.get('language')=='en':local=bare_food_list(state['text'],previous,catalog)
+        if local is not None:
+            validate_intent(local)
+            return {'intent':local,'usage':None,'trace':_trace(state,'parse_intent')}
         # Give the model adapter a copy too: a failing adapter cannot mutate
         # the caller's previous in-memory state before a turn is committed.
         intent, usage = ctx['parser'].parse(state['text'], copy.deepcopy(state['previous']))

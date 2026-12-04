@@ -240,6 +240,16 @@ def render_western_chat(root):
         st.caption('The example uses confirmed test inputs; your own amounts are never guessed.')
     with right:
         pending=state.get('quantity_pending')
+        if pending:
+            from .food_lookup import verified_claims,bare_food_list
+            catalog_for_check=load_active_catalog(root,state.get('quantity_plan'))
+            known=verified_claims(pending.get('unsupported_constraints',[]),catalog_for_check)
+            last_user=next((m['text'] for m in reversed(state.get('messages',[])) if m['role']=='user'),'')
+            retry=bare_food_list(last_user,state,catalog_for_check) if known else None
+            if retry:st.info('Matching food profiles are available in the full catalog. Recheck these ingredients to confirm their types and amounts.')
+            if retry and st.button('Check foods against the full catalog',key='western_full_food_recheck'):
+                action(last_user,retry)
+                st.rerun()
         if state.get('quantity_plan') or pending:
             simple=(pending or {}).get('catalog_options',{}).get('prefer_simple',(state.get('quantity_plan') or {}).get('request',{}).get('prefer_simple',False))
             if st.button('Clear simplicity preference' if simple else 'Prefer simpler recipes',key='western_simple_preference'):

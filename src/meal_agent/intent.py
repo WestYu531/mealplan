@@ -337,6 +337,8 @@ class GeminiIntentParser:
                 from .western_conversation import get_lexicon
                 from .planning_repository import model_foods
                 food_keys=model_foods(catalog,text,state)
+                context['quantity_food_catalog_is_exhaustive']=False
+                context['complete_food_profile_count']=len(catalog['foods'])
                 context["quantity_food_catalog"]=[{"id":key,"label":food["label"],"aliases":(get_lexicon(catalog)["foods"][key]["aliases"] if catalog.get("language")=="en" else food["aliases"]),"state":food["state"]} for key in food_keys for food in [catalog["foods"][key]]]
             except (OSError,ValueError,KeyError,TypeError):
                 context["quantity_catalog_unavailable"]=True

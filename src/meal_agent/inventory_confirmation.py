@@ -21,7 +21,7 @@ def confirmation_rows(pending,catalog):
         if name in catalog['foods'] and (not item.get('identity_question') or (item.get('basis_confirmed') and item.get('state')==catalog['foods'][name]['state'])):identity=name
         candidates=[k for k in match.get('candidate_food_ids',[]) if k in catalog['foods']]
         # Related cuts are choices to confirm, never automatic substitutions.
-        if not identity and not candidates:
+        if not identity and not candidates and not catalog.get('runtime_repository'):
             tokens=set(name.casefold().replace('_',' ').split())
             candidates=[k for k,f in catalog['foods'].items()
                 if any(t in f['label'].casefold().split(',')[0].split() for t in tokens if len(t)>2)]

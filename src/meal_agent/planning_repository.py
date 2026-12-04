@@ -262,10 +262,5 @@ def archive_catalog(root,catalog):
 
 def model_foods(catalog,text,state):
  if not runtime(catalog):return list(catalog['foods'])
- terms=set(tokens(text));selected={k for k in catalog['foods'] if not k.startswith('fdc_')}
- for slot in [state.get('quantity_pending') or {},(state.get('quantity_plan') or {}).get('request',{})]:
-  lookup={name.casefold():key for key,f in catalog['foods'].items() for name in [key,f['label'],*f['aliases']]}
-  selected.update(lookup[i['ingredient'].casefold()] for i in slot.get('items',slot.get('inventory',[])) if i.get('ingredient','').casefold() in lookup)
- ranked=sorted(((len(terms&set(tokens(f['label']))),k) for k,f in catalog['foods'].items() if k.startswith('fdc_')),reverse=True)
- selected.update(k for score,k in ranked[:12] if score>=2)
- return sorted(selected)
+ from .food_lookup import model_candidates
+ return model_candidates(catalog,text,state)

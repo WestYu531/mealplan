@@ -85,6 +85,9 @@ def _requirements(slots,catalog):
 
 def handle_western_intent(state, intent, catalog):
     validate_intent(intent)
+    from .food_lookup import verify_intent_claims,verified_claims,lookup_foods
+    intent=verify_intent_claims(intent,catalog)
+    validate_intent(intent)
     updated = copy.deepcopy(state)
     updated["active_mode"] = "quantified"
     q = {**empty_quantity(), **copy.deepcopy(intent["quantity"] or {})}
@@ -125,6 +128,13 @@ def handle_western_intent(state, intent, catalog):
         intent['unsupported_constraints']=[x for x in intent['unsupported_constraints'] if x.strip().casefold() not in SIMPLE_LABELS]
         slots['unsupported_constraints']=[x for x in slots.get('unsupported_constraints',[]) if x.strip().casefold() not in SIMPLE_LABELS]
         if q['prefer_simple'] is None:q['prefer_simple']=True
+    # A saved false-absence blocker can be removed only when a new explicit
+    # mention retains that food. Unrelated actions cannot silently lose it.
+    represented=[i['ingredient'] for i in q['items']]+q['required_add']+(intent['ingredients'] or [])
+    from .western_data_quality import normalize_name
+    for check in verified_claims(slots.get('unsupported_constraints',[]),catalog):
+        if any(normalize_name(n)==normalize_name(check['name']) or set(lookup_foods(n,catalog['foods'])) & set(check['candidate_food_ids']) for n in represented):
+            slots['unsupported_constraints'].remove(check['label'])
     _settings(slots,q,catalog)
     preference_resolved=bool(q['required_add'] or q['required_remove'] or q['protein_groups'] is not None or q['side_action']!='keep')
     if preference_resolved:
