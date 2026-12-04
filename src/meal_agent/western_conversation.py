@@ -292,6 +292,7 @@ def handle_western_intent(state, intent, catalog):
                 item.pop("needs_total",None)
         elif edit["unit"] is not None:
             item["unit"] = edit["unit"]
+        if edit["state"]=="cooked" and catalog["foods"].get(key,{}).get("source_form")=="cooked":edit["state"]="as_sold"
         if edit["state"] is not None:
             if edit["state"]!=item.get("state"):
                 item["basis_confirmed"] = False
@@ -447,6 +448,8 @@ def _blockers(slots):
 
 
 def usage_reason(row):
+    if row.get('eligible_count_scope')=='bounded_request_candidates' and row['reason']=='filtered_out':
+        return 'no main in this bounded search passed the conditions; other repository recipes may exist'
     return {'zero_stock':'available quantity is zero','no_catalog_recipe':'no recipe in this catalog uses this food',
             'filtered_out':'no main/selected-side combination passes the current filters and targets',
             'not_selected':'eligible recipes exist but another combination ranked higher; request inclusion to require its use',

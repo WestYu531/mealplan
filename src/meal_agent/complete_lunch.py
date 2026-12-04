@@ -134,6 +134,24 @@ def meal_options(recipe, factor, catalog, request):
     sides=([request['side_recipe_id']] if request.get('side_recipe_id') else
         [None] if traits['has_vegetables'] else
         [s['id'] for s in catalog['recipes'] if s['role']=='vegetable_side'])
+    if catalog.get('catalog_family')=='source_runtime_en_v1':
+        # Keep user-selected components exact. Automatic additions get a small,
+        # inventory-aware pool before the existing deterministic beam search.
+        stock={x['ingredient'] for x in request['inventory'] if number(x['quantity'])>0}
+        needed=set(request.get('required_ingredients',[]))-set(base['ingredients_g'])
+        def bounded(options,kind):
+            def ingredients(identifier):
+                if identifier is None:return set()
+                if kind=='staple':return set(next(x['ingredients_g'] for x in catalog['lunch_composition']['staples'] if x['id']==identifier))
+                return set(next(x['ingredients'] for x in catalog['recipes'] if x['id']==identifier))
+            ranked=sorted(options,key=lambda x:(-len(needed&ingredients(x)),-len(stock&ingredients(x)),str(x)))
+            chosen=ranked[:2]
+            for food in sorted(needed):
+                hit=next((x for x in ranked if food in ingredients(x)),None)
+                if hit is not None and hit not in chosen:chosen.append(hit)
+            return chosen
+        if not request.get('staple_component_id'):staples=bounded(staples,'staple')
+        if not request.get('side_recipe_id'):sides=bounded(sides,'side')
     for staple in staples:
         for side in sides:
             try:

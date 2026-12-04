@@ -97,6 +97,14 @@ def inventory_inputs(catalog, prefix="w"):
 
 @st.dialog("Recipes and supported ingredients", width="large")
 def _recipe_browser(catalog):
+    if catalog.get("runtime_repository"):
+        from .planning_repository import db_root
+        from .planning_discovery import search
+        query=st.text_input("Search the 100,000 indexed source recipes",key="w_source_browse_query")
+        response=search(db_root(catalog),{"query":query,"lunch_only":False,"limit":20})
+        st.dataframe([{"Recipe":r["title"],"Group":r["category"],"Source":r["source_url"]} for r in response["results"]],hide_index=True,width="stretch",column_config={"Source":st.column_config.LinkColumn("Source",display_text="Open source")})
+        st.caption("First 20 matches. Main eligibility and source estimates are separate from freezer or kitchen validation.")
+        return
     groups = {g: sum(r.get("group") == g for r in catalog["recipes"]) for g in ["chicken", "pork", "beef", "lamb", "duck", "fish", "shrimp", "vegetable"]}
     st.caption(" · ".join(f"{g.title()}: {count}" for g, count in groups.items()))
     st.dataframe([{"Recipe": r["title"], "Type": "Vegetable side" if r["role"] == "vegetable_side" else "Main dish", "Protein": (r.get("group") or "").title()}
@@ -115,7 +123,9 @@ def render_western_workspace(root, catalog):
     title, browse = st.columns([4, 1], vertical_alignment="bottom")
     title.subheader("Portions & nutrition")
     title.caption("Plan one person's lunches for 1–3 days from the ingredients you have weighed.")
-    if browse.button(f"Browse recipes ({len(catalog['recipes'])})", key="w_browse", width="stretch"):
+    total=catalog.get("runtime_repository",{}).get("recipe_count",len(catalog["recipes"]))
+    if catalog.get("runtime_repository"):st.caption(f"{total:,} indexed source recipes · project portions and input nutrition estimates · original citations retained")
+    if browse.button(f"Browse recipes ({total})", key="w_browse", width="stretch"):
         _recipe_browser(catalog)
     identifier = st.query_params.get("qplan")
     if identifier and st.session_state.get("q_plan_id") != identifier:
@@ -185,7 +195,8 @@ def render_western_workspace(root, catalog):
                    help="Fat and carbohydrate bounds or a protein maximum set earlier in chat are kept when you regenerate.")
 
     submitted = st.button("Generate plan", type="primary", key="w_generate")
-    st.caption(f"{len(catalog['recipes'])} project-adapted recipes, not yet kitchen-tested. Nutrition is estimated from ingredient data and is "
+    count_label=(f"{total:,} indexed source recipes with screened candidates for this request." if catalog.get("runtime_repository") else f"{len(catalog['recipes'])} project-adapted recipes, not yet kitchen-tested.")
+    st.caption(count_label+" Nutrition is estimated from ingredient data and is "
                "not dietary advice. A complete lunch is a project rule, not a certification of nutritional adequacy.")
     if submitted:
         try:
@@ -294,6 +305,11 @@ def render_western_meals(root, catalog, plan, on_replace=None, key_prefix="q", r
                 for component in meal.get("components", []):
                     from .provenance import component_sources
                     for line in component_sources(component):st.markdown(line)
+                    if component.get('source_normalization'):
+                        source=component['source_normalization']
+                        st.caption('Original source ingredients (before project portion scaling):')
+                        st.write(source.get('original_ingredients',[]))
+                        if source.get('runtime_reference_changes'):st.json(source['runtime_reference_changes'])
                     if component['role']=='staple_component':st.caption('Project-authored formulation; nutrient references are linked below.')
                 st.markdown(f"[Cooking safety reference]({catalog['safety_source']})")
     if plan.get('inventory_feedback'):
@@ -301,7 +317,7 @@ def render_western_meals(root, catalog, plan, on_replace=None, key_prefix="q", r
         with st.expander('Which stock ingredients were used?'):
             st.dataframe([{'Food':catalog['foods'][r['ingredient']]['aliases'][0],
                 'Days':', '.join(map(str,r['scheduled_days'])) or 'none',
-                'Eligible mains':r['eligible_main_count'],'Required':r['required_by_user'],
+                'Eligible mains in searched candidates' if catalog.get('runtime_repository') else 'Eligible mains':r['eligible_main_count'],'Required':r['required_by_user'],
                 'Explanation':usage_reason(r)} for r in plan['inventory_feedback']],hide_index=True,width='stretch')
 
 

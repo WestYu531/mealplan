@@ -20,6 +20,10 @@ class DiscoveryUnavailable(ValueError):
 
 def capabilities(root):
     root = Path(root)
+    from .planning_repository import available as source_available
+    if source_available(root):
+        from .planning_discovery import capabilities as source_capabilities
+        return source_capabilities(root)
     path = root / 'indexes/corpus-v1/lexical.sqlite'
     if not path.is_file(): return {'available': False, 'methods': [], 'recipe_count': 0}
     connection = open_index(path)
@@ -90,6 +94,14 @@ def execute_search(root, request):
     """One local operation per submitted request; semantic failures never retry lexically."""
     started = time.monotonic()
     root = Path(root).resolve()
+    from .planning_repository import available as source_available
+    if source_available(root):
+        from .planning_discovery import search as source_search
+        response=source_search(root,request)
+        for row in response["results"]:
+            url=urlparse(row["source_url"])
+            if url.scheme not in {"https","http"} or not url.hostname or url.username or url.password:raise DiscoveryUnavailable("Invalid original source URL.")
+        return response
     build, normalized = validate_request(root, request)
     method = request.get('method', 'bm25')
     if method in ['semantic', 'hybrid']:

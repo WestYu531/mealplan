@@ -332,7 +332,9 @@ class GeminiIntentParser:
                     context['complete_lunch_available']='lunch_composition' in catalog
                     context['side_options']=[{'id':r['id'],'title':r['title']} for r in catalog['recipes'] if r['role']=='vegetable_side']
                 from .western_conversation import get_lexicon
-                context["quantity_food_catalog"]=[{"id":key,"label":food["label"],"aliases":(get_lexicon(catalog)["foods"][key]["aliases"] if catalog.get("language")=="en" else food["aliases"]),"state":food["state"]} for key,food in catalog["foods"].items()]
+                from .planning_repository import model_foods
+                food_keys=model_foods(catalog,text,state)
+                context["quantity_food_catalog"]=[{"id":key,"label":food["label"],"aliases":(get_lexicon(catalog)["foods"][key]["aliases"] if catalog.get("language")=="en" else food["aliases"]),"state":food["state"]} for key in food_keys for food in [catalog["foods"][key]]]
             except (OSError,ValueError,KeyError,TypeError):
                 context["quantity_catalog_unavailable"]=True
         # ADC is obtained by the SDK; credential contents are never read or logged.

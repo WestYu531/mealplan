@@ -35,7 +35,7 @@ def confirmation_rows(pending,catalog):
             'quantity':item.get('quantity'),'unit':item.get('unit'),
             'basis_confirmed':bool(identity and item.get('basis_confirmed') and item.get('state')==catalog['foods'][identity]['state']),
             'needs_total':bool(item.get('needs_total')),
-            'needs_input_weight':item.get('state')=='cooked' or item.get('unit') not in [None,'g','kg']})
+            'needs_input_weight':(item.get('state')=='cooked' and not (identity and catalog['foods'][identity].get('source_form')=='cooked')) or item.get('unit') not in [None,'g','kg']})
     return rows
 
 
@@ -80,7 +80,7 @@ def render_inventory_confirmation(pending,catalog,action,session_name):
     prefix='stock_'+signature
     st.subheader('Confirm your ingredients')
     st.caption('Choose the food you actually have and fill in any missing amounts. Your other preferences are kept.')
-    st.caption('Weigh raw edible meat/vegetables without bones, dry grains, and packaged foods as sold.')
+    st.caption('Use grams in the exact selected reference form. Cooked, canned and frozen profiles remain separate from raw inputs; no yield conversion is inferred.' if catalog.get('runtime_repository') else 'Weigh raw edible meat/vegetables without bones, dry grains, and packaged foods as sold.')
     labels={k:f['label'] for k,f in catalog['foods'].items()}
     def label(key):return labels.get(key,key)
     with st.form(prefix):

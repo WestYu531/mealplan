@@ -140,7 +140,7 @@ def render_recipe_finder(root, *, embedded=False):
         request = state.get('request')
         if request and request.get('ingredients') and (root / 'data/verified/western_catalog.json').is_file():
             st.subheader('Build a measured lunch plan')
-            st.caption('Use your listed pantry names in a new plan. Confirm food types and weights next; these search recipes are not copied into the measured catalog.')
+            st.caption('Use your listed pantry names in a new plan. Confirm food types and weights next; the planner retrieves eligible source recipes under those conditions.' if available.get('dataset')=='mealplan-100k-v1' else 'Use your listed pantry names in a new plan. Confirm food types and weights next; these search recipes are not copied into the measured catalog.')
             owned = st.checkbox('These listed pantry ingredients are foods I already have', key='finder_owned')
             st.session_state['finder_previous_owned'] = owned
             source_only = request.get('max_minutes') is not None or request.get('category')
@@ -164,7 +164,7 @@ def render_recipe_finder(root, *, embedded=False):
         if response is None:
             st.info('Search results, source ingredients and original cooking steps will appear here. No gram amounts are needed.')
             return
-        st.caption('Recipe ideas · ingredient quantities, nutrition and meal-prep suitability are not verified. The corpus includes multiple cuisines.')
+        st.caption('Source recipes with disclosed project quantity/nutrition estimates; cooking times, freezer suitability and allergen safety are not verified.' if response.get('dataset')=='mealplan-100k-v1' else 'Recipe ideas · ingredient quantities, nutrition and meal-prep suitability are not verified. The corpus includes multiple cuisines.')
         filters = response['filters']
         st.write('Current search conditions:', {k: v for k, v in filters.items() if v is not None and v != []})
         st.caption(f"{LABELS[response['method']]} · {response.get('application_elapsed_seconds', response['elapsed_seconds']):.2f} s including local setup")

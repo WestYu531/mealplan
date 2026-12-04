@@ -34,6 +34,18 @@ def classify_ingredient(name, lexicon, foods=None):
     if not key:
         return {'status': 'unknown', 'candidate_food_ids': []}
     tokens=_identity_tokens(key)
+    if lexicon.get('supports_explicit_prepared_profiles'):
+        is_category=any(key in map(normalize_name,c['aliases']) for c in lexicon['categories'])
+        if not is_category:
+            for identifier,entry in lexicon['foods'].items():
+                if key in map(normalize_name,[identifier,*entry['aliases'],*(([(foods or {}).get(identifier,{}).get('label')] if (foods or {}).get(identifier,{}).get('label') else []))]):
+                    return {'status':'exact','food_id':identifier,'state':entry['state'],'weight_basis':entry['weight_basis'],'basis_confirmation_required':True}
+            meaningful=set(tokens)-{'some','a','an','the','i','have','of'}
+            if meaningful and foods:
+                candidates=[k for k,f in foods.items() if meaningful<=set(_identity_tokens(f['label']))]
+                if candidates:
+                    candidates=sorted(candidates,key=lambda k:(foods[k]['state']!='raw',len(foods[k]['label']),k))[:8]
+                    return {'status':'clarification_required','candidate_food_ids':candidates,'question':'Choose the exact food and weighing form you have; no raw/cooked or bone-weight conversion is inferred.'}
     if any(term in tokens if term.isascii() else term in key
            for term in lexicon['unsupported_form_terms']):
         return {'status': 'unsupported_form', 'candidate_food_ids': [],

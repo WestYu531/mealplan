@@ -43,11 +43,17 @@ def check_plan(plan, catalog):
         assert Decimal(row['required_g']) == need
         assert Decimal(row['purchase_g']) == max(need-have, Decimal(0))
         assert Decimal(row['from_stock_g']) == min(need, have)
+    remaining=dict(stock)
+    for meal in sorted(plan['meals'],key=lambda m:m['day']):
+        for allocation in meal['allocation']:
+            key=allocation['ingredient'];need=Decimal(meal['ingredients_g'][key]);used=min(need,remaining.get(key,Decimal(0)))
+            assert Decimal(allocation['from_stock_g'])==used and Decimal(allocation['purchase_g'])==need-used
+            remaining[key]=remaining.get(key,Decimal(0))-used
     return {'days': len(plan['meals']), 'recipe_ids': [m['recipe_id'] for m in plan['meals']],
         'independent_nutrition_and_shopping_sums': True}
 
 
-def journey(root, live_model=False):
+def journey(root, live_model=False, runtime_data=False):
     from streamlit.testing.v1 import AppTest
     catalog = load_active_catalog(root)
     before = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -66,7 +72,11 @@ def journey(root, live_model=False):
         isolated = Path(folder); shutil.copytree(root / 'config', isolated / 'config')
         (isolated / 'data/verified').mkdir(parents=True)
         for p in (root / 'data/verified').glob('*.json'): shutil.copy(p, isolated / 'data/verified' / p.name)
-        (isolated / 'indexes').mkdir(); (isolated / 'indexes/corpus-v1').symlink_to(root / 'indexes/corpus-v1', target_is_directory=True)
+        (isolated / 'indexes').mkdir();
+        if runtime_data:
+            (isolated / 'indexes/planning-v1').symlink_to(root / 'indexes/planning-v1', target_is_directory=True)
+            (isolated / '.venv-retrieval').symlink_to(root / '.venv-retrieval', target_is_directory=True)
+        (isolated / 'indexes/corpus-v1').symlink_to(root / 'indexes/corpus-v1', target_is_directory=True)
         def parse(parser, text, state):
             if len(calls) >= 3: raise AssertionError('Three-request model budget exceeded.')
             calls.append({'query': text, 'actual_cloud_call': live_model})
@@ -114,14 +124,16 @@ def journey(root, live_model=False):
                 next(w for w in app.selectbox if w.label == 'Number of lunches').set_value(3)
                 next(b for b in app.button if b.label == 'Confirm and plan').click().run(); healthy()
                 state = app.session_state['meal_state']; plan = copy.deepcopy(state['quantity_plan'])
-                assert plan and state.get('quantity_pending') is None, 'Confirmed form must finish planning without another model call.'
+                assert plan and state.get('quantity_pending') is None, 'Confirmed form must finish planning without another model call. '+str({'pending':state.get('quantity_pending'),'errors':[w.value for w in app.error],'warnings':[w.value for w in app.warning],'last':state.get('messages',[])[-2:]})
                 assert len(calls) == 1
+                catalog=load_active_catalog(isolated,plan)
                 record('One form submission produces a measured menu', check_plan(plan, catalog))
                 send('I also found 200 g of raw edible farmed Atlantic salmon, without skin or bones. Add it to my stock and use it in at least one lunch; keep my other ingredients and conditions.')
                 state = app.session_state['meal_state']; revised = copy.deepcopy(state['quantity_plan'])
                 assert state.get('quantity_pending') is None, 'Explicit new-food inclusion must not ask the same confirmation again.'
                 assert 'salmon' in revised['request']['required_ingredients'] and any('salmon' in m['ingredients_g'] for m in revised['meals'])
                 assert {i['ingredient']: i['quantity'] for i in revised['request']['inventory']} == {**{i['ingredient']: i['quantity'] for i in plan['request']['inventory']}, 'salmon': '200'}
+                catalog=load_active_catalog(isolated,revised)
                 record('Append an explicitly confirmed food and include it', check_plan(revised, catalog))
                 meal = next(m for m in revised['meals'] if m['component_selection']['staple_id'])
                 choice = next(c for c in catalog['lunch_composition']['staples'] if c['id'] != meal['component_selection']['staple_id'])
@@ -133,6 +145,7 @@ def journey(root, live_model=False):
                 assert updated['component_selection']['side_id'] == meal['component_selection']['side_id']
                 assert changed['request']['inventory'] == revised['request']['inventory']
                 assert all(m == next(n for n in changed['meals'] if n['day'] == m['day']) for m in revised['meals'] if m['day'] != meal['day'])
+                catalog=load_active_catalog(isolated,changed)
                 record('Replace a staple; preserve other components and days', check_plan(changed, catalog))
                 saved_state = copy.deepcopy(app.session_state['meal_state']); session = app.query_params['session']
                 saved_path = isolated / 'data/processed/sessions' / (session + '.json'); body = saved_path.read_bytes()
@@ -162,13 +175,13 @@ def journey(root, live_model=False):
     return result
 
 
-def run(root=ROOT, live_model=False):
+def run(root=ROOT, live_model=False, runtime_data=False):
     registry = json.loads((root / 'config/acceptance/product-m4.json').read_text())
     names = [n for group in registry['requirements'] for n in group['tests']]
     if len(set(names)) != len(names) or any(not group['tests'] for group in registry['requirements']): raise ValueError('Acceptance cases must be unique and nonempty.')
     stream = io.StringIO(); result = unittest.TextTestRunner(stream=stream, verbosity=2, resultclass=RecordedResult).run(unittest.defaultTestLoader.loadTestsFromNames(names))
     groups = [{**g, 'passed': all(result.records.get(n) == 'passed' for n in g['tests'])} for g in registry['requirements']]
-    probe = journey(root, live_model)
+    probe = journey(root, live_model, runtime_data)
     return {'scope': 'Revised M4 development acceptance, not held-out NLP accuracy or kitchen validation',
         'passed': all(g['passed'] for g in groups) and probe['passed'], 'requirements': groups,
         'implementation_sha256': {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -178,12 +191,13 @@ def run(root=ROOT, live_model=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--runtime-data', action='store_true', help='Exercise the installed 100k runtime index in the isolated UI journey.')
     parser.add_argument('--live-model', action='store_true', help='At most three real Google requests, no automatic retry.')
     parser.add_argument('--output-dir', type=Path)
     args = parser.parse_args()
     folder = args.output_dir or ROOT / 'data/processed/retrieval-v1' / datetime.now(timezone.utc).strftime('product-acceptance-%Y%m%dT%H%M%SZ')
     if folder.exists(): parser.error('Choose a new directory; existing evidence is retained.')
-    report = run(live_model=args.live_model); folder.mkdir(parents=True)
+    report = run(live_model=args.live_model, runtime_data=args.runtime_data); folder.mkdir(parents=True)
     (folder / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
     print(json.dumps({'passed': report['passed'], 'registered_tests': report['tests_run'], 'journey_steps': len(report['source_catalog_ui_journey']['steps']),
         'actual_cloud_calls_attempted': report['source_catalog_ui_journey']['actual_cloud_calls_attempted'], 'report': str(folder / 'report.json')}))
