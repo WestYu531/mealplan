@@ -38,9 +38,9 @@ def ranked_ids(root,request):
  where,params,_=conditions(request)
  with open_db(root) as c:allowed={r[0] for r in c.execute('SELECT r.id FROM recipes r JOIN recipe_fts f ON f.rowid=r.rowid WHERE '+where,params)}
  positions=np.array([i for i,k in enumerate(ids) if k in allowed and np.linalg.norm(vectors[i])>0],dtype=np.int64)
- scores=vectors[positions]@q[0] if len(positions) else np.array([]);order=sorted(range(len(positions)),key=lambda i:(-float(scores[i]),ids[int(positions[i])]))[:20];dense=[ids[int(positions[i])] for i in order]
+ scores=vectors[positions]@q[0] if len(positions) else np.array([]);order=sorted(range(len(positions)),key=lambda i:(-float(scores[i]),ids[int(positions[i])]))[:600];dense=[ids[int(positions[i])] for i in order]
  if request.get('method')=='semantic':return dense
- lexical=[i for i,_ in lexical_ids(root,{**request,'method':'bm25'})];rrf={}
+ lexical=[i for i,_ in lexical_ids(root,{**request,'method':'bm25'},limit=600)];rrf={}
  for ranking in [dense,lexical]:
   for rank,k in enumerate(ranking,1):rrf[k]=rrf.get(k,0)+1/(60+rank)
  return sorted(rrf,key=lambda k:(-rrf[k],k))

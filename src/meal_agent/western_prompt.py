@@ -59,6 +59,11 @@ Targets only use the user's explicit numbers, units and per_meal scope. Use targ
 edits, clear_targets only on explicit removal; value=null and unit=null withdraw a named bound,
 value=null and a unit fixes a pending unit. Never infer targets from 'fitness/weight loss'.
 Per_day targets need clarification, not division by three or silent use for lunch.
+Always extract an explicitly stated target_scope=per_day even when that target is
+unsupported. Likewise retain an explicit numeric cooking-time cap in max_minutes
+AND unsupported_constraints; an unsupported label does not replace its stated slot.
+For a requested main replacement with no day, keep intent=replace and the requested
+replacement_groups/ingredients while asking which day; do not turn it into clarify.
 require_meat and allow_portion_adjustment are null unless changed. Do not infer exclusions from
 stock removal. Category-wide dietary bans, allergy safety, verified cooking-time limits, equipment,
 budget/price, storage, medical goals, more people, 4+ days, breakfast/dinner, cooked yields and

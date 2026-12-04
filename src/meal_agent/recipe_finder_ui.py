@@ -167,6 +167,11 @@ def render_recipe_finder(root, *, embedded=False):
         st.caption('Source recipes with disclosed project quantity/nutrition estimates; cooking times, freezer suitability and allergen safety are not verified.' if response.get('dataset')=='mealplan-100k-v1' else 'Recipe ideas · ingredient quantities, nutrition and meal-prep suitability are not verified. The corpus includes multiple cuisines.')
         filters = response['filters']
         st.write('Current search conditions:', {k: v for k, v in filters.items() if v is not None and v != []})
+        if response.get('condition_screening'):
+            contract=response['condition_screening']['contract']
+            st.write('Source-text checks:', {k: contract[k] for k in ['foods','specs','methods','formats','required','excluded'] if contract[k]})
+            st.caption(contract['scope'])
+            if response.get('result_status')=='limited_matches': st.info(response['message'])
         st.caption(f"{LABELS[response['method']]} · {response.get('application_elapsed_seconds', response['elapsed_seconds']):.2f} s including local setup")
         if state.get('error'): st.info('The results below are from the last successful search; the latest request did not replace them.')
         if not response['results']: st.info('No matching recipe under these conditions. Edit the conditions above; none were silently relaxed.')

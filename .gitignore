@@ -18,3 +18,7 @@ docs/environment-check.json
 
 # Local research dataset deliveries are shared separately from code.
 data/delivery/*
+
+# Local rendered reviews and artifact-authoring workspaces.
+outputs/
+work/

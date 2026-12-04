@@ -39,7 +39,10 @@ def db_root(catalog):
  return root
 
 def open_db(root):
- c=sqlite3.connect((Path(root)/DB_PATH).resolve().as_uri()+'?mode=ro',uri=True);c.row_factory=sqlite3.Row;return c
+ c=sqlite3.connect((Path(root)/DB_PATH).resolve().as_uri()+'?mode=ro',uri=True);c.row_factory=sqlite3.Row
+ from .source_quality import contains
+ c.create_function('source_contains',2,contains,deterministic=True)
+ return c
 
 def available(root):return (Path(root)/DB_PATH).is_file()
 def metadata(root):
@@ -196,18 +199,29 @@ def candidate_ids(root,request,limit=20):
   # Every required food gets a retrieval opportunity; a chicken-heavy global
   # ranking cannot silently hide a newly required fish.
   for key in required:
-   rows=c.execute('SELECT r.id FROM recipes r JOIN ingredients i ON i.recipe_id=r.id WHERE '+where+' AND i.food_id=? ORDER BY r.id LIMIT 3',params+[key]).fetchall();ids.extend(row[0] for row in rows)
+   rows=c.execute('SELECT r.id FROM recipes r JOIN ingredients i ON i.recipe_id=r.id WHERE '+where+' AND i.food_id=? ORDER BY r.id LIMIT ?',params+[key,max(64,limit*4)]).fetchall();ids.extend(row[0] for row in rows)
   # Give each stocked protein an opportunity even when inclusion is only a
   # preference. A high-overlap chicken ranking must not starve stocked fish.
   profiles=json.loads(c.execute("SELECT value FROM metadata WHERE key='catalog'").fetchone()[0])['foods']
   for key in foods:
    if key in required or profiles[key]['group'] not in {'poultry','chicken','beef','pork','lamb','duck','fish','shrimp','egg','legume'}:continue
-   rows=c.execute("SELECT r.id FROM recipes r JOIN ingredients i ON i.recipe_id=r.id WHERE "+where+" AND i.food_id=? AND r.protein_group IN ('chicken','beef','pork','lamb','duck','fish','shrimp','egg','legume') ORDER BY r.id LIMIT 2",params+[key]).fetchall()
+   rows=c.execute("SELECT r.id FROM recipes r JOIN ingredients i ON i.recipe_id=r.id WHERE "+where+" AND i.food_id=? AND r.protein_group IN ('chicken','beef','pork','lamb','duck','fish','shrimp','egg','legume') ORDER BY r.id LIMIT ?",params+[key,max(32,limit*2)]).fetchall()
    ids.extend(row[0] for row in rows)
   if foods:
    rows=c.execute('SELECT r.id,COUNT(DISTINCT i.food_id) AS hits FROM recipes r LEFT JOIN ingredients i ON i.recipe_id=r.id AND i.food_id IN ('+','.join('?' for _ in foods)+') WHERE '+where+' GROUP BY r.id ORDER BY hits DESC,r.id LIMIT ?',foods+params+[limit*4]).fetchall()
   else:rows=c.execute('SELECT r.id FROM recipes r WHERE '+where+' ORDER BY r.id LIMIT ?',params+[limit*4]).fetchall()
-  ids.extend(row[0] for row in rows);return list(dict.fromkeys(ids))[:max(limit,len(set(required))*3)]
+  ids.extend(row[0] for row in rows)
+ # Screen before the final cap, so broken sources do not consume every slot.
+ from .source_quality import planning_source_check
+ candidates=get_recipes(root,list(dict.fromkeys(ids)))
+ eligible=[r for r in candidates if planning_source_check(r,request,{'foods':profiles})]
+ priority=[]
+ for key in required:
+  priority.extend(r['id'] for r in [r for r in eligible if key in r['ingredients']][:3])
+ for key in foods:
+  if profiles[key]['group'] in {'chicken','beef','pork','lamb','duck','fish','shrimp','egg','legume'}:
+   priority.extend(r['id'] for r in [r for r in eligible if key in r['ingredients']][:2])
+ return list(dict.fromkeys([*priority,*[r['id'] for r in eligible]]))[:max(limit,len(set(required))*3)]
 
 def prepare_candidates(catalog,request,plan=None):
  if not runtime(catalog):return

@@ -121,4 +121,31 @@ class RepositoryTests(unittest.TestCase):
     def test_unverified_time_filter_never_silently_ignored(self):
         with self.assertRaisesRegex(ValueError,'time'):search(self.root,{'max_minutes':20})
 
+    def test_final_source_check_is_independent_of_candidate_search(self):
+        from meal_agent.quantified import catalog_digest
+        plan=plan_quantified(self.catalog,self.request)
+        target=next(r for r in self.catalog['recipes'] if r['id']==plan['meals'][0]['recipe_id'])
+        target.update(source_dataset='mealplan-100k-v1',original_ingredients=['raw chicken'],steps=['https://example.org/recipe'])
+        self.catalog['catalog_sha256']=catalog_digest(self.catalog)
+        plan['catalog_sha256']=self.catalog['catalog_sha256']
+        with self.assertRaisesRegex(ValueError,'quality/exclusion'):
+            validate_plan(plan,self.catalog)
+
+    def test_required_food_survives_rejection_of_first_sources(self):
+        fish=copy.deepcopy(next(r for r in self.rows if 'salmon' in r['ingredients']))
+        chicken=copy.deepcopy(next(r for r in self.rows if 'chicken_breast' in r['ingredients']))
+        target=self.root/DB_PATH
+        with sqlite3.connect(target) as c:
+            for i in range(40):
+                r=copy.deepcopy(chicken);r['id']=f'!chicken-{i:03}'
+                c.execute('INSERT INTO recipes VALUES(?,?,?,?,?)',(r['id'],r['title'],r['role'],r['group'],zlib.compress(pack(r).encode())))
+                c.executemany('INSERT INTO ingredients VALUES(?,?,?)',[(r['id'],k,float(v)) for k,v in r['ingredients'].items()])
+            for i in range(3):
+                r=copy.deepcopy(fish);r.update(id=f'!bad-fish-{i}',source_dataset='mealplan-100k-v1',steps=['https://example.org/incomplete'])
+                c.execute('INSERT INTO recipes VALUES(?,?,?,?,?)',(r['id'],r['title'],r['role'],r['group'],zlib.compress(pack(r).encode())))
+                c.executemany('INSERT INTO ingredients VALUES(?,?,?)',[(r['id'],k,float(v)) for k,v in r['ingredients'].items()])
+        ids=candidate_ids(self.root,{**self.request,'required_ingredients':['salmon'],'excluded':[]},limit=4)
+        self.assertIn(fish['id'],ids)
+        self.assertFalse(any(k.startswith('!bad-fish') for k in ids))
+
 if __name__=='__main__':unittest.main()

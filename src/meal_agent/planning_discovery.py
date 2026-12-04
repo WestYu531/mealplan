@@ -35,7 +35,7 @@ def conditions(request):
  if request.get('category'):clauses.append('r.protein_group=?');params.append(request['category'])
  def pattern(s):return '%'+s.casefold().replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%'
  for term in request.get('required',[]):clauses.append("lower(f.ingredients) LIKE ? ESCAPE '\\'");params.append(pattern(term))
- for term in request.get('excluded',[]):clauses.append("lower(f.ingredients||' '||r.title) NOT LIKE ? ESCAPE '\\'");params.append(pattern(term))
+ for term in request.get('excluded',[]):clauses.append("source_contains(f.ingredients||' '||r.title||' '||f.methods, ?)=0");params.append(term)
  return ' AND '.join(clauses),params,pattern
 
 def lexical_ids(root,request,limit=20):
@@ -49,6 +49,43 @@ def lexical_ids(root,request,limit=20):
    expression=' OR '.join('"'+x+'"' for x in dict.fromkeys(terms));rows=c.execute('SELECT r.id,bm25(recipe_fts) AS rank FROM recipe_fts JOIN recipes r ON r.rowid=recipe_fts.rowid WHERE recipe_fts MATCH ? AND '+where.replace('f.','recipe_fts.')+' ORDER BY rank,r.id LIMIT ?',[expression]+params+[limit]).fetchall()
   else:rows=c.execute('SELECT r.id,0 FROM recipes r JOIN recipe_fts f ON f.rowid=r.rowid WHERE '+where+' ORDER BY r.id LIMIT ?',params+[limit]).fetchall()
  return [(r[0],float(r[1])) for r in rows]
+
+def constrained_lexical_ids(root,request,limit=600):
+ """Add a conjunctive recall branch before bounded source checks.
+
+ OR-only BM25 may bury a recipe containing all three requested foods beneath
+ hundreds containing only the most distinctive one. This branch searches the
+ whole index for named concepts together. Original source checks remain final.
+ """
+ from .recipe_conditions import compile_conditions,FOODS,SPECS
+ contract=compile_conditions(request)
+ if contract['needs_clarification']:raise ValueError('Choose one ingredient/dish alternative; OR conditions need confirmation.')
+ groups=[]
+ for key in contract['foods']:
+  groups.append(FOODS[key])
+ for key in contract['specs']:
+  groups.append(SPECS[key])
+ groups.extend([[term] for term in contract['required']])
+ if not groups:return []
+ def expression(term):
+  # Prefixes supply simple plurals in the release's unicode61 tokenizer.
+  words=re.findall('[a-z0-9]+',term.casefold())
+  return '('+' AND '.join('"'+w+'"*' for w in words)+')'
+ expr=' AND '.join('('+' OR '.join(expression(a) for a in aliases)+')' for aliases in groups)
+ where,params,_=conditions(request)
+ with open_db(root) as c:
+  rows=c.execute('SELECT r.id FROM recipe_fts JOIN recipes r ON r.rowid=recipe_fts.rowid WHERE recipe_fts MATCH ? AND '+where.replace('f.','recipe_fts.')+' ORDER BY bm25(recipe_fts),r.id LIMIT ?',[expr,*params,limit]).fetchall()
+ return [r[0] for r in rows]
+
+def rank_query_union(root,ids,request):
+ """Rank the expanded union by the COMPLETE query, never the recall subset."""
+ if not ids:return []
+ terms=re.findall('[a-z0-9]+',request.get('query','').casefold())
+ if not terms:return ids
+ expression=' OR '.join('"'+x+'"' for x in dict.fromkeys(terms))
+ with open_db(root) as c:
+  rows=c.execute('SELECT r.id FROM recipe_fts JOIN recipes r ON r.rowid=recipe_fts.rowid WHERE recipe_fts MATCH ? AND r.id IN ('+','.join('?' for _ in ids)+') ORDER BY bm25(recipe_fts),r.id',[expression,*ids]).fetchall()
+ return [r[0] for r in rows]
 
 def rows_for(root,ids,request):
  from .planning_repository import get_recipes
@@ -74,9 +111,18 @@ def search(root,request,worker=False):
  if method in {'semantic','hybrid'}:
   from .planning_vectors import ranked_ids
   ranked=ranked_ids(root,request)
- else:ranked=[x[0] for x in lexical_ids(root,request)]
+ else:
+  base=[x[0] for x in lexical_ids(root,request,limit=600)]
+  ranked=rank_query_union(root,list(dict.fromkeys([*constrained_lexical_ids(root,request),*base])),request) if method=='bm25' else base
+ from .planning_repository import get_recipes
+ from .recipe_conditions import compatible_candidates
+ ranked,screening=compatible_candidates(get_recipes(root,ranked),request)
  rows=rows_for(root,ranked[:request.get('limit',5)],request)
  result=dict(schema_version='source-runtime-search-1',method=method,corpus_input_sha256=m['dataset_sha256'],results=rows,
   inventory_ingredients=request.get('ingredients',[]),filters=dict(lunch_only=request.get('lunch_only',True),max_reported_minutes=None,required_exact_ingredients=request.get('required',[]),excluded_source_text_terms=request.get('excluded',[]),source_category=request.get('category')),
   elapsed_seconds=round(time.monotonic()-started,6),dataset='mealplan-100k-v1',quantity_basis='project_input_estimates')
+ result['condition_screening']=screening
+ result['result_status']='matched' if len(rows)==request.get('limit',5) else 'limited_matches'
+ result['message']=('Results passed supported source-text checks; amounts remain estimates.' if result['result_status']=='matched' else
+  'Fewer compatible recipes were found in the bounded search pool. No supported condition was relaxed. Simplify a condition explicitly or choose a different ingredient; this is not proof the full library has no match.')
  result['application_elapsed_seconds']=result['elapsed_seconds'];return result

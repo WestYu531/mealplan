@@ -1,0 +1,303 @@
+{
+  "version": "relevance-v3-fresh-24",
+  "scope": "Fresh assistant-authored questions frozen after v2 results exposed remaining errors but before v3 implementation/results. v2 is now development only. Not human gold.",
+  "k": 5,
+  "methods": [
+    "bm25"
+  ],
+  "queries": [
+    {
+      "id": "N01",
+      "query": "Baked chicken breast with lemon and oregano",
+      "ingredients": [
+        "chicken",
+        "lemon",
+        "oregano"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N02",
+      "query": "Beef chili with black beans and tomatoes",
+      "ingredients": [
+        "beef",
+        "black beans",
+        "tomato"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N03",
+      "query": "Pork tenderloin with mushrooms and mustard",
+      "ingredients": [
+        "pork",
+        "mushroom",
+        "mustard"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N04",
+      "query": "Salmon with a honey Dijon glaze",
+      "ingredients": [
+        "salmon",
+        "honey",
+        "Dijon"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N05",
+      "query": "Cod with lemon and parsley baked in the oven",
+      "ingredients": [
+        "cod",
+        "lemon",
+        "parsley"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N06",
+      "query": "Shrimp stir fried with broccoli and garlic",
+      "ingredients": [
+        "shrimp",
+        "broccoli",
+        "garlic"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N07",
+      "query": "Lamb stew with carrots and potatoes",
+      "ingredients": [
+        "lamb",
+        "carrot",
+        "potato"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N08",
+      "query": "Chicken thighs with olives and tomatoes",
+      "ingredients": [
+        "chicken",
+        "olive",
+        "tomato"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N09",
+      "query": "Tuna salad with celery and mayonnaise",
+      "ingredients": [
+        "tuna",
+        "celery",
+        "mayonnaise"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N10",
+      "query": "Lentil soup with spinach and carrots",
+      "ingredients": [
+        "lentil",
+        "spinach",
+        "carrot"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N11",
+      "query": "Chickpea salad with tomatoes and parsley",
+      "ingredients": [
+        "chickpea",
+        "tomato",
+        "parsley"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N12",
+      "query": "Black bean soup with tomatoes and cumin",
+      "ingredients": [
+        "black beans",
+        "tomato",
+        "cumin"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N13",
+      "query": "Tofu stir fry with broccoli and ginger",
+      "ingredients": [
+        "tofu",
+        "broccoli",
+        "ginger"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N14",
+      "query": "Spinach and feta omelet",
+      "ingredients": [
+        "spinach",
+        "feta",
+        "egg"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N15",
+      "query": "Ground beef meatballs with garlic and parsley",
+      "ingredients": [
+        "beef",
+        "garlic",
+        "parsley"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N16",
+      "query": "Pork chops with mushrooms and sour cream",
+      "ingredients": [
+        "pork",
+        "mushroom",
+        "sour cream"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N17",
+      "query": "Brown rice with carrots and peas",
+      "ingredients": [
+        "brown rice",
+        "carrot",
+        "pea"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N18",
+      "query": "Roasted potatoes with garlic and rosemary",
+      "ingredients": [
+        "potato",
+        "garlic",
+        "rosemary"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N19",
+      "query": "Roasted broccoli with lemon and parmesan",
+      "ingredients": [
+        "broccoli",
+        "lemon",
+        "parmesan"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N20",
+      "query": "Green beans with garlic and butter",
+      "ingredients": [
+        "green beans",
+        "garlic",
+        "butter"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N21",
+      "query": "Chicken pasta with tomatoes and basil without cream",
+      "ingredients": [
+        "chicken",
+        "pasta",
+        "tomato",
+        "basil"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": [
+        "cream"
+      ]
+    },
+    {
+      "id": "N22",
+      "query": "Cabbage soup with carrots and potatoes without bacon",
+      "ingredients": [
+        "cabbage",
+        "carrot",
+        "potato"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": [
+        "bacon"
+      ]
+    },
+    {
+      "id": "N23",
+      "query": "Baked eggplant with tomatoes and parmesan",
+      "ingredients": [
+        "eggplant",
+        "tomato",
+        "parmesan"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "N24",
+      "query": "Quinoa salad with cucumber and tomatoes",
+      "ingredients": [
+        "quinoa",
+        "cucumber",
+        "tomato"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    }
+  ]
+}

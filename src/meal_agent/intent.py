@@ -352,5 +352,23 @@ class GeminiIntentParser:
         candidates = response.candidates or []
         finish_reason = candidates[0].finish_reason if candidates else None
         parsed = decode_response(response.text or "", finish_reason)
+        # LLM schema validity does not establish that a numeric target unit was
+        # stated. Missing explicit units must remain a clarification, even when
+        # the old target/catalog uses grams. Do not synthesize grams from context.
+        parsed = retain_explicit_target_units(parsed,text)
         usage = response.usage_metadata
         return parsed, {"total_tokens": usage.total_token_count if usage else None}
+
+
+def retain_explicit_target_units(parsed,text):
+    import copy
+    result=copy.deepcopy(parsed)
+    quantity=result.get('quantity')
+    if not quantity:return result
+    gram_unit=bool(re.search(r'(?<![a-z])(?:g|grams?)(?![a-z])|克',text,re.I))
+    energy_unit=bool(re.search(r'\b(?:kcal|kilocalories?|calories?)\b|千卡|大卡',text,re.I))
+    for update in quantity.get('target_updates',[]):
+        if update.get('value') is None:continue  # Explicit unit-only correction/removal.
+        if update.get('unit') in ['g','克'] and not gram_unit:update['unit']=None
+        if update.get('unit') in ['kcal','千卡','大卡'] and not energy_unit:update['unit']=None
+    return result

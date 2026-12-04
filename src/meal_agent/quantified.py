@@ -256,6 +256,9 @@ def meets_targets(meal, targets):
 def variants(catalog, request):
     output = {}
     for recipe in catalog["recipes"]:
+        from .source_quality import planning_source_check
+        if not planning_source_check(recipe,request,catalog):
+            continue
         if catalog.get("supports_dish_roles") and recipe.get("role") != "protein_dish":
             continue
         if request.get("protein_groups") and recipe.get("group") not in request["protein_groups"]:
@@ -300,6 +303,11 @@ def make_plan(meals, request, catalog):
               "review_status": catalog["review_status"], "calculation_basis": catalog["calculation_basis"],
               "safety_source": catalog["safety_source"], "inventory_effect": "reservation_only_not_physical_stock_deduction"}
     if catalog.get("runtime_repository"):
+        from .source_quality import VERSION, planning_source_check
+        by_id={r['id']:r for r in catalog['recipes']}
+        if any(not planning_source_check(by_id[m['recipe_id']],request,catalog) for m in meals):
+            raise ValueError('Selected source recipe fails the quality/exclusion checks; saved menu is retained.')
+        result['source_quality_policy']=VERSION
         result["source_dataset_sha256"]=catalog["runtime_repository"]["dataset_sha256"]
         result["candidate_search"]=copy.deepcopy(catalog.get("runtime_candidate_search"))
     result.update(summarize(result["meals"], request, catalog))
@@ -322,6 +330,7 @@ def plan_quantified(catalog, request):
     before=copy.deepcopy(catalog) if catalog.get('runtime_repository') else None
     try:
         result=_plan_quantified(catalog,request)
+        if result.get('status')=='estimated': validate_plan(result,catalog)
     except Exception:
         if before is not None:catalog.clear();catalog.update(before)
         raise
@@ -382,6 +391,17 @@ def _plan_quantified(catalog, request):
 
 
 def replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingredients=None):
+    before=copy.deepcopy(catalog)
+    try:
+        result=_replace_quantified(catalog,plan,day,protein_groups=protein_groups,required_ingredients=required_ingredients)
+        if result.get('status')=='replaced': validate_plan(result['plan'],catalog)
+        return result
+    except Exception:
+        catalog.clear();catalog.update(before)
+        raise
+
+
+def _replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingredients=None):
     validate_catalog(catalog)
     validate_plan(plan, catalog)
     if plan.get("schema_version") != "quantified-plan-1" or plan.get("catalog_sha256") != catalog["catalog_sha256"]:
@@ -454,6 +474,13 @@ def validate_plan(plan, catalog):
         if meal["recipe_id"] not in recipes or meal["portion_factor"] not in (FACTORS if request["allow_portion_adjustment"] else ("1",)):
             raise ValueError("计划含未知食谱或不允许的份量。")
         recipe = recipes[meal["recipe_id"]]
+        # Older saved snapshots keep their historical contract. Newly generated
+        # source plans carry an explicit quality-policy marker and are checked
+        # independently of candidate retrieval before display/save.
+        if plan.get('source_quality_policy'):
+            from .source_quality import VERSION, planning_source_check
+            if plan['source_quality_policy'] != VERSION or not planning_source_check(recipe,request,catalog):
+                raise ValueError('Selected source recipe fails the versioned quality/exclusion checks.')
         if (catalog.get("supports_dish_roles") and recipe.get("role") != "protein_dish"
                 or request.get("protein_groups") and recipe.get("group") not in request["protein_groups"]):
             raise ValueError("Saved plan contains a side as its main or violates the selected protein groups.")

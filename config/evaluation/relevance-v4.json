@@ -1,0 +1,201 @@
+{
+  "version": "relevance-v4-fresh-16",
+  "scope": "Final fresh assistant-authored 16-query set after the declared v3 recall-ranking defect. Includes duck/lamb and sides. No external human gold; first result retained.",
+  "k": 5,
+  "methods": [
+    "bm25"
+  ],
+  "queries": [
+    {
+      "id": "H01",
+      "query": "Beef stew with celery and potatoes",
+      "ingredients": [
+        "beef",
+        "celery",
+        "potato"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H02",
+      "query": "Chicken breast baked with paprika and garlic",
+      "ingredients": [
+        "chicken",
+        "paprika",
+        "garlic"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H03",
+      "query": "Baked salmon with lemon and butter",
+      "ingredients": [
+        "salmon",
+        "lemon",
+        "butter"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H04",
+      "query": "Pork chops with apples and onions",
+      "ingredients": [
+        "pork",
+        "apple",
+        "onion"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H05",
+      "query": "Shrimp rice with peas and garlic",
+      "ingredients": [
+        "shrimp",
+        "rice",
+        "pea",
+        "garlic"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H06",
+      "query": "Lamb with garlic and mint",
+      "ingredients": [
+        "lamb",
+        "garlic",
+        "mint"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H07",
+      "query": "Duck with an orange sauce",
+      "ingredients": [
+        "duck",
+        "orange"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H08",
+      "query": "Tofu with broccoli and soy sauce",
+      "ingredients": [
+        "tofu",
+        "broccoli",
+        "soy sauce"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H09",
+      "query": "Lentil soup with celery and tomatoes",
+      "ingredients": [
+        "lentil",
+        "celery",
+        "tomato"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H10",
+      "query": "Mushroom and cheddar omelet",
+      "ingredients": [
+        "mushroom",
+        "cheddar",
+        "egg"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H11",
+      "query": "Chickpea salad with cucumber and tomatoes",
+      "ingredients": [
+        "chickpea",
+        "cucumber",
+        "tomato"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H12",
+      "query": "Tuna pasta salad with olives",
+      "ingredients": [
+        "tuna",
+        "pasta",
+        "olive"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H13",
+      "query": "Black bean soup with corn and cumin",
+      "ingredients": [
+        "black beans",
+        "corn",
+        "cumin"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H14",
+      "query": "Baked cauliflower with garlic and olive oil",
+      "ingredients": [
+        "cauliflower",
+        "garlic",
+        "olive oil"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H15",
+      "query": "Brown rice with peas and onions",
+      "ingredients": [
+        "brown rice",
+        "pea",
+        "onion"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "H16",
+      "query": "Roasted sweet potatoes with cinnamon",
+      "ingredients": [
+        "sweet potato",
+        "cinnamon"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    }
+  ]
+}

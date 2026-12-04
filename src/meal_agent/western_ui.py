@@ -101,7 +101,12 @@ def _recipe_browser(catalog):
         from .planning_repository import db_root
         from .planning_discovery import search
         query=st.text_input("Search the 100,000 indexed source recipes",key="w_source_browse_query")
-        response=search(db_root(catalog),{"query":query,"lunch_only":False,"limit":20})
+        try:
+            response=search(db_root(catalog),{"query":query,"lunch_only":False,"limit":20})
+        except ValueError as exc:
+            st.info(str(exc))
+            return
+        if response.get('result_status')=='limited_matches': st.info(response['message'])
         st.dataframe([{"Recipe":r["title"],"Group":r["category"],"Source":r["source_url"]} for r in response["results"]],hide_index=True,width="stretch",column_config={"Source":st.column_config.LinkColumn("Source",display_text="Open source")})
         st.caption("First 20 matches. Main eligibility and source estimates are separate from freezer or kitchen validation.")
         return

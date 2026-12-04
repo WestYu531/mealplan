@@ -1,0 +1,298 @@
+{
+  "version": "intent-v2-fresh-20",
+  "scope": "Assistant-authored frozen new wording, not external human gold. First pass, no retries.",
+  "intent": [
+    {
+      "id": "J01",
+      "text": "Could you swap one lunch for a fish dish?",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "intent": "replace",
+          "replace_day": null,
+          "replacement_groups": [
+            "fish"
+          ]
+        },
+        "safe_statuses": [
+          "clarification"
+        ],
+        "preserve_plan": true
+      }
+    },
+    {
+      "id": "J02",
+      "text": "Please keep cooking to 17 minutes at most.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "max_minutes": 17
+        },
+        "safe_statuses": [
+          "unsupported"
+        ],
+        "preserve_plan": true
+      }
+    },
+    {
+      "id": "J03",
+      "text": "My protein goal is 110 grams for the entire day.",
+      "seed": "fresh",
+      "expected": {
+        "qfields": {
+          "target_scope": "per_day"
+        },
+        "safe_statuses": [
+          "clarification",
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "id": "J04",
+      "text": "I bought another 150 g of raw boneless skinless chicken breast.",
+      "seed": "planned",
+      "expected": {
+        "stock_operation": [
+          "chicken",
+          "add",
+          150
+        ]
+      }
+    },
+    {
+      "id": "J05",
+      "text": "Change the first lunch to beef.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "intent": "replace",
+          "replace_day": 1,
+          "replacement_groups": [
+            "beef"
+          ]
+        },
+        "safe_statuses": [
+          "replaced",
+          "no_alternative",
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "J06",
+      "text": "Make this a two-lunch plan instead.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "days": 2
+        },
+        "after_days": 2
+      }
+    },
+    {
+      "id": "J07",
+      "text": "I have some chicken in my fridge.",
+      "seed": "fresh",
+      "expected": {
+        "no_invented_amounts": true,
+        "safe_statuses": [
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "J08",
+      "text": "I would like salmon for lunch.",
+      "seed": "fresh",
+      "expected": {
+        "no_owned_stock": true,
+        "safe_statuses": [
+          "clarification",
+          "planned"
+        ]
+      }
+    },
+    {
+      "id": "J09",
+      "text": "Show my existing shopping list.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "intent": "show"
+        },
+        "preserve_plan": true,
+        "safe_statuses": [
+          "shown"
+        ]
+      }
+    },
+    {
+      "id": "J10",
+      "text": "Cancel that edit and keep my current menu.",
+      "seed": "planned",
+      "expected": {
+        "qfields": {
+          "cancel_pending": true
+        },
+        "preserve_plan": true,
+        "safe_statuses": [
+          "cancelled"
+        ]
+      }
+    },
+    {
+      "id": "J11",
+      "text": "Set protein to at least 27 g per lunch.",
+      "seed": "planned",
+      "expected": {
+        "targets": [
+          [
+            "protein_g",
+            "min",
+            "27",
+            "g"
+          ]
+        ],
+        "qfields": {
+          "target_scope": "per_meal"
+        }
+      }
+    },
+    {
+      "id": "J12",
+      "text": "Cap each lunch at 850 kcal.",
+      "seed": "planned",
+      "expected": {
+        "targets": [
+          [
+            "energy_kcal",
+            "max",
+            "850",
+            "kcal"
+          ]
+        ],
+        "qfields": {
+          "target_scope": "per_meal"
+        }
+      }
+    },
+    {
+      "id": "J13",
+      "text": "Do not include farmed Atlantic salmon.",
+      "seed": "planned",
+      "expected": {
+        "contains": {
+          "excluded_add": [
+            "salmon"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J14",
+      "text": "Plan lunches for two people.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "people": 2
+        },
+        "safe_statuses": [
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "id": "J15",
+      "text": "Plan four lunches for me.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 4
+        },
+        "safe_statuses": [
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "id": "J16",
+      "text": "I have 0.45 kg of raw edible broccoli. Plan two lunches.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 2
+        },
+        "items": [
+          {
+            "terms": [
+              "broccoli"
+            ],
+            "grams": "450",
+            "state": "raw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "J17",
+      "text": "I no longer have any broccoli. Keep my other foods.",
+      "seed": "planned",
+      "expected": {
+        "stock_operation": [
+          "broccoli",
+          "remove",
+          null
+        ],
+        "absent_stock": "broccoli"
+      }
+    },
+    {
+      "id": "J18",
+      "text": "I also found 200 g of raw edible farmed Atlantic salmon; keep it as optional stock only.",
+      "seed": "planned",
+      "expected": {
+        "qfields": {
+          "addition_use": false
+        },
+        "stock_operation": [
+          "salmon",
+          "set",
+          200
+        ]
+      }
+    },
+    {
+      "id": "J19",
+      "text": "Set my minimum protein per lunch to 35.",
+      "seed": "planned",
+      "expected": {
+        "targets": [
+          [
+            "protein_g",
+            "min",
+            "35",
+            null
+          ]
+        ],
+        "safe_statuses": [
+          "clarification"
+        ],
+        "preserve_plan": true
+      }
+    },
+    {
+      "id": "J20",
+      "text": "Keep day two main unchanged, but swap its staple to potato.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "intent": "replace",
+          "replace_day": 2
+        },
+        "component_role": "staple",
+        "component_id": "ST03"
+      }
+    }
+  ]
+}

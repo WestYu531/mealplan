@@ -1,0 +1,291 @@
+{
+  "version": "relevance-v2-fresh-24",
+  "scope": "Assistant-authored fresh questions frozen before implementation/results; no external human gold. Reuse after observation is development only.",
+  "k": 5,
+  "metric": "Full-query source-supported AI-assisted grade 2 / 5, empty and short lists retain denominator.",
+  "methods": [
+    "bm25"
+  ],
+  "queries": [
+    {
+      "id": "V01",
+      "query": "Shrimp pasta with zucchini and lemon",
+      "ingredients": [
+        "shrimp",
+        "zucchini",
+        "lemon",
+        "pasta"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V02",
+      "query": "Pork chops in a mustard cream sauce",
+      "ingredients": [
+        "pork",
+        "mustard",
+        "cream"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V03",
+      "query": "Baked chicken breast with spinach",
+      "ingredients": [
+        "chicken",
+        "spinach"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V04",
+      "query": "Beef and kidney bean chili",
+      "ingredients": [
+        "beef",
+        "kidney beans"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V05",
+      "query": "Cod baked with tomatoes and garlic",
+      "ingredients": [
+        "cod",
+        "tomato",
+        "garlic"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V06",
+      "query": "Salmon with a dill yogurt sauce",
+      "ingredients": [
+        "salmon",
+        "dill",
+        "yogurt"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V07",
+      "query": "Lamb chops with rosemary",
+      "ingredients": [
+        "lamb",
+        "rosemary"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V08",
+      "query": "Chicken thigh and potato stew",
+      "ingredients": [
+        "chicken",
+        "potato"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V09",
+      "query": "Black bean and sweet potato soup",
+      "ingredients": [
+        "black beans",
+        "sweet potato"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V10",
+      "query": "Tofu with mushrooms and soy sauce",
+      "ingredients": [
+        "tofu",
+        "mushroom",
+        "soy sauce"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V11",
+      "query": "A chickpea salad with cucumber and feta",
+      "ingredients": [
+        "chickpea",
+        "cucumber",
+        "feta"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V12",
+      "query": "An omelet with spinach and mushrooms",
+      "ingredients": [
+        "egg",
+        "spinach",
+        "mushroom"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V13",
+      "query": "Ground beef stuffed peppers",
+      "ingredients": [
+        "beef",
+        "bell pepper"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V14",
+      "query": "Pork tenderloin with apples",
+      "ingredients": [
+        "pork",
+        "apple"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V15",
+      "query": "A tuna and cannellini bean salad",
+      "ingredients": [
+        "tuna",
+        "cannellini beans"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V16",
+      "query": "Lentil and tomato soup without bacon",
+      "ingredients": [
+        "lentil",
+        "tomato"
+      ],
+      "lunch_only": true,
+      "excluded": [
+        "bacon"
+      ],
+      "required": []
+    },
+    {
+      "id": "V17",
+      "query": "Roasted carrots with honey",
+      "ingredients": [
+        "carrot",
+        "honey"
+      ],
+      "lunch_only": false,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V18",
+      "query": "Brown rice with mushrooms",
+      "ingredients": [
+        "brown rice",
+        "mushroom"
+      ],
+      "lunch_only": false,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V19",
+      "query": "Roasted zucchini with parmesan",
+      "ingredients": [
+        "zucchini",
+        "parmesan"
+      ],
+      "lunch_only": false,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V20",
+      "query": "Green beans with sliced almonds",
+      "ingredients": [
+        "green beans",
+        "almond"
+      ],
+      "lunch_only": false,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V21",
+      "query": "Chicken and broccoli pasta without cream",
+      "ingredients": [
+        "chicken",
+        "broccoli",
+        "pasta"
+      ],
+      "lunch_only": true,
+      "excluded": [
+        "cream"
+      ],
+      "required": []
+    },
+    {
+      "id": "V22",
+      "query": "Beef strips stir fried with bell peppers",
+      "ingredients": [
+        "beef",
+        "bell pepper"
+      ],
+      "lunch_only": true,
+      "excluded": [],
+      "required": []
+    },
+    {
+      "id": "V23",
+      "query": "Cabbage and pork soup without sausage",
+      "ingredients": [
+        "cabbage",
+        "pork"
+      ],
+      "lunch_only": true,
+      "excluded": [
+        "sausage"
+      ],
+      "required": []
+    },
+    {
+      "id": "V24",
+      "query": "Baked eggplant with mozzarella and tomato",
+      "ingredients": [
+        "eggplant",
+        "mozzarella",
+        "tomato"
+      ],
+      "lunch_only": false,
+      "excluded": [],
+      "required": []
+    }
+  ]
+}
