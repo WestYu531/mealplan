@@ -138,7 +138,7 @@ def render_western_workspace(root, catalog):
             restored = load_quantified(root, identifier, catalog)
             request = restored["request"]
             st.session_state.update(q_plan=restored, q_plan_id=identifier,
-                                    w_days=request["days"], w_meat=request["require_meat"], w_excluded=request["excluded"],
+                                    w_simple=request.get("prefer_simple",False), w_days=request["days"], w_meat=request["require_meat"], w_excluded=request["excluded"],
                                     w_adjust=request["allow_portion_adjustment"], w_groups=request.get("protein_groups", []), w_side=request.get("side_recipe_id") or AUTO, w_required=request.get("required_ingredients",[]), w_complete=request.get("complete_lunch",False), w_staple=request.get("staple_component_id") or AUTO)
             set_inventory(inventory_rows(request["inventory"], catalog))
             for widget, macro, bound in [("w_energy_min", "energy_kcal", "min"), ("w_energy_max", "energy_kcal", "max"), ("w_protein_min", "protein_g", "min")]:
@@ -182,6 +182,8 @@ def render_western_workspace(root, catalog):
         groups = likes.multiselect("Meats", options=["chicken", "pork", "beef", "lamb", "duck", "fish", "shrimp"], key="w_groups",
                                    placeholder="Any", help="Main dishes come only from these protein groups. Leave empty for any.")
         meat = likes.checkbox("Meat, fish or shrimp every lunch", key="w_meat")
+        simple = likes.checkbox("Prefer simpler recipes",key="w_simple",
+            help="After existing stock and confirmed conditions: fewer quantified ingredients, then fewer/shorter written steps. This does not verify cooking time or difficulty.")
         required = likes.multiselect("Must use", options=foods, format_func=food_label, key="w_required", placeholder="None",
                                      help="Each of these appears in at least one lunch.")
         staple = None if staple in (None, AUTO) else staple
@@ -217,6 +219,8 @@ def render_western_workspace(root, catalog):
             request = {"days": int(days), "inventory": inventory_entries(rows, catalog),
                        "targets": targets, "require_meat": meat, "excluded": excluded,
                        "allow_portion_adjustment": adjust, "protein_groups": groups, "side_recipe_id": side,"required_ingredients":required}
+            if simple or previous and 'prefer_simple' in previous['request']:
+                request['prefer_simple']=simple
             if 'lunch_composition' in catalog:
                 request['complete_lunch']=complete
                 if complete: request['staple_component_id']=staple
@@ -362,7 +366,7 @@ def render_western_shopping(catalog,plan):
         st.caption("Nothing to buy: your stock covers every listed ingredient.")
     st.caption("Edible input grams; original stock is reserved once. Package sizes and bone/skin losses are not inferred.")
     with st.expander("Full inventory balance"):
-        st.dataframe([{"Food": r["label"], "Required g": r["required_g"], "Available g": r["available_g"], "Reserved g": r["from_stock_g"], "Buy g": r["purchase_g"], "Remaining g": r["remaining_g"]} for r in plan["ingredient_balance"]], hide_index=True, width="stretch")
+        st.dataframe([{"Food": food_name(catalog,r["ingredient"]), "Required g": r["required_g"], "Available g": r["available_g"], "Reserved g": r["from_stock_g"], "Buy g": r["purchase_g"], "Remaining g": r["remaining_g"]} for r in plan["ingredient_balance"]], hide_index=True, width="stretch")
     with st.expander("Food reference data and confirmed targets"):
         st.write("Per-lunch targets:", plan["request"]["targets"] or "None; estimates only")
         for key in sorted({k for m in plan["meals"] for k in m["ingredients_g"]}):

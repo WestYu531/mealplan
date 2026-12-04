@@ -11,7 +11,7 @@ from .service import execute_turn
 from .storage import load_session, save_session, session_path
 from .inventory_confirmation import render_inventory_confirmation
 from .retrieval import load_aliases
-from .view_model import cooking_steps, protein_rows
+from .view_model import cooking_steps, protein_rows, food_name
 from .workspace_routing import route_request, local_answer, inventory_form_needed
 
 
@@ -76,7 +76,20 @@ def render_western_chat(root):
             if st.button('Start new conversation',key='western_recover'): start();st.rerun()
             return True
         st.session_state.update(active_session=name,meal_state=state)
+        st.session_state['reset_health_goal_widgets']=True
     state=st.session_state['meal_state']
+    from .health_guidance import recover_goal
+    recovered=recover_goal(state)
+    if recovered is not None:
+        try:
+            save_session(path,recovered)
+            state=recovered
+            st.session_state['meal_state']=state
+        except OSError:
+            st.warning('The stated goal could not be saved. Your existing menu is unchanged; retry after checking local storage.')
+    if st.session_state.pop('reset_health_goal_widgets',False):
+        for key in list(st.session_state):
+            if key.startswith('health_'):st.session_state.pop(key,None)
     if state.get('quantity_plan_id'):
         st.query_params['qplan']=state['quantity_plan_id']
     elif not state.get('quantity_plan'):
@@ -139,12 +152,17 @@ def render_western_chat(root):
     st.query_params.pop('view', None)
     def action(text,parsed=None):
         if parsed is None:
+            from .meal_preferences import simple_utterance
+            simple=simple_utterance(text)
+            if simple is not None:
+                parsed={**empty_intent('plan'),'planning_mode':'quantified','quantity':{**empty_quantity(),'prefer_simple':simple}}
+        if parsed is None:
             route = route_request(text)
             if route == 'recipes':
                 st.session_state['finder_pending_query'] = text
                 st.session_state['next_planner_task'] = 'ideas'
                 return
-            if route in ['nutrition', 'prep_help']:
+            if route in ['nutrition', 'prep_help', 'preference_help']:
                 answer = local_answer(route, st.session_state['meal_state'], text)
                 st.session_state.setdefault('western_local_messages', []).extend([{'role': 'user', 'text': text}, {'role': 'assistant', 'text': answer}])
                 st.session_state['western_local_route'] = route
@@ -158,6 +176,8 @@ def render_western_chat(root):
             with st.spinner('Updating your lunch plan…' if parsed else 'Understanding your request…'):
                 outcome=execute_turn(text,st.session_state['meal_state'],Parser(),None,{},root,path,direct_intent=parsed)
             st.session_state['meal_state']=outcome['state']
+            from .health_guidance import mentioned_goal
+            if mentioned_goal(text):st.session_state['reset_health_goal_widgets']=True
             if outcome.get('quantity_changed'): st.query_params['qplan']=outcome['state']['quantity_plan_id']
             st.session_state['western_notice']=('success' if outcome['status'] in ['planned','replaced','shown','cancelled'] else 'warning',outcome['message'])
         except IntentResponseError:
@@ -171,7 +191,15 @@ def render_western_chat(root):
         action('Start a new measured plan from my explicitly listed pantry names; confirm all amounts and food forms.', handoff)
         st.rerun()
     notice=st.session_state.get('western_notice')
-    if notice: getattr(st,notice[0])(notice[1])
+    if notice:
+        from .meal_preferences import SIMPLE_NOTICE
+        getattr(st,notice[0])(notice[1].replace(SIMPLE_NOTICE,'Simpler recipes preferred.'))
+    def save_guidance(updated):
+        save_session(path,updated)
+        st.session_state['meal_state']=updated
+        st.session_state.pop('western_notice',None)
+    from .health_goal_ui import render_health_goal
+    render_health_goal(state,action,save_guidance)
     if state.get('quantity_plan'):
         left,right=st.columns([1,2],gap='large')
     else:
@@ -182,7 +210,9 @@ def render_western_chat(root):
         if state['messages'] or state.get('quantity_plan') or state.get('quantity_pending') or st.session_state.get('western_local_messages'):
             with st.container(height=520,border=False,autoscroll=True,key='western_chat_panel'):
                 for message in [*state['messages'], *st.session_state.get('western_local_messages', [])]:
-                    with st.chat_message(message['role']):st.write(message['text'])
+                    with st.chat_message(message['role']):
+                        from .meal_preferences import SIMPLE_NOTICE
+                        st.write(message['text'].replace(SIMPLE_NOTICE,'Simpler recipes preferred.') if message['role']=='assistant' else message['text'])
             if state.get('quantity_plan'):
                 render_plan_visuals(state['quantity_plan'])
             prompt=st.chat_input('Ask for a change…',key='western_chat',max_chars=4000)
@@ -210,6 +240,17 @@ def render_western_chat(root):
         st.caption('The example uses confirmed test inputs; your own amounts are never guessed.')
     with right:
         pending=state.get('quantity_pending')
+        if state.get('quantity_plan') or pending:
+            simple=(pending or {}).get('catalog_options',{}).get('prefer_simple',(state.get('quantity_plan') or {}).get('request',{}).get('prefer_simple',False))
+            if st.button('Clear simplicity preference' if simple else 'Prefer simpler recipes',key='western_simple_preference'):
+                parsed={**empty_intent('plan'),'planning_mode':'quantified','quantity':{**empty_quantity(),'prefer_simple':not simple}}
+                action('Clear simplicity preference' if simple else 'Prefer simpler recipes; keep stock and confirmed conditions.',parsed)
+                st.rerun()
+            if simple:
+                st.caption('Simpler recipes preferred.')
+                with st.expander('How simpler recipes are selected'):
+                    from .meal_preferences import SIMPLE_NOTICE
+                    st.write(SIMPLE_NOTICE)
         if pending and st.button('Cancel pending changes',key='western_cancel_pending'):
             cancel={**empty_intent('plan'),'quantity':{**empty_quantity(),'cancel_pending':True}}
             action('Cancel the pending edits; keep my saved menu and confirmed conditions.',cancel)
@@ -227,7 +268,7 @@ def render_western_chat(root):
             catalog=load_active_catalog(root,plan)
             request=plan['request'] if plan else {}
             st.write('Lunch days:',pending.get('days') if pending else request.get('days','not confirmed'))
-            st.write('Required ingredients:',', '.join(catalog['foods'][k]['aliases'][0] for k in request.get('required_ingredients',[])) or 'none')
+            st.write('Required ingredients:',', '.join(food_name(catalog,k) for k in request.get('required_ingredients',[])) or 'none')
             st.write('Lunch composition:', 'main + staple + vegetables' if (pending or {}).get('catalog_options',{}).get('complete_lunch',request.get('complete_lunch',bool(catalog.get('lunch_composition')) and not plan)) else 'dish-only (saved mode)')
             st.write('Allowed main proteins:',', '.join((pending or {}).get('catalog_options',{}).get('protein_groups',request.get('protein_groups',[]))) or 'any')
             labels={'energy_kcal':('Energy','kcal'),'protein_g':('Protein','g'),'fat_g':('Fat','g'),'carbohydrate_g':('Carbohydrate','g')}
@@ -240,14 +281,14 @@ def render_western_chat(root):
                     st.write('Pending targets — '+('per lunch' if pending.get('target_scope')=='per_meal' else 'scope needs confirmation')+':')
                     for line in target_lines(pending.get('targets',{})) or ['None']: st.write(line)
                 if pending.get('required_mentions'):
-                    st.write('Pending required foods:',', '.join(catalog['foods'][k]['aliases'][0] if k in catalog['foods'] else k for k in pending['required_mentions']))
+                    st.write('Pending required foods:',', '.join(food_name(catalog,k) if k in catalog['foods'] else k for k in pending['required_mentions']))
                 queued=pending.get('queued_swap')
                 if queued:
                     component=queued.get('component')
                     target=(component['role'].replace('_',' ')+': '+(component['id'] or 'any eligible alternative')) if component else ', '.join([*queued.get('groups',[]),*queued.get('ingredients',[])]) or 'any eligible main'
                     st.write('Pending day swap:',queued.get('day') or 'day not confirmed', ' · ', target)
             items=pending['items'] if pending else request.get('inventory',[])
-            st.dataframe([{'Food':catalog['foods'][i['ingredient']]['aliases'][0] if i['ingredient'] in catalog['foods'] and not i.get('identity_question') else i['ingredient'],
+            st.dataframe([{'Food':food_name(catalog,i['ingredient']) if i['ingredient'] in catalog['foods'] and not i.get('identity_question') else i['ingredient'],
                 'Amount':i.get('quantity'),'Unit':i.get('unit'),'Form':i.get('state','confirmed by saved plan')} for i in items],hide_index=True,width='stretch')
         if state.get('quantity_plan'):
             st.caption('Swap a main below, or its staple or side. Your stock is a preference, not a restriction to one protein.')

@@ -9,6 +9,8 @@ from .quantified import number, text_number, grams
 def route_request(text):
     text = text.strip()
     lower = text.casefold()
+    from .meal_preferences import vague_style
+    if vague_style(text): return 'preference_help'
     prefix = re.sub(r'^(?:please\s+|can you\s+|could you\s+)', '', lower)
     search = bool(re.match(r'(?:find|search(?: for)?|look for|recommend|show me)\b.*\brecipes?\b', prefix)
         or re.match(r'(?:what can i (?:cook|make) with|any (?:lunch |recipe )?ideas(?: for| with)?)\b', prefix)
@@ -50,6 +52,17 @@ def nutrition_answer(state, text=''):
 
 
 def local_answer(route, state, text):
+    if route == 'preference_help':
+        from .meal_preferences import vague_style
+        if vague_style(text)=='budget':
+            return ('Recipe prices are unavailable, so I cannot promise a cheaper menu. '
+                    'Your plan is unchanged. Existing stock already has priority. '
+                    'Would you like simpler recipes with fewer quantified ingredients instead? '
+                    'Choose Prefer simpler recipes below; this is not a price guarantee.')
+        return ('What would healthier mean for your lunches: a protein minimum, an energy maximum, '
+                'or another supported nutrient bound? Tell me your own number and unit per lunch; '
+                'I will not invent a target or claim medical benefits. Your plan is unchanged. '
+                'For easier preparation, choose Prefer simpler recipes below.')
     if route == 'nutrition': return nutrition_answer(state, text)
     if route == 'prep_help':
         reply = ('For your current lunches, the cooking steps are available below. Exact batch timing is not verified. '

@@ -138,7 +138,7 @@ def parse_inventory_lines(text, catalog):
 
 
 def validate_request(request, catalog):
-    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment", "protein_groups", "side_recipe_id", "required_ingredients", "complete_lunch", "staple_component_id"}:
+    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment", "protein_groups", "side_recipe_id", "required_ingredients", "complete_lunch", "staple_component_id", "prefer_simple"}:
         raise ValueError("包含未知规划条件，不能静默忽略。")
     days = request.get("days", 3)
     if type(days) is not int or not 1 <= days <= 3:
@@ -171,6 +171,10 @@ def validate_request(request, catalog):
                   for identifier, amount in sorted(inventory.items())], "targets": targets,
                   "require_meat": request.get("require_meat", False), "excluded": sorted({food_id(x, catalog) for x in excluded}),
                   "allow_portion_adjustment": request.get("allow_portion_adjustment", False)}
+    if 'prefer_simple' in request:
+        if type(request['prefer_simple']) is not bool:
+            raise ValueError('Simplicity must be an explicit boolean preference.')
+        normalized['prefer_simple']=request['prefer_simple']
     if "protein_groups" in request:
         groups = request["protein_groups"]
         allowed = {r.get("group") for r in catalog["recipes"] if r.get("role") == "protein_dish"}
@@ -380,7 +384,8 @@ def _plan_quantified(catalog, request):
             distance = sum((abs(number(meal["portion_factor"])-1) for meal in chosen), Decimal(0))
             # Prefer a base portion, then existing stock in the English planner,
             # then purchase types/mass. Mass is NOT price or dietary adequacy.
-            score = (distance, *stock_priority(need), sum(value > 0 for value in shortages), sum(shortages), chosen_ids,
+            from .meal_preferences import menu_preference_score
+            score = (distance, *stock_priority(need), *menu_preference_score(chosen,request), sum(value > 0 for value in shortages), sum(shortages), chosen_ids,
                      tuple(meal["portion_factor"] for meal in chosen))
             if best_key is None or score < best_key:
                 best_key, best = score, chosen
@@ -439,7 +444,15 @@ def _replace_quantified(catalog, plan, day, *, protein_groups=None, required_ing
             if not set(request.get('required_ingredients',[])) <= {key for m in meals for key in m['ingredients_g']}:
                 continue
             revised = make_plan(meals, request, catalog)
-            score = (abs(number(choice["portion_factor"])-1), len(revised["shopping_list"]),
+            from .meal_preferences import menu_preference_score
+            from .inventory_priority import inventory_priority
+            stock_score=()
+            if request.get('prefer_simple'):
+                need={}
+                for m in revised['meals']:
+                    for k,v in m['ingredients_g'].items():need[k]=need.get(k,Decimal(0))+number(v)
+                stock_score=inventory_priority(catalog,request['inventory'])(need)
+            score = (abs(number(choice["portion_factor"])-1), *stock_score, *menu_preference_score([choice],request), len(revised["shopping_list"]),
                      sum((number(item["purchase_g"]) for item in revised["shopping_list"]), Decimal(0)), identifier)
             candidates.append((score, revised))
     if not candidates:

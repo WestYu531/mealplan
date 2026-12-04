@@ -16,6 +16,7 @@ from .intent import empty_intent, validate_intent
 from .quantified import load_active_catalog, validate_plan
 from .quantified_storage import save_quantified
 from .quantity_conversation import handle_quantity_intent
+from .health_guidance import local_goal_intent, update_goal
 from .replacement import validate_saved_plan
 from .storage import save_plan, save_session
 
@@ -59,6 +60,8 @@ def _parse(state: TurnState, runtime):
         intent = copy.deepcopy(ctx['direct_intent'])
     elif state['text'].strip() == '/show':
         intent = empty_intent('show')
+    elif (goal_intent := local_goal_intent(state['text'],state['previous'])) is not None:
+        intent=goal_intent
     else:
         # Give the model adapter a copy too: a failing adapter cannot mutate
         # the caller's previous in-memory state before a turn is committed.
@@ -137,6 +140,7 @@ def _commit(state: TurnState, runtime):
     """
     ctx = runtime.context
     outcome = copy.deepcopy(state['outcome'])
+    update_goal(state['previous'],outcome,state['text'],state['intent'])
     next_state = outcome['state']
     published = None
     try:

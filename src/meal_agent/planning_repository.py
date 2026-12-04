@@ -214,10 +214,18 @@ def candidate_ids(root,request,limit=20):
    rows=c.execute('SELECT r.id,COUNT(DISTINCT i.food_id) AS hits FROM recipes r LEFT JOIN ingredients i ON i.recipe_id=r.id AND i.food_id IN ('+','.join('?' for _ in foods)+') WHERE '+where+' GROUP BY r.id ORDER BY hits DESC,r.id LIMIT ?',foods+params+[limit*4]).fetchall()
   else:rows=c.execute('SELECT r.id FROM recipes r WHERE '+where+' ORDER BY r.id LIMIT ?',params+[limit*4]).fetchall()
   ids.extend(row[0] for row in rows)
+  if request.get('prefer_simple'):
+   # Add a full-library simplicity retrieval path without rebuilding the frozen
+   # index. Group once, not a correlated scan of the unindexed recipe_id column.
+   rows=c.execute('SELECT r.id,COUNT(i.food_id) AS n FROM recipes r JOIN ingredients i ON i.recipe_id=r.id WHERE '+where+' GROUP BY r.id ORDER BY n,r.id LIMIT ?',params+[limit*8]).fetchall()
+   ids.extend(row[0] for row in rows)
  # Screen before the final cap, so broken sources do not consume every slot.
  from .source_quality import planning_source_check
  candidates=get_recipes(root,list(dict.fromkeys(ids)))
  eligible=[r for r in candidates if planning_source_check(r,request,{'foods':profiles})]
+ if request.get('prefer_simple'):
+  from .meal_preferences import simplicity_score
+  eligible.sort(key=lambda r:(simplicity_score(r),r['id']))
  priority=[]
  for key in required:
   priority.extend(r['id'] for r in [r for r in eligible if key in r['ingredients']][:3])

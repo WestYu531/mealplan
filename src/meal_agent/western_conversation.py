@@ -36,6 +36,8 @@ def _mention(name,catalog,slots):
 
 def _settings(slots,q,catalog):
     options=slots.setdefault('catalog_options',{})
+    if q.get('prefer_simple') is not None:
+        options['prefer_simple']=q['prefer_simple']
     if q['complete_lunch'] is not None:
         options['complete_lunch']=q['complete_lunch']
         if not q['complete_lunch']:
@@ -85,7 +87,7 @@ def handle_western_intent(state, intent, catalog):
     validate_intent(intent)
     updated = copy.deepcopy(state)
     updated["active_mode"] = "quantified"
-    q = copy.deepcopy(intent["quantity"] or empty_quantity())
+    q = {**empty_quantity(), **copy.deepcopy(intent["quantity"] or {})}
     if q['cancel_pending']:
         clean=copy.deepcopy(state)
         had_pending=bool(clean.get('quantity_pending'))
@@ -114,6 +116,15 @@ def handle_western_intent(state, intent, catalog):
         q['inventory_mode']='patch' if slots['items'] else 'set'
         q['items']=[{'ingredient':name,'operation':'set','quantity':None,'unit':None,'state':None,'basis_confirmed':False,'replaces':None}
                     for name in [*(intent['ingredients'] or []),*(intent['ingredient_categories'] or [])]]
+    # Migrate only exact previously unsupported labels for this now-supported
+    # preference. Other restrictions, time caps and unknown labels stay intact.
+    from .meal_preferences import SIMPLE_LABELS
+    old_labels=[*slots.get('unsupported_constraints',[]),*intent['unsupported_constraints']]
+    if intent['intent']!='show' and any(label.strip().casefold() in SIMPLE_LABELS for label in old_labels):
+        intent=copy.deepcopy(intent)
+        intent['unsupported_constraints']=[x for x in intent['unsupported_constraints'] if x.strip().casefold() not in SIMPLE_LABELS]
+        slots['unsupported_constraints']=[x for x in slots.get('unsupported_constraints',[]) if x.strip().casefold() not in SIMPLE_LABELS]
+        if q['prefer_simple'] is None:q['prefer_simple']=True
     _settings(slots,q,catalog)
     preference_resolved=bool(q['required_add'] or q['required_remove'] or q['protein_groups'] is not None or q['side_action']!='keep')
     if preference_resolved:
@@ -125,6 +136,8 @@ def handle_western_intent(state, intent, catalog):
                     or intent['clear_time_limit'] or intent['drop_unsupported_constraints'] or bool(intent['unsupported_constraints']))
 
     def result(status,message,changed=False,change=None):
+        if q.get('prefer_simple') is True:
+            message += ' Simpler recipes are preferred; cooking time is not verified.'
         return {"status":status,"message":message,"state":updated,"plan_changed":False,
                 "quantity_changed":changed,"change":change}
 
@@ -161,7 +174,7 @@ def handle_western_intent(state, intent, catalog):
                or q["clear_targets"] or q["target_scope"] is not None or q["require_meat"] is not None
                or q["excluded_add"] or q["excluded_remove"] or q["allow_portion_adjustment"] is not None
                or intent["days"] is not None or intent["max_minutes"] is not None
-               or q['protein_groups'] is not None or q['side_action']!='keep' or q['required_add'] or q['required_remove'] or q['addition_use'] is not None or q['complete_lunch'] is not None or q['staple_action']!='keep')
+               or q['protein_groups'] is not None or q['side_action']!='keep' or q['required_add'] or q['required_remove'] or q['addition_use'] is not None or q['complete_lunch'] is not None or q['staple_action']!='keep' or q['prefer_simple'] is not None)
     # Keep mixed edits and their requested swap together across clarification turns.
     if slots.get('queued_swap') or intent['intent']=='replace' and (changes or state.get('quantity_pending') and slots.get('action')!='replace'):
         queue_swap(slots,intent,q)

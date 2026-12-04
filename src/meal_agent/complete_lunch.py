@@ -10,6 +10,7 @@ from .quantified import (MACROS, FACTORS, number, text_number, catalog_digest,
                         scale_recipe, meets_targets, make_plan, with_inventory_feedback)
 
 from .inventory_priority import inventory_priority
+from .meal_preferences import menu_preference_score
 
 BEAM_WIDTH = 96
 
@@ -206,7 +207,7 @@ def select_menu(groups, request, catalog):
                 cover=covered | (required & set(amounts))
                 if depth==request['days']-1 and cover!=required: continue
                 shortages=[max(v-stock.get(k,Decimal(0)),Decimal(0)) for k,v in merged.items()]
-                score=(len(required-cover),distance+delta,*stock_priority(merged),sum(v>0 for v in shortages),sum(shortages),menu_key)
+                score=(len(required-cover),distance+delta,*stock_priority(merged),*menu_preference_score(chosen,request),sum(v>0 for v in shortages),sum(shortages),menu_key)
                 next_states.append((score,(chosen,merged,distance+delta,cover)))
         next_states.sort(key=lambda x:x[0])
         pruned |= len(next_states)>BEAM_WIDTH
@@ -246,7 +247,13 @@ def replace_component(catalog, plan, day, role, identifier=None):
         meals=[{**meal,'day':day} if m['day']==day else copy.deepcopy(m) for m in plan['meals']]
         if not set(request.get('required_ingredients',[])) <= {k for m in meals for k in m['ingredients_g']}: continue
         revised=with_inventory_feedback(make_plan(meals,request,catalog),catalog)
-        score=(len(revised['shopping_list']),sum(number(i['purchase_g']) for i in revised['shopping_list']),choice)
+        stock_score=()
+        if request.get('prefer_simple'):
+            need={}
+            for m in revised['meals']:
+                for k,v in m['ingredients_g'].items():need[k]=need.get(k,Decimal(0))+number(v)
+            stock_score=inventory_priority(catalog,request['inventory'])(need)
+        score=(*stock_score,*menu_preference_score([meal],request),len(revised['shopping_list']),sum(number(i['purchase_g']) for i in revised['shopping_list']),choice)
         candidates.append((score,revised))
     if not candidates:
         return {'status':'no_alternative','plan':copy.deepcopy(plan),'message':'No replacement component satisfies the saved side/staple selection, exclusions, required foods and whole-lunch nutrient bounds. Your menu is retained.'}

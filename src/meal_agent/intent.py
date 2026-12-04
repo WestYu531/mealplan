@@ -12,6 +12,7 @@ def _object(properties):
     return {"type":"object", "properties":properties, "required":list(properties), "additionalProperties":False}
 
 QUANTITY_PROPERTIES = {
+    "prefer_simple": {"type":["boolean","null"]},
     "complete_lunch": {"type":["boolean","null"]},
     "staple_action": {"type":"string","enum":["keep","set","clear"]},
     "staple_component_id": {"type":["string","null"]},
@@ -46,7 +47,7 @@ QUANTITY_PROPERTIES = {
 
 
 def empty_quantity():
-    return {"complete_lunch":None,"staple_action":"keep","staple_component_id":None,"replacement_component":None,"inventory_mode":"keep","items":[],"confirm_requested_basis":False,"require_meat":None,
+    return {"prefer_simple":None,"complete_lunch":None,"staple_action":"keep","staple_component_id":None,"replacement_component":None,"inventory_mode":"keep","items":[],"confirm_requested_basis":False,"require_meat":None,
             "excluded_add":[],"excluded_remove":[],"target_updates":[],"target_scope":None,
             "clear_targets":False,"cancel_pending":False,"allow_portion_adjustment":None,"protein_groups":None,"side_action":"keep",
             "side_recipe_id":None,"required_add":[],"required_remove":[],"addition_use":None,"replacement_groups":[],"replacement_ingredients":[]}
@@ -208,8 +209,10 @@ def validate_intent(value):
 
 
 def validate_quantity(value):
-    if not isinstance(value,dict) or set(value)!=set(QUANTITY_PROPERTIES):
+    if not isinstance(value,dict) or set(value) not in [set(QUANTITY_PROPERTIES),set(QUANTITY_PROPERTIES)-{"prefer_simple"}]:
         raise ValueError("Invalid quantity intent structure")
+    if value.get("prefer_simple") is not None and type(value["prefer_simple"]) is not bool:
+        raise ValueError("Invalid simplicity preference")
     if value["inventory_mode"] not in ["keep","set","patch","clear"] or value["target_scope"] not in [None,"per_meal","per_day","unspecified"]:
         raise ValueError("Invalid quantity mode or target scope")
     for key in ["confirm_requested_basis","clear_targets","cancel_pending"]:

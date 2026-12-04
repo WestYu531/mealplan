@@ -4,6 +4,7 @@ The UI reads plan fields through these helpers only, so changes to the plan or
 catalog format need updating here rather than in every rendering function.
 """
 from decimal import Decimal
+import re
 
 from .quantified import number
 
@@ -11,7 +12,12 @@ from .quantified import number
 def food_name(catalog, key):
     food = catalog.get("foods", {}).get(key)
     if food and food.get("aliases"):
-        return food["aliases"][0]
+        name=food["aliases"][0]
+        name=re.sub(r'\s*\[\s*FDC\s*\d+\s*\]', '', name, flags=re.I)
+        name=re.sub(r'\s*\([^)]*(?:USDA|Food Distribution Program)[^)]*\)', '', name, flags=re.I)
+        name=re.sub(r'\s+', ' ', name).strip(' ,')
+        names={'catsup':'Ketchup','cheese, cheddar':'Cheddar cheese'}
+        return names.get(name.casefold(),name) or key.replace('_',' ')
     return key.replace("_", " ")
 
 

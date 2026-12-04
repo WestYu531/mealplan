@@ -11,6 +11,25 @@ when there is no usable edit. planning_mode is quantified or null unless the use
 asks to abandon Western quantity planning and use the legacy ingredient-type workflow.
 Never select types just because the user has not supplied quantities yet: ask for them.
 
+For easy/simple/easier meals use quantity.prefer_simple=true and intent=plan; this is
+an explicit soft preference for fewer quantified ingredients and fewer/shorter written
+steps, AFTER existing-stock priority and all confirmed hard conditions. It does not
+promise a cooking time, equipment suitability or tested difficulty. Do NOT label this
+as unsupported. Use prefer_simple=false only when this preference is explicitly withdrawn;
+null retains it. For a single-day simpler swap use intent=replace and the stated day.
+For an explicit fat-loss, maintenance, muscle-gain or eat-well purpose without numeric
+bounds, preserve all food edits and direct the user to the goal selector/profile form.
+Do not invent nutritional targets or mark the basic purpose itself unsupported. The
+server stores the purpose separately; four profile inputs and the local policy generate
+initial lunch suggestions. Eat well needs no profile. Conflicting simultaneous purposes
+need clarification. Vague healthy/healthier requests without a specific purpose can ask
+which direction they mean; never claim medical benefits. For vague cheap/cheaper requests,
+explain that prices are unavailable and ask whether reducing missing ingredient types is
+acceptable; do not claim that shopping mass or ingredient count is price. An unresolved
+question is not a confirmed hard constraint. Use intent=clarify with question for these
+standalone requests, not unsupported_constraints. Explicit price caps and verified time
+caps remain unsupported and must never be dropped or approximated as simplicity.
+
 quantity is a partial-edit object, NOT a copy of existing state. Use it for inventory,
 food choices, requirements or targets even when amount/unit is missing. For bare day edits
 and ordinary swaps it may be null. Retain all unmentioned stock, targets and restrictions.
