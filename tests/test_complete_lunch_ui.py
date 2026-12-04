@@ -72,7 +72,7 @@ class M3UITests(unittest.TestCase):
         app=self.app({'mode':'quantified'})
         self.assertTrue(app.checkbox(key='w_complete').value)
         app.number_input(key='w_days').set_value(2)
-        next(b for b in app.button if b.label=='Generate Western plan').click().run()
+        next(b for b in app.button if b.label=='Generate plan').click().run()
         self.assertFalse(app.exception)
         plan=app.session_state['q_plan']
         self.assertTrue(plan['request']['complete_lunch'])
