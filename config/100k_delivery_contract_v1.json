@@ -1,0 +1,46 @@
+{
+  "schema_version": "100k-delivery-contract-1",
+  "target_independent_recipes": 100000,
+  "status": "complete_project_estimate_release_reproduction_passed",
+  "request": "100,000 recipes meeting the agreed inventory/nutrition planning standard, with reproducible processing",
+  "accepted_estimation": {
+    "major_ingredient_weight_estimates_allowed": true,
+    "must_record_method_source_version_and_assumptions": true,
+    "ordinary_unknown_seasonings_may_be_to_taste": true,
+    "unknown_high_impact_inputs_must_not_be_silently_zeroed": true,
+    "estimated_nutrition_must_not_be_labeled_measured_or_author_exact": true
+  },
+  "required_release_checks": [
+    "distinct source recipes; exact and near duplicate controls",
+    "English instructions, usable ingredient list, source provenance, Western-leaning scope and no turkey",
+    "main/high-impact ingredient identities, quantities, input forms and reproducible nutrition estimates",
+    "preserve raw author text; separate explicit source facts, project choices and estimates",
+    "source-backed conversion or explicitly approved estimation; unresolved cases excluded from final release",
+    "completed quality evaluation with actual results and disclosed limitations",
+    "reproducible processed release with hashes, fixed dependencies, frozen annotation tables and raw-to-release commands"
+  ],
+  "nonqualifying_counts": [
+    "raw candidate rows",
+    "retrieval chunks",
+    "ingredient conversion occurrences",
+    "partly matched recipes",
+    "multiple portions or generated variants of one recipe",
+    "unreviewed model proposals"
+  ],
+  "current_evidence": {
+    "released_source_recipes": 100000,
+    "mapped_inputs": 630623,
+    "final_semantic_sample_passed": 300,
+    "source_reconstruction_byte_identical": true,
+    "canonical_package": "data/delivery/mealplan-100k-v1",
+    "dataset_sha256": "bdf3e988c5a965e4627c10a692121cda53b7d04cc492a68a048af5c2a0904a10"
+  },
+  "delivery_artifacts": [
+    "one versioned dataset of at least 100000 independently identified qualifying recipes",
+    "frozen food/profile/conversion/annotation tables with provenance",
+    "raw input manifests and reproducible processing commands",
+    "quality evaluation and release summary"
+  ],
+  "bulk_frontier_report": "data/processed/m5-data/100k-bulk-vocabulary-20261203T043605203157Z/report.json",
+  "pilot_report": "data/processed/m5-data/bulk-food-pilot-20261203T044025848991Z/report.json"
+}

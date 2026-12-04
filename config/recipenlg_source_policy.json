@@ -1,0 +1,20 @@
+{
+  "schema_version": "recipenlg-source-audit-1",
+  "qualified_recipe_goal": 100000,
+  "repository": "innovate-data/RecipeNLG",
+  "revision": "e04795278ab2d38327d891ba978f401e124087b6",
+  "filename": "RecipeNLG_dataset.csv",
+  "expected_bytes": 2294981083,
+  "expected_sha256": "f376ee0bb9f99f323761abf6270d453f4eff2002c3625d04cabcf8b57dca0803",
+  "official_project": "https://recipenlg.cs.put.poznan.pl/",
+  "official_terms": "https://recipenlg.cs.put.poznan.pl/dataset",
+  "author_repository": "https://github.com/Glorf/recipenlg",
+  "access_status": "Pinned third-party mirror. Official site timed out during investigation; identity against the official archive has not been established.",
+  "terms": "Original RecipeNLG non-commercial research and education terms apply; mirror metadata does not replace source terms.",
+  "priority_source": "Gathered",
+  "chunk_bytes": 33554432,
+  "required_columns": ["title", "ingredients", "directions", "link", "source", "NER"],
+  "scope": "Feasibility audit only. Never invent servings, mass or nutrients. Source-ID joins are evidence candidates, not verified ingredient equivalence or nutrition qualification.",
+  "sample_seed": 6120,
+  "review_sample_size": 1000
+}

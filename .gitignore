@@ -10,7 +10,11 @@ __pycache__/
 data/raw/*
 data/processed/*
 data/verified/*
+data/models/*
 indexes/*
 !.gitkeep
 docs/environment-check.json
 .streamlit/secrets.toml
+
+# Local research dataset deliveries are shared separately from code.
+data/delivery/*

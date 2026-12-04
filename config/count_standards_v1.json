@@ -1,0 +1,953 @@
+{
+  "schema_version": "count-weight-standards-1",
+  "source_archive": "data/raw/diet-data-check/usda_sr_legacy_2018_04.zip",
+  "source_sha256": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef",
+  "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip",
+  "food_count_expected": 7793,
+  "input_batches": "data/processed/m5-data/recipe-batches-20261202T224207324302Z",
+  "default_rule": "USDA household portions; eggs default to large, sized produce to medium. These are estimated edible equivalents, not measured individual foods.",
+  "precedence": "Explicit source mass overrides defaults; a known size uses its USDA portion; otherwise record a project size multiplier.",
+  "fallback_size_multipliers": {
+    "extra_small": "0.5",
+    "small": "0.75",
+    "medium": "1",
+    "large": "1.25",
+    "extra_large": "1.5",
+    "jumbo": "1.75"
+  },
+  "dozen_multiplier": "12",
+  "half_item_multiplier": "1/2",
+  "rules": [
+    {
+      "id": "egg",
+      "label": "鸡蛋",
+      "fdc_id": 171287,
+      "aliases": [
+        "egg",
+        "eggs",
+        "whole egg",
+        "whole eggs",
+        "chicken egg",
+        "chicken eggs"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "large",
+      "sizes": {
+        "small": 88379,
+        "medium": 88378,
+        "large": 88374,
+        "extra_large": 88375,
+        "jumbo": 88376
+      }
+    },
+    {
+      "id": "egg_white",
+      "label": "蛋白",
+      "fdc_id": 172183,
+      "aliases": [
+        "egg white",
+        "egg whites"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "large",
+      "sizes": {
+        "large": 90043
+      }
+    },
+    {
+      "id": "egg_yolk",
+      "label": "蛋黄",
+      "fdc_id": 172184,
+      "aliases": [
+        "egg yolk",
+        "egg yolks"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "large",
+      "sizes": {
+        "large": 90045
+      }
+    },
+    {
+      "id": "quail_egg",
+      "label": "鹌鹑蛋",
+      "fdc_id": 172191,
+      "aliases": [
+        "quail egg",
+        "quail eggs"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 90057
+      }
+    },
+    {
+      "id": "onion",
+      "label": "洋葱",
+      "fdc_id": 170000,
+      "aliases": [
+        "onion",
+        "onions",
+        "yellow onion",
+        "yellow onions",
+        "white onion",
+        "white onions",
+        "red onion",
+        "red onions"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85862,
+        "medium": 85860,
+        "large": 85858
+      }
+    },
+    {
+      "id": "potato",
+      "label": "土豆",
+      "fdc_id": 170026,
+      "aliases": [
+        "potato",
+        "potatoes",
+        "baking potato",
+        "baking potatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85920,
+        "medium": 85919,
+        "large": 85918
+      },
+      "skin_profile": true
+    },
+    {
+      "id": "potato_russet",
+      "label": "褐皮土豆",
+      "fdc_id": 170027,
+      "aliases": [
+        "russet potato",
+        "russet potatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85924,
+        "medium": 85923,
+        "large": 85922
+      },
+      "skin_profile": true
+    },
+    {
+      "id": "potato_white",
+      "label": "白土豆",
+      "fdc_id": 170028,
+      "aliases": [
+        "white potato",
+        "white potatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85928,
+        "medium": 85927,
+        "large": 85926
+      },
+      "skin_profile": true
+    },
+    {
+      "id": "potato_red",
+      "label": "红皮土豆",
+      "fdc_id": 170029,
+      "aliases": [
+        "red potato",
+        "red potatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85932,
+        "medium": 85931,
+        "large": 85930
+      },
+      "skin_profile": true
+    },
+    {
+      "id": "sweet_potato",
+      "label": "红薯",
+      "fdc_id": 168482,
+      "aliases": [
+        "sweet potato",
+        "sweet potatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 83167
+      }
+    },
+    {
+      "id": "tomato",
+      "label": "番茄",
+      "fdc_id": 170457,
+      "aliases": [
+        "tomato",
+        "tomatoes",
+        "red tomato",
+        "red tomatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 86689,
+        "medium": 86686,
+        "large": 86685
+      }
+    },
+    {
+      "id": "cherry_tomato",
+      "label": "樱桃番茄",
+      "fdc_id": 170457,
+      "aliases": [
+        "cherry tomato",
+        "cherry tomatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 86684
+      }
+    },
+    {
+      "id": "plum_tomato",
+      "label": "长形番茄",
+      "fdc_id": 170457,
+      "aliases": [
+        "plum tomato",
+        "plum tomatoes",
+        "roma tomato",
+        "roma tomatoes",
+        "italian tomato",
+        "italian tomatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 86688
+      }
+    },
+    {
+      "id": "carrot",
+      "label": "胡萝卜",
+      "fdc_id": 170393,
+      "aliases": [
+        "carrot",
+        "carrots"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 86560,
+        "medium": 86559,
+        "large": 86558
+      }
+    },
+    {
+      "id": "bell_pepper",
+      "label": "甜椒",
+      "fdc_id": 170427,
+      "aliases": [
+        "bell pepper",
+        "bell peppers",
+        "green bell pepper",
+        "green bell peppers",
+        "green pepper",
+        "green peppers",
+        "sweet pepper",
+        "sweet peppers"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 86629,
+        "medium": 86627,
+        "large": 86626
+      }
+    },
+    {
+      "id": "red_bell_pepper",
+      "label": "红甜椒",
+      "fdc_id": 170108,
+      "aliases": [
+        "red bell pepper",
+        "red bell peppers",
+        "red pepper",
+        "red peppers"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 86067,
+        "medium": 86066,
+        "large": 86065
+      }
+    },
+    {
+      "id": "jalapeno",
+      "label": "墨西哥辣椒",
+      "fdc_id": 168576,
+      "aliases": [
+        "jalapeno",
+        "jalapenos",
+        "jalapeno pepper",
+        "jalapeno peppers"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 83357
+      }
+    },
+    {
+      "id": "zucchini",
+      "label": "西葫芦",
+      "fdc_id": 169291,
+      "aliases": [
+        "zucchini",
+        "zucchinis",
+        "courgette",
+        "courgettes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 84612,
+        "medium": 84610,
+        "large": 84609
+      },
+      "skin_profile": true
+    },
+    {
+      "id": "cucumber",
+      "label": "黄瓜",
+      "fdc_id": 168409,
+      "aliases": [
+        "cucumber",
+        "cucumbers"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 83050
+      },
+      "skin_profile": true,
+      "peeled_rule": "cucumber_peeled"
+    },
+    {
+      "id": "cucumber_peeled",
+      "label": "去皮黄瓜",
+      "fdc_id": 169225,
+      "aliases": [],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 84470,
+        "medium": 84468,
+        "large": 84467
+      }
+    },
+    {
+      "id": "garlic",
+      "label": "蒜瓣",
+      "fdc_id": 169230,
+      "aliases": [
+        "garlic",
+        "garlic clove",
+        "garlic cloves"
+      ],
+      "measure": "clove",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 84480
+      },
+      "derived_measures": {
+        "head": {
+          "grams": "30",
+          "reason": "Project standard: one head is ten 3 g cloves."
+        }
+      }
+    },
+    {
+      "id": "celery",
+      "label": "芹菜茎",
+      "fdc_id": 169988,
+      "aliases": [
+        "celery",
+        "celery stalk",
+        "celery stalks"
+      ],
+      "measure": "stalk",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85829,
+        "medium": 85828,
+        "large": 85827
+      }
+    },
+    {
+      "id": "scallion",
+      "label": "小葱",
+      "fdc_id": 170005,
+      "aliases": [
+        "scallion",
+        "scallions",
+        "green onion",
+        "green onions",
+        "spring onion",
+        "spring onions"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85882,
+        "medium": 85881,
+        "large": 85880
+      },
+      "compatible_measures": [
+        "stalk"
+      ],
+      "derived_measures": {
+        "bunch": {
+          "grams": "90",
+          "reason": "Project standard: one bunch is six medium 15 g scallions."
+        }
+      }
+    },
+    {
+      "id": "broccoli",
+      "label": "西兰花",
+      "fdc_id": 170379,
+      "aliases": [
+        "broccoli"
+      ],
+      "measure": "bunch",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 86529
+      },
+      "implicit_measure": "head",
+      "measure_portions": {
+        "stalk": 86531,
+        "spear": 86530
+      },
+      "derived_measures": {
+        "head": {
+          "grams": "304",
+          "reason": "Project standard: one head is half of a USDA 608 g bunch."
+        }
+      }
+    },
+    {
+      "id": "cauliflower",
+      "label": "花菜",
+      "fdc_id": 169986,
+      "aliases": [
+        "cauliflower",
+        "cauliflowers"
+      ],
+      "measure": "head",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85822,
+        "medium": 85821,
+        "large": 85820
+      }
+    },
+    {
+      "id": "cabbage",
+      "label": "卷心菜",
+      "fdc_id": 169975,
+      "aliases": [
+        "cabbage",
+        "cabbages",
+        "green cabbage"
+      ],
+      "measure": "head",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85797,
+        "medium": 85795,
+        "large": 85793
+      },
+      "measure_portions": {
+        "leaf": 85796
+      }
+    },
+    {
+      "id": "romaine",
+      "label": "罗马生菜",
+      "fdc_id": 169247,
+      "aliases": [
+        "romaine",
+        "romaine lettuce",
+        "cos lettuce"
+      ],
+      "measure": "head",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 84509
+      },
+      "measure_portions": {
+        "leaf": 84508
+      }
+    },
+    {
+      "id": "spinach",
+      "label": "菠菜",
+      "fdc_id": 168462,
+      "aliases": [
+        "spinach"
+      ],
+      "measure": "bunch",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 83133
+      },
+      "measure_portions": {
+        "leaf": 83134
+      }
+    },
+    {
+      "id": "asparagus",
+      "label": "芦笋",
+      "fdc_id": 168389,
+      "aliases": [
+        "asparagus"
+      ],
+      "measure": "spear",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 83013,
+        "medium": 83014,
+        "large": 83015,
+        "extra_large": 83016
+      }
+    },
+    {
+      "id": "mushroom",
+      "label": "白蘑菇",
+      "fdc_id": 169251,
+      "aliases": [
+        "mushroom",
+        "mushrooms",
+        "white mushroom",
+        "white mushrooms",
+        "button mushroom",
+        "button mushrooms"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 84531,
+        "medium": 84529,
+        "large": 84528
+      }
+    },
+    {
+      "id": "parsley",
+      "label": "欧芹",
+      "fdc_id": 170416,
+      "aliases": [
+        "parsley",
+        "flat leaf parsley",
+        "italian parsley"
+      ],
+      "measure": "sprig",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 86609
+      },
+      "derived_measures": {
+        "bunch": {
+          "grams": "30",
+          "reason": "Project fixed standard: one fresh edible parsley bunch is 30 g."
+        }
+      }
+    },
+    {
+      "id": "cilantro",
+      "label": "香菜",
+      "fdc_id": 169997,
+      "aliases": [
+        "cilantro",
+        "coriander leaves",
+        "fresh coriander"
+      ],
+      "measure": "sprig",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 85845
+      },
+      "derived_measures": {
+        "bunch": {
+          "grams": "30",
+          "reason": "Project fixed standard: one fresh edible cilantro bunch is 30 g."
+        }
+      }
+    },
+    {
+      "id": "lemon",
+      "label": "柠檬",
+      "fdc_id": 167746,
+      "aliases": [
+        "lemon",
+        "lemons"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 81883
+      },
+      "juice_rule": "lemon_juice"
+    },
+    {
+      "id": "lemon_juice",
+      "label": "一个柠檬的汁",
+      "fdc_id": 167747,
+      "aliases": [],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 81889
+      }
+    },
+    {
+      "id": "lime",
+      "label": "青柠",
+      "fdc_id": 168155,
+      "aliases": [
+        "lime",
+        "limes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 82570
+      },
+      "juice_rule": "lime_juice"
+    },
+    {
+      "id": "lime_juice",
+      "label": "一个青柠的汁",
+      "fdc_id": 168156,
+      "aliases": [],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 82574
+      }
+    },
+    {
+      "id": "avocado",
+      "label": "牛油果",
+      "fdc_id": 171705,
+      "aliases": [
+        "avocado",
+        "avocados"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 89226
+      }
+    },
+    {
+      "id": "banana",
+      "label": "香蕉",
+      "fdc_id": 173944,
+      "aliases": [
+        "banana",
+        "bananas"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "extra_small": 93513,
+        "small": 93514,
+        "medium": 93515,
+        "large": 93516,
+        "extra_large": 93517
+      }
+    },
+    {
+      "id": "apple",
+      "label": "苹果",
+      "fdc_id": 171688,
+      "aliases": [
+        "apple",
+        "apples"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "extra_small": 89195,
+        "small": 89194,
+        "medium": 89193,
+        "large": 89192
+      },
+      "skin_profile": true,
+      "peeled_rule": "apple_peeled"
+    },
+    {
+      "id": "apple_peeled",
+      "label": "去皮苹果",
+      "fdc_id": 171689,
+      "aliases": [],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 89200,
+        "medium": 89199,
+        "large": 89198
+      }
+    },
+    {
+      "id": "orange",
+      "label": "橙子",
+      "fdc_id": 169097,
+      "aliases": [
+        "orange",
+        "oranges"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 84229,
+        "medium": 84230,
+        "large": 84228
+      }
+    },
+    {
+      "id": "pear",
+      "label": "梨",
+      "fdc_id": 169118,
+      "aliases": [
+        "pear",
+        "pears"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 84274,
+        "medium": 84275,
+        "large": 84276
+      }
+    },
+    {
+      "id": "strawberry",
+      "label": "草莓",
+      "fdc_id": 167762,
+      "aliases": [
+        "strawberry",
+        "strawberries"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 81927,
+        "medium": 81925,
+        "large": 81924,
+        "extra_large": 81923
+      }
+    },
+    {
+      "id": "kiwi",
+      "label": "猕猴桃",
+      "fdc_id": 168153,
+      "aliases": [
+        "kiwi",
+        "kiwis",
+        "kiwifruit"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 82567
+      }
+    },
+    {
+      "id": "chicken_breast",
+      "label": "生去皮去骨鸡胸肉",
+      "fdc_id": 171077,
+      "aliases": [
+        "chicken breast",
+        "chicken breasts",
+        "chicken breast fillet",
+        "chicken breast fillets"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 87920
+      },
+      "assumed_form": "raw boneless skinless edible breast piece"
+    },
+    {
+      "id": "chicken_thigh",
+      "label": "生去皮鸡腿上腿肉",
+      "fdc_id": 173627,
+      "aliases": [
+        "chicken thigh",
+        "chicken thighs"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 92977
+      },
+      "assumed_form": "raw skinless edible thigh meat"
+    },
+    {
+      "id": "chicken_drumstick",
+      "label": "生去皮鸡小腿肉",
+      "fdc_id": 173614,
+      "aliases": [
+        "chicken drumstick",
+        "chicken drumsticks"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 92943
+      },
+      "assumed_form": "raw skinless edible drumstick meat"
+    },
+    {
+      "id": "bacon",
+      "label": "生培根片",
+      "fdc_id": 168277,
+      "aliases": [
+        "bacon",
+        "bacon slice",
+        "bacon slices"
+      ],
+      "measure": "slice",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 82801
+      }
+    },
+    {
+      "id": "cheddar",
+      "label": "切达奶酪片",
+      "fdc_id": 173414,
+      "aliases": [
+        "cheddar cheese",
+        "cheddar"
+      ],
+      "measure": "slice",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 92472
+      }
+    },
+    {
+      "id": "swiss_cheese",
+      "label": "瑞士奶酪片",
+      "fdc_id": 171251,
+      "aliases": [
+        "swiss cheese"
+      ],
+      "measure": "slice",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 88276
+      }
+    },
+    {
+      "id": "white_bread",
+      "label": "白面包片",
+      "fdc_id": 174924,
+      "aliases": [
+        "white bread",
+        "bread"
+      ],
+      "measure": "slice",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 95169,
+        "large": 95173,
+        "thin": 95176
+      }
+    },
+    {
+      "id": "whole_wheat_bread",
+      "label": "全麦面包片",
+      "fdc_id": 172688,
+      "aliases": [
+        "whole wheat bread",
+        "whole-wheat bread",
+        "wholemeal bread"
+      ],
+      "measure": "slice",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 91108
+      }
+    }
+  ]
+}

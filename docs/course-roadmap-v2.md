@@ -1,8 +1,20 @@
 # Revised course roadmap — large-corpus retrieval plus verified planning
 
+**Current status, 2026-12-03:** the 100,000-source-recipe project-estimate release is complete, with full original-row and nutrient-arithmetic checks and byte-identical reconstruction. See [delivery evidence](data-delivery-current.md). The earlier acquisition counts below are historical; the next integration task is to connect this release to retrieval, inventory and nutrition planning. The active application calculation catalog still contains 50 recipes; independent evaluation and final application delivery remain open.
+
 This roadmap supersedes the working M1–M8 numbering discussed before the original
 course scale requirements were rechecked. Earlier milestone files are historical
 engineering records and remain valid within their stated scope.
+
+**Scope update, 2026-12-02:** the agreed data target is now at least **100,000
+independent high-quality recipes that can participate in inventory consumption
+and nutrition-goal planning**. A large retrieval corpus does not satisfy this
+target by itself. Existing corpus, candidate and active-catalog counts below are
+separate evidence layers, not a claim that this target has been achieved. The
+acquisition, audit and qualification contract is in
+[100k-planning-data.md](100k-planning-data.md). RecipeNLG full acquisition and
+source/quantity/yield auditing are the current first step; nutritional
+standardization, quality validation and a 100,000-recipe release remain open.
 
 ## Scope and contribution
 
@@ -49,7 +61,7 @@ must actually use the corpus; downloading a large file is not implementation.
 | New M2 | Full-corpus reproducible cleaning and exploration | Full pipeline/analysis completed; four 10-record review packets prepared; 40 human development reviews pending |
 | New M3 | Lexical baseline, semantic retrieval and hybrid comparison | All four full-corpus retrieval methods implemented; manual relevance judgment/formal evaluation pending |
 | New M4 | Retrieval/agent/calculation integration and usable clarification | Unified planner and multi-turn integration delivered; 18 registered checks and a 7-step real-model development journey passed; broader wording/manual usability acceptance pending |
-| New M5 | Maintain/expand audited formulations and record actual cooking observations | 50-dish baseline retained; full 518,817-row calculability audit reproduced (0 direct candidates; 25,451 structurally complete lunch records need source recovery); source enrichment and kitchen observations pending |
+| New M5 | Maintain/expand audited formulations and record actual cooking observations | 50-dish baseline retained; full 518,817-row calculability audit reproduced (0 direct candidates; 25,451 structurally complete lunch records need source recovery); Allrecipes pinned-source 1,000-record feasibility sample also audited; source standardization/enrichment and kitchen observations pending |
 | New M6 | Independent query evaluation, comparisons, constraint retention, latency/cost | Design before tuning; no held-out result claimed yet |
 | New M7 | Reproducible setup, deployment, report and four English demo queries | Pending final integration/evaluation |
 

@@ -1,0 +1,778 @@
+{
+  "source_archive": "data/raw/diet-data-check/usda_sr_legacy_2018_04.zip",
+  "source_sha256": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef",
+  "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip",
+  "food_count_expected": 7793,
+  "schema_version": "volume-nutrition-standards-1",
+  "input_dataset": "data/processed/m5-data/count-standardized-20261203T024547732463Z/source-recipe-batches-count-standardized.jsonl.gz",
+  "volume_ml": {
+    "cup": "240",
+    "tablespoon": "15",
+    "teaspoon": "5",
+    "fluid_ounce": "30",
+    "pint": "480",
+    "quart": "960",
+    "gallon": "3840",
+    "milliliter": "1",
+    "liter": "1000"
+  },
+  "volume_policy": "Project nutrition household convention, 240 ml/cup and 15 ml/tablespoon, not a claim of exact US customary SI conversion. Prefer same-unit USDA portions, otherwise scale within the same food/form. Direct USDA measures can differ slightly through source rounding.",
+  "rules": [
+    {
+      "id": "flour_ap",
+      "fdc_id": 168894,
+      "expected_description": "Wheat flour, white, all-purpose, enriched, bleached",
+      "aliases": [
+        "flour",
+        "all purpose flour",
+        "all-purpose flour",
+        "plain flour",
+        "white flour"
+      ],
+      "portions": {
+        "cup": 83944
+      },
+      "assumption": "Unspecified flour defaults to white all-purpose enriched flour, level unsifted cup; not self-rising or whole wheat."
+    },
+    {
+      "id": "rice_white_raw",
+      "fdc_id": 168877,
+      "expected_description": "Rice, white, long-grain, regular, raw, enriched",
+      "aliases": [
+        "uncooked rice",
+        "raw rice",
+        "dry rice",
+        "uncooked white rice",
+        "raw white rice",
+        "long grain white rice",
+        "uncooked long grain rice"
+      ],
+      "portions": {
+        "cup": 83927
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "rice_white_cooked",
+      "fdc_id": 168878,
+      "expected_description": "Rice, white, long-grain, regular, enriched, cooked",
+      "aliases": [
+        "cooked rice",
+        "cooked white rice",
+        "cooked long grain rice"
+      ],
+      "portions": {
+        "cup": 83928
+      },
+      "assumption": "Unspecified cooked rice uses regular white long-grain rice; bare rice remains unresolved."
+    },
+    {
+      "id": "rice_brown_raw",
+      "fdc_id": 169703,
+      "expected_description": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "raw brown rice",
+        "uncooked brown rice",
+        "dry brown rice"
+      ],
+      "portions": {
+        "cup": 85377
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "rice_brown_cooked",
+      "fdc_id": 169704,
+      "expected_description": "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "cooked brown rice"
+      ],
+      "portions": {
+        "cup": 85378
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "oats_dry",
+      "fdc_id": 173904,
+      "expected_description": "Cereals, oats, regular and quick, not fortified, dry",
+      "aliases": [
+        "rolled oats",
+        "dry rolled oats",
+        "oatmeal oats",
+        "old fashioned oats",
+        "quick oats"
+      ],
+      "portions": {
+        "cup": 93454
+      },
+      "assumption": "Dry regular/quick rolled oats; cooked oatmeal is not mapped."
+    },
+    {
+      "id": "cornstarch",
+      "fdc_id": 169698,
+      "expected_description": "Cornstarch",
+      "aliases": [
+        "cornstarch",
+        "corn starch",
+        "cornflour"
+      ],
+      "portions": {
+        "cup": 85370
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "olive_oil",
+      "fdc_id": 171413,
+      "expected_description": "Oil, olive, salad or cooking",
+      "aliases": [
+        "olive oil",
+        "extra virgin olive oil"
+      ],
+      "portions": {
+        "cup": 88668,
+        "tablespoon": 88667,
+        "teaspoon": 88669
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "soybean_oil",
+      "fdc_id": 171411,
+      "expected_description": "Oil, soybean, salad or cooking",
+      "aliases": [
+        "soybean oil"
+      ],
+      "portions": {
+        "cup": 88662,
+        "tablespoon": 88661,
+        "teaspoon": 88663
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "butter_salted",
+      "fdc_id": 173410,
+      "expected_description": "Butter, salted",
+      "aliases": [
+        "butter",
+        "salted butter",
+        "melted butter",
+        "softened butter",
+        "butter melted",
+        "butter softened"
+      ],
+      "portions": {
+        "cup": 92458,
+        "tablespoon": 92457
+      },
+      "assumption": "Bare butter defaults to salted butter; softened/melted mass uses same household reference estimate, not measured density."
+    },
+    {
+      "id": "butter_unsalted",
+      "fdc_id": 173430,
+      "expected_description": "Butter, without salt",
+      "aliases": [
+        "unsalted butter",
+        "unsalted butter melted",
+        "melted unsalted butter",
+        "unsalted butter softened"
+      ],
+      "portions": {
+        "cup": 92513,
+        "tablespoon": 92512
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "milk_whole",
+      "fdc_id": 171265,
+      "expected_description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "aliases": [
+        "milk",
+        "whole milk"
+      ],
+      "portions": {
+        "cup": 88314,
+        "tablespoon": 88316,
+        "fluid_ounce": 88315,
+        "quart": 88317
+      },
+      "assumption": "Bare milk defaults to whole 3.25% milk with vitamin D; other fat percentages need separate profiles."
+    },
+    {
+      "id": "sugar_white",
+      "fdc_id": 169655,
+      "expected_description": "Sugars, granulated",
+      "aliases": [
+        "sugar",
+        "white sugar",
+        "granulated sugar"
+      ],
+      "portions": {
+        "cup": 85288,
+        "teaspoon": 85287
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "sugar_brown_packed",
+      "fdc_id": 168833,
+      "expected_description": "Sugars, brown",
+      "aliases": [
+        "packed brown sugar",
+        "firmly packed brown sugar",
+        "brown sugar packed",
+        "light brown sugar packed"
+      ],
+      "portions": {
+        "cup": 83855,
+        "teaspoon": 83857
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "sugar_brown_unpacked",
+      "fdc_id": 168833,
+      "expected_description": "Sugars, brown",
+      "aliases": [
+        "unpacked brown sugar",
+        "brown sugar unpacked"
+      ],
+      "portions": {
+        "cup": 83856,
+        "teaspoon": 83854
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "sour_cream",
+      "fdc_id": 171257,
+      "expected_description": "Cream, sour, cultured",
+      "aliases": [
+        "sour cream",
+        "full fat sour cream"
+      ],
+      "portions": {
+        "cup": 88297,
+        "tablespoon": 88296
+      },
+      "assumption": "Bare sour cream uses full-fat cultured sour cream."
+    },
+    {
+      "id": "mayonnaise",
+      "fdc_id": 171009,
+      "expected_description": "Salad dressing, mayonnaise, regular",
+      "aliases": [
+        "mayonnaise",
+        "regular mayonnaise"
+      ],
+      "portions": {
+        "cup": 87759,
+        "tablespoon": 87758
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "honey",
+      "fdc_id": 169640,
+      "expected_description": "Honey",
+      "aliases": [
+        "honey"
+      ],
+      "portions": {
+        "cup": 85264,
+        "tablespoon": 85265
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "vinegar_white",
+      "fdc_id": 172237,
+      "expected_description": "Vinegar, distilled",
+      "aliases": [
+        "white vinegar",
+        "distilled vinegar",
+        "distilled white vinegar"
+      ],
+      "portions": {
+        "cup": 90137,
+        "tablespoon": 90136,
+        "teaspoon": 90138
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "vinegar_cider",
+      "fdc_id": 173469,
+      "expected_description": "Vinegar, cider",
+      "aliases": [
+        "cider vinegar",
+        "apple cider vinegar"
+      ],
+      "portions": {
+        "cup": 92599,
+        "tablespoon": 92598,
+        "teaspoon": 92600
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "soy_sauce",
+      "fdc_id": 174277,
+      "expected_description": "Soy sauce made from soy and wheat (shoyu)",
+      "aliases": [
+        "soy sauce",
+        "regular soy sauce"
+      ],
+      "portions": {
+        "cup": 94070,
+        "tablespoon": 94068,
+        "teaspoon": 94069
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "soy_sauce_low_sodium",
+      "fdc_id": 172473,
+      "expected_description": "Soy sauce made from soy and wheat (shoyu), low sodium",
+      "aliases": [
+        "low sodium soy sauce",
+        "reduced sodium soy sauce"
+      ],
+      "portions": {
+        "cup": 90679,
+        "tablespoon": 90677,
+        "teaspoon": 90678
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "worcestershire",
+      "fdc_id": 171610,
+      "expected_description": "Sauce, worcestershire",
+      "aliases": [
+        "worcestershire sauce"
+      ],
+      "portions": {
+        "cup": 89071,
+        "tablespoon": 89070
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "broth_chicken",
+      "fdc_id": 174536,
+      "expected_description": "Soup, chicken broth, ready-to-serve",
+      "aliases": [
+        "chicken broth",
+        "ready to serve chicken broth"
+      ],
+      "portions": {
+        "cup": 94531
+      },
+      "assumption": "Bare chicken broth defaults to ready-to-serve, not condensed or dry cubes."
+    },
+    {
+      "id": "broth_chicken_low_sodium",
+      "fdc_id": 171609,
+      "expected_description": "Soup, chicken broth, low sodium, canned",
+      "aliases": [
+        "low sodium chicken broth"
+      ],
+      "portions": {
+        "cup": 89069
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "parmesan_grated",
+      "fdc_id": 171247,
+      "expected_description": "Cheese, parmesan, grated",
+      "aliases": [
+        "grated parmesan cheese",
+        "parmesan cheese grated",
+        "grated parmesan"
+      ],
+      "portions": {
+        "cup": 88261,
+        "tablespoon": 88262
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "cheddar_shredded",
+      "fdc_id": 173414,
+      "expected_description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "shredded cheddar cheese",
+        "grated cheddar cheese",
+        "cheddar cheese shredded",
+        "cheddar cheese grated"
+      ],
+      "portions": {
+        "cup": 92469
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "cheddar_diced",
+      "fdc_id": 173414,
+      "expected_description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "diced cheddar cheese",
+        "cheddar cheese diced"
+      ],
+      "portions": {
+        "cup": 92467
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "cheddar_melted",
+      "fdc_id": 173414,
+      "expected_description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "melted cheddar cheese",
+        "cheddar cheese melted"
+      ],
+      "portions": {
+        "cup": 92468
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "onion_chopped",
+      "fdc_id": 170000,
+      "expected_description": "Onions, raw",
+      "aliases": [
+        "chopped onion",
+        "chopped onions",
+        "diced onion",
+        "diced onions",
+        "onion chopped",
+        "onions chopped",
+        "onion diced"
+      ],
+      "portions": {
+        "cup": 85855,
+        "tablespoon": 85857
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "onion_sliced",
+      "fdc_id": 170000,
+      "expected_description": "Onions, raw",
+      "aliases": [
+        "sliced onion",
+        "sliced onions",
+        "onion sliced",
+        "onions sliced"
+      ],
+      "portions": {
+        "cup": 85856
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "carrot_chopped",
+      "fdc_id": 170393,
+      "expected_description": "Carrots, raw",
+      "aliases": [
+        "chopped carrots",
+        "chopped carrot",
+        "diced carrots",
+        "carrots chopped",
+        "carrots diced"
+      ],
+      "portions": {
+        "cup": 86555
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "carrot_grated",
+      "fdc_id": 170393,
+      "expected_description": "Carrots, raw",
+      "aliases": [
+        "grated carrots",
+        "grated carrot",
+        "carrots grated",
+        "shredded carrots"
+      ],
+      "portions": {
+        "cup": 86556
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "carrot_sliced",
+      "fdc_id": 170393,
+      "expected_description": "Carrots, raw",
+      "aliases": [
+        "sliced carrots",
+        "carrots sliced"
+      ],
+      "portions": {
+        "cup": 86557
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "celery_chopped",
+      "fdc_id": 169988,
+      "expected_description": "Celery, raw",
+      "aliases": [
+        "chopped celery",
+        "celery chopped",
+        "diced celery",
+        "celery diced"
+      ],
+      "portions": {
+        "cup": 85824
+      },
+      "assumption": "Use chopped celery cup; USDA tablespoon has no explicit chop form and is not selected."
+    },
+    {
+      "id": "garlic_minced",
+      "fdc_id": 169230,
+      "expected_description": "Garlic, raw",
+      "aliases": [
+        "minced garlic",
+        "garlic minced",
+        "chopped garlic",
+        "garlic chopped"
+      ],
+      "portions": {
+        "cup": 84478,
+        "teaspoon": 84479
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "green_pepper_chopped",
+      "fdc_id": 170427,
+      "expected_description": "Peppers, sweet, green, raw",
+      "aliases": [
+        "chopped green pepper",
+        "chopped green bell pepper",
+        "diced green pepper",
+        "chopped green peppers",
+        "green pepper chopped"
+      ],
+      "portions": {
+        "cup": 86623,
+        "tablespoon": 86625
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "red_pepper_chopped",
+      "fdc_id": 170108,
+      "expected_description": "Peppers, sweet, red, raw",
+      "aliases": [
+        "chopped red pepper",
+        "chopped red bell pepper",
+        "diced red pepper",
+        "red pepper chopped"
+      ],
+      "portions": {
+        "cup": 86062,
+        "tablespoon": 86064
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "green_pepper_sliced",
+      "fdc_id": 170427,
+      "expected_description": "Peppers, sweet, green, raw",
+      "aliases": [
+        "sliced green pepper",
+        "sliced green bell pepper"
+      ],
+      "portions": {
+        "cup": 86624
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "red_pepper_sliced",
+      "fdc_id": 170108,
+      "expected_description": "Peppers, sweet, red, raw",
+      "aliases": [
+        "sliced red pepper",
+        "sliced red bell pepper"
+      ],
+      "portions": {
+        "cup": 86063
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "zucchini_chopped",
+      "fdc_id": 169291,
+      "expected_description": "Squash, summer, zucchini, includes skin, raw",
+      "aliases": [
+        "chopped zucchini",
+        "diced zucchini",
+        "zucchini chopped",
+        "zucchini diced"
+      ],
+      "portions": {
+        "cup": 84607
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "zucchini_sliced",
+      "fdc_id": 169291,
+      "expected_description": "Squash, summer, zucchini, includes skin, raw",
+      "aliases": [
+        "sliced zucchini",
+        "zucchini sliced"
+      ],
+      "portions": {
+        "cup": 84608
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "mushroom_sliced",
+      "fdc_id": 169251,
+      "expected_description": "Mushrooms, white, raw",
+      "aliases": [
+        "sliced mushrooms",
+        "chopped mushrooms",
+        "mushroom slices",
+        "mushrooms sliced",
+        "mushrooms chopped"
+      ],
+      "portions": {
+        "cup": 84526
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "mushroom_whole",
+      "fdc_id": 169251,
+      "expected_description": "Mushrooms, white, raw",
+      "aliases": [
+        "whole mushrooms",
+        "whole white mushrooms"
+      ],
+      "portions": {
+        "cup": 84527
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "tomato_chopped",
+      "fdc_id": 170457,
+      "expected_description": "Tomatoes, red, ripe, raw, year round average",
+      "aliases": [
+        "chopped tomatoes",
+        "diced tomatoes",
+        "sliced tomatoes",
+        "tomatoes chopped",
+        "tomatoes diced",
+        "tomatoes sliced"
+      ],
+      "portions": {
+        "cup": 86682
+      },
+      "assumption": "Fresh raw tomato; canned qualifier never discarded."
+    },
+    {
+      "id": "potato_diced",
+      "fdc_id": 170026,
+      "expected_description": "Potatoes, flesh and skin, raw",
+      "aliases": [
+        "diced potatoes",
+        "diced potato",
+        "potatoes diced",
+        "potato diced"
+      ],
+      "portions": {
+        "cup": 85917
+      },
+      "assumption": "Raw potato flesh and skin; peeled qualifier never discarded."
+    },
+    {
+      "id": "spinach_raw",
+      "fdc_id": 168462,
+      "expected_description": "Spinach, raw",
+      "aliases": [
+        "spinach",
+        "raw spinach",
+        "fresh spinach",
+        "baby spinach"
+      ],
+      "portions": {
+        "cup": 83132
+      },
+      "assumption": "Raw loose spinach leaves; not cooked, frozen, packed, chopped or drained."
+    },
+    {
+      "id": "lemon_juice",
+      "fdc_id": 167747,
+      "expected_description": "Lemon juice, raw",
+      "aliases": [
+        "lemon juice",
+        "fresh lemon juice",
+        "freshly squeezed lemon juice"
+      ],
+      "portions": {
+        "cup": 81887,
+        "fluid_ounce": 81888
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "lime_juice",
+      "fdc_id": 168156,
+      "expected_description": "Lime juice, raw",
+      "aliases": [
+        "lime juice",
+        "fresh lime juice",
+        "freshly squeezed lime juice"
+      ],
+      "portions": {
+        "cup": 82572,
+        "fluid_ounce": 82573
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    },
+    {
+      "id": "salt_table",
+      "fdc_id": 173468,
+      "expected_description": "Salt, table",
+      "aliases": [
+        "salt",
+        "table salt"
+      ],
+      "portions": {
+        "cup": 92596,
+        "tablespoon": 92595,
+        "teaspoon": 92594
+      },
+      "assumption": "Bare salt defaults to table salt; kosher salt excluded."
+    },
+    {
+      "id": "pepper_ground",
+      "fdc_id": 170931,
+      "expected_description": "Spices, pepper, black",
+      "aliases": [
+        "black pepper",
+        "ground black pepper",
+        "freshly ground black pepper"
+      ],
+      "portions": {
+        "tablespoon": 87561,
+        "teaspoon": 87560
+      },
+      "assumption": "Exact listed food/form; household portions are reference estimates."
+    }
+  ]
+}

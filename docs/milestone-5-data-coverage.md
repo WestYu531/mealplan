@@ -304,3 +304,150 @@ source offers only volume/count, require documented food-specific portion mass.
 Unknown stays unknown. Re-run the same gates and publish the conversion funnel,
 source checks and rejection reasons before any catalog activation. Project-authored
 adaptations must remain labelled and separate from source-faithful standardization.
+
+
+## Alternative source feasibility: Allrecipes — 2026-12-02
+
+The CSV publisher is `Shengtao/recipe` on Hugging Face, a third-party Allrecipes
+collection, not an official Allrecipes dataset release. Pinned revision:
+`82b989fefb71215c2f1658dd94807413ddd31b16`; file `recipe.csv`, 64,087,916 bytes,
+SHA256 `46fa522b43cc29a7adfd04886464501c23fe27b234a20fee3628d02fbe6cce2f`.
+The source file remains unchanged in the ignored `data/raw/m5-data/allrecipes/` tree.
+The publisher's card/license metadata does not establish the accuracy of each
+original recipe, nutrient value or serving basis.
+
+`config/allrecipes_audit_policy.json` fixes source fingerprints, semicolon handling,
+recognized unit vocabulary and sampling. `scripts/audit_allrecipes.py` downloads
+that exact revision if missing and rejects a different hash/size. It deduplicates
+numeric Allrecipes recipe IDs (canonical URL fallback), retains duplicate-conflict
+flags, chooses the lowest raw-row hash representative, then selects 1,000 source
+keys with the smallest SHA256(seed|source_key) scores using seed 6120. This is a
+development feasibility sample, not independent evaluation or human approval.
+
+Full file: **32,722 rows, 32,719 unique source recipes**, three extra duplicate
+rows and no critical-field conflicts among duplicate keys. All rows have title,
+ingredient text, directions and positive integer servings; 32,261 have parseable
+nonnegative calories/protein/fat/carbohydrate fields. There are 8,882 raw rows in
+broad main/meat/seafood/pasta/soup category hints. Those labels do not certify
+Western style, complete lunch suitability or turkey exclusion.
+
+| Check on fixed unique-source sample | Recipes / 1,000 |
+|---|---:|
+| Food text, method text and positive servings present | 1,000 |
+| Parseable structured instruction list | 779 |
+| Four reported macro fields present and numeric | 990 |
+| At least one recognized mass/volume/count unit | 996 |
+| Every ingredient has a recognized unit | 173 |
+| Contains a volume unit | 981 |
+| Contains a vague/optional phrase | 407 |
+| Contains an alternative | 244 |
+| Every ingredient uses explicit mass only | 1 |
+| Passes explicit-mass plus current exact-full-profile gates | 0 |
+
+The 221 recipes without a structured instruction list retain their existing
+`directions` paragraph; missing step boundaries are not invented. Package masses
+are distinct from direct mass units: net/drained/edible yields are not assumed.
+Volume, counts, vague phrases and ingredient alternatives overlap; percentages
+must not be summed. Reported nutrients remain unverified, with unknown portion
+basis. Existing generic catalog aliases are review candidates, not proof of exact
+food state or a qualified nutrient mapping. No sample result is extrapolated to
+an exact usable count for all 32,719 recipes.
+
+This source preserves much richer quantity text than the current stripped Food.com
+snapshot, making it a promising extraction/standardization input. It still needs
+food-specific portion/density evidence, explicit food-form mappings and source
+review for reliable inventory grams and nutrition estimates. The audit does not
+activate any recipes or change the current 50-dish catalog.
+
+```sh
+# Existing checked catalog/data environment is required for the mapping audit.
+.venv-langgraph/bin/python scripts/audit_allrecipes.py
+PYTHONPATH=src:tests .venv-langgraph/bin/python -m unittest test_calculability_audit test_allrecipes_audit
+```
+
+Final evidence: `data/processed/m5-data/allrecipes-20261202T205407480520Z/` and
+`allrecipes-20261202T205418968368Z/`. Both report/sample/manifest sets are byte-identical.
+The sample counts were independently recomputed; source/output hashes were checked;
+11 quantity-audit tests passed; 35 saved baseline plans remain unchanged. No model
+API, live test server or source-page scraping was used. The full application suite
+was not rerun for this isolated source-audit addition.
+
+
+## Major-ingredient subtotal candidate standard — 2026-12-02
+
+The user accepts ordinary unquantified seasonings displayed as “to taste” and
+prioritizes nutrition of major ingredients. `main_ingredient_candidate_policy.json`
+and `audit_main_ingredient_candidates.py` implement a reproducible **candidate
+screen**, not an imputation/calculation/activation pipeline. The fixed ordinary
+seasoning whitelist is a heuristic. Other unclassified foods are conservatively
+quantity-required. High-impact extras (oil, sugar, butter, sauces, cheese, nuts,
+etc.) with unknown quantities remain visible omissions from a potential subtotal;
+they are never assigned zero calories or silently counted as complete-meal nutrition.
+Positive quantities in mass, volume, package or count form are allowed as inputs
+for later sourced conversion or explicitly labelled estimation. Alternatives and
+vague/optional amounts on core foods are left for review. Exact food profiles,
+edible yields, density and LLM completions are not generated by this screen.
+
+Across 32,719 distinct Allrecipes source recipes, the five previously fixed
+main/meat/seafood/pasta/soup category hints contain 8,881 unique records; excluding
+turkey from titles and ingredient lines leaves **8,558**. Of those:
+
+- **6,190** pass the new core-quantity candidate screen.
+- **5,540** of those have no detected additional high-impact quantity gap.
+- **650** have an unknown high-impact component and support, at most, a labelled
+  major-ingredient subtotal after subsequent mapping/estimation.
+- **2,366** are blocked by missing/ambiguous core-or-unclassified quantities.
+- **2** have no recognized core-or-unclassified ingredient.
+
+Category hints are not Western-style or lunch suitability certification. The role
+whitelist is not manually validated semantic annotation. Counts do not establish
+that 6,190 recipes can already be used by the planner; every output retains
+precise_calculation_ready=false and the active 50-dish catalog is unchanged.
+A total of 24,182 pass across all categories (including these 6,190), encompassing
+desserts/drinks/etc.; they must not be reported as 24,182 lunch recipes.
+
+```sh
+.venv-langgraph/bin/python scripts/audit_main_ingredient_candidates.py
+```
+
+First final report: `data/processed/m5-data/main-ingredient-candidates-20261202T211822058308Z/report.json`.
+The rule configuration, source SHA, script SHA and per-source decisions are retained.
+Two full scans give byte-identical reports/decision files. The 6,190 candidate and
+650 omission counts were independently recomputed. All 35 saved baseline plans
+remain unchanged. No model requests, imputation, nutrition calculation or activation
+were performed. The next gate is reviewed core identity and sourced/labelled weight
+estimation, with unknown nutritional contributions carried into the product display.
+
+
+## Food.com under the same subtotal quantity-role screen — 2026-12-02
+
+`audit_foodcom_main_ingredient_candidates.py` applies the same ordinary-seasoning
+whitelist, important-extra rules and core-or-unclassified quantity requirement to
+the original Food.com arrays. It never aligns unequal original arrays. It uses
+Food.com's existing exclusion-based lunch flag, not Allrecipes' five category
+labels; these populations are not directly comparable or validated lunch/cuisine
+annotations. Positive numeric quantities with unknown units remain unknown units,
+not grams, and equal array lengths remain unverified positional pairings.
+
+From 518,817 retained records: 304,693 existing lunch candidates → 296,464 without
+turkey in title/ingredients → 60,747 with equal original array lengths → **32,905**
+core-quantity-clue candidates after valid serving/method/core checks. Within these,
+30,495 have no additional detected high-impact quantity gap; 2,410 have one.
+**All 32,905 still lack a unit for at least one core ingredient.** They are source
+recovery/estimation candidates, not calculable recipes. No unit recovery, model
+completion, nutrient mapping/calculation or activation has been performed.
+
+The rejected 263,559 no-turkey lunch candidates partition into 235,717 original
+list mismatches, 19,920 missing/invalid servings or required text, 7,527 unresolved
+core quantities and 395 without a recognized core-or-unclassified ingredient.
+Core quantity and unknown high-impact counts were independently recomputed from
+the 32,905 unique-ID decision records; all output hashes verified.
+
+```sh
+.venv-langgraph/bin/python scripts/audit_foodcom_main_ingredient_candidates.py \
+  --corpus-run data/processed/corpus-v2/20261202T042149926430Z
+```
+
+Local evidence: `data/processed/m5-data/foodcom-main-candidates-20261202T212204197538Z/`.
+Current 50-dish planning data remains unchanged. The audit reports candidate counts,
+not held-out NLP accuracy or verified nutritional adequacy.

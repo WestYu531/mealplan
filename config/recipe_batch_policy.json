@@ -1,0 +1,13 @@
+{
+  "schema_version": "source-batch-candidates-1",
+  "recovery_run": "data/processed/m5-data/recipe-recovery-20261202T223205990844Z",
+  "qualified_recipe_goal": 100000,
+  "require_meal_hint": true,
+  "require_core_quantity_clues": true,
+  "block_unverified_legacy_amounts": true,
+  "blocked_reference_statuses": ["numeric_quantity_conflict", "unit_conflict", "package_size_conflict", "legacy_fraction_repair_proposed"],
+  "nutrient_basis": "source_recipe_batch_inputs",
+  "portion_strategy": "Planner-defined fraction of the source batch after mass and nutrient mapping. Never infer or overwrite an author's original serving yield.",
+  "identity_rule": "One record per previously source/exact-content-deduplicated recipe. Portion sizes, chunks or combinations do not create new recipes.",
+  "scope": "Candidate materialization only. Original yield is optional for batch composition. Core input masses and nutrient mappings still require verification before inventory/nutrition planning qualification."
+}

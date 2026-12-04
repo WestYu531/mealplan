@@ -1,5 +1,7 @@
 # MealPlan — 饮食规划与备餐 Agent
 
+**2026-12-03 数据交付：**已完成 100,000 条独立来源菜谱的标准化数据包、质量报告及全量复现验证，见 [正式数据交付说明](docs/data-delivery-current.md)。应用当前仍使用下述 50 道计算库；新十万条数据的运行时接入尚待完成。数据包、冻结标注及测试产物不随源码上传，复现者需要另行取得数据包并遵守来源数据的使用条款。
+
 CS 6120 Natural Language Processing 四人课程项目。
 
 通过对话了解用户的食材库存、饮食偏好、营养目标和时间安排，检索真实食谱，生成可修改的多日饮食与备餐计划。
@@ -32,6 +34,8 @@ python3 scripts/plot_corpus_analysis.py data/processed/corpus-v2/<timestamp>
 ```bash
 .venv-langgraph/bin/python scripts/audit_calculability.py --corpus-run data/processed/corpus-v2/20261202T042149926430Z
 ```
+
+Allrecipes 备选源已完成固定版本下载与1,000条唯一来源样本审计：32,722行、32,719道不同菜谱；样本996条能识别至少一个单位，但981条含体积单位、407条含适量/可选表达，当前精确克数与食材身份门槛下仍为0条直接通过。报告与抽样可重复生成，现有规划库不变。命令：`.venv-langgraph/bin/python scripts/audit_allrecipes.py`。详见 [Allrecipes审计](docs/milestone-5-data-coverage.md)。
 
 ## LangGraph 流程与回退
 
@@ -437,3 +441,12 @@ python scripts/chat.py --session my-test
 
 也支持“我想吃鸡肉、牛肉和一些蔬菜”：想吃的偏好与已有库存分开处理，笼统类别会自然追问，后续补天数不会丢掉前文。用户明确授权后才替其挑选具体蔬菜；库存未确认时清单列出全部所需种类供核对。格式不完整的模型回复只提示重试并保留旧状态，不显示原始解析报错。
 
+
+## Reproduce the expanded planning-data candidates
+
+See [the raw-to-candidate reproduction guide](docs/data-reproduction.md) for pinned
+source downloads, Python dependencies, a single pipeline command, checksums and
+coverage limits. Start with `python scripts/reproduce_planning_data.py preflight`;
+run `python scripts/reproduce_planning_data.py run` once inputs are verified.
+The historical 83,942 candidates and 865 fully major-input-mapped batches are
+different evidence tiers, not interchangeable qualified-recipe counts.

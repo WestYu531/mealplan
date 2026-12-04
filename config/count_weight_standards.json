@@ -1,0 +1,3681 @@
+{
+  "schema_version": "count-weight-standards-1",
+  "source_archive": "data/raw/diet-data-check/usda_sr_legacy_2018_04.zip",
+  "source_sha256": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef",
+  "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip",
+  "definition_sha256": "7c6e47e3e9dfab382c022fcd1d53f9e41a1ee8df6ce10187289887e9800994f7",
+  "default_rule": "USDA household portions; eggs default to large, sized produce to medium. These are estimated edible equivalents, not measured individual foods.",
+  "precedence": "Explicit source mass overrides defaults; a known size uses its USDA portion; otherwise record a project size multiplier.",
+  "fallback_size_multipliers": {
+    "extra_small": "0.5",
+    "small": "0.75",
+    "medium": "1",
+    "large": "1.25",
+    "extra_large": "1.5",
+    "jumbo": "1.75"
+  },
+  "dozen_multiplier": "12",
+  "half_item_multiplier": "1/2",
+  "standards": [
+    {
+      "id": "egg",
+      "label": "鸡蛋",
+      "fdc_id": 171287,
+      "aliases": [
+        "egg",
+        "eggs",
+        "whole egg",
+        "whole eggs",
+        "chicken egg",
+        "chicken eggs"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "large",
+      "sizes": {
+        "small": 88379,
+        "medium": 88378,
+        "large": 88374,
+        "extra_large": 88375,
+        "jumbo": 88376
+      },
+      "reference_description": "Egg, whole, raw, fresh",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171287/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "38",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 88379,
+          "modifier": "small",
+          "reference_amount": "1",
+          "reference_grams": "38",
+          "reference_fdc_id": 171287
+        },
+        "medium": {
+          "grams_per_count_rational": "44",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 88378,
+          "modifier": "medium",
+          "reference_amount": "1",
+          "reference_grams": "44",
+          "reference_fdc_id": 171287
+        },
+        "large": {
+          "grams_per_count_rational": "50",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 88374,
+          "modifier": "large",
+          "reference_amount": "1",
+          "reference_grams": "50",
+          "reference_fdc_id": 171287
+        },
+        "extra_large": {
+          "grams_per_count_rational": "56",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 88375,
+          "modifier": "extra large",
+          "reference_amount": "1",
+          "reference_grams": "56",
+          "reference_fdc_id": 171287
+        },
+        "jumbo": {
+          "grams_per_count_rational": "63",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 88376,
+          "modifier": "jumbo",
+          "reference_amount": "1",
+          "reference_grams": "63",
+          "reference_fdc_id": 171287
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "143",
+          "protein_g": "12.6",
+          "fat_g": "9.51",
+          "carbohydrate_g": "0.72"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "egg_white",
+      "label": "蛋白",
+      "fdc_id": 172183,
+      "aliases": [
+        "egg white",
+        "egg whites"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "large",
+      "sizes": {
+        "large": 90043
+      },
+      "reference_description": "Egg, white, raw, fresh",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/172183/nutrients",
+      "weights_by_size": {
+        "large": {
+          "grams_per_count_rational": "33",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 90043,
+          "modifier": "large",
+          "reference_amount": "1",
+          "reference_grams": "33",
+          "reference_fdc_id": 172183
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "52.0",
+          "protein_g": "10.9",
+          "fat_g": "0.17",
+          "carbohydrate_g": "0.73"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "egg_yolk",
+      "label": "蛋黄",
+      "fdc_id": 172184,
+      "aliases": [
+        "egg yolk",
+        "egg yolks"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "large",
+      "sizes": {
+        "large": 90045
+      },
+      "reference_description": "Egg, yolk, raw, fresh",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/172184/nutrients",
+      "weights_by_size": {
+        "large": {
+          "grams_per_count_rational": "17",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 90045,
+          "modifier": "large",
+          "reference_amount": "1",
+          "reference_grams": "17",
+          "reference_fdc_id": 172184
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "322",
+          "protein_g": "15.9",
+          "fat_g": "26.5",
+          "carbohydrate_g": "3.59"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "quail_egg",
+      "label": "鹌鹑蛋",
+      "fdc_id": 172191,
+      "aliases": [
+        "quail egg",
+        "quail eggs"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 90057
+      },
+      "reference_description": "Egg, quail, whole, fresh, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/172191/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "9",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 90057,
+          "modifier": "egg",
+          "reference_amount": "1",
+          "reference_grams": "9",
+          "reference_fdc_id": 172191
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "158",
+          "protein_g": "13.0",
+          "fat_g": "11.1",
+          "carbohydrate_g": "0.41"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "onion",
+      "label": "洋葱",
+      "fdc_id": 170000,
+      "aliases": [
+        "onion",
+        "onions",
+        "yellow onion",
+        "yellow onions",
+        "white onion",
+        "white onions",
+        "red onion",
+        "red onions"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85862,
+        "medium": 85860,
+        "large": 85858
+      },
+      "reference_description": "Onions, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "70",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85862,
+          "modifier": "small",
+          "reference_amount": "1",
+          "reference_grams": "70",
+          "reference_fdc_id": 170000
+        },
+        "medium": {
+          "grams_per_count_rational": "110",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85860,
+          "modifier": "medium (2-1/2\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "110",
+          "reference_fdc_id": 170000
+        },
+        "large": {
+          "grams_per_count_rational": "150",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85858,
+          "modifier": "large",
+          "reference_amount": "1",
+          "reference_grams": "150",
+          "reference_fdc_id": 170000
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "40.0",
+          "protein_g": "1.1",
+          "fat_g": "0.1",
+          "carbohydrate_g": "9.34"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "potato",
+      "label": "土豆",
+      "fdc_id": 170026,
+      "aliases": [
+        "potato",
+        "potatoes",
+        "baking potato",
+        "baking potatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85920,
+        "medium": 85919,
+        "large": 85918
+      },
+      "skin_profile": true,
+      "reference_description": "Potatoes, flesh and skin, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "170",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85920,
+          "modifier": "Potato small (1-3/4\" to 2-1/2\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "170",
+          "reference_fdc_id": 170026
+        },
+        "medium": {
+          "grams_per_count_rational": "213",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85919,
+          "modifier": "Potato medium (2-1/4\" to 3-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "213",
+          "reference_fdc_id": 170026
+        },
+        "large": {
+          "grams_per_count_rational": "369",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85918,
+          "modifier": "Potato large (3\" to 4-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "369",
+          "reference_fdc_id": 170026
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "77.0",
+          "protein_g": "2.05",
+          "fat_g": "0.09",
+          "carbohydrate_g": "17.5"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "potato_russet",
+      "label": "褐皮土豆",
+      "fdc_id": 170027,
+      "aliases": [
+        "russet potato",
+        "russet potatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85924,
+        "medium": 85923,
+        "large": 85922
+      },
+      "skin_profile": true,
+      "reference_description": "Potatoes, russet, flesh and skin, raw (Includes foods for USDA's Food Distribution Program)",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170027/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "170",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85924,
+          "modifier": "Potato small (1-3/4\" to 2-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "170",
+          "reference_fdc_id": 170027
+        },
+        "medium": {
+          "grams_per_count_rational": "213",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85923,
+          "modifier": "Potato medium (2-1/4\" to 3-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "213",
+          "reference_fdc_id": 170027
+        },
+        "large": {
+          "grams_per_count_rational": "369",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85922,
+          "modifier": "potato large (3\" to 4-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "369",
+          "reference_fdc_id": 170027
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "79.0",
+          "protein_g": "2.14",
+          "fat_g": "0.08",
+          "carbohydrate_g": "18.1"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "potato_white",
+      "label": "白土豆",
+      "fdc_id": 170028,
+      "aliases": [
+        "white potato",
+        "white potatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85928,
+        "medium": 85927,
+        "large": 85926
+      },
+      "skin_profile": true,
+      "reference_description": "Potatoes, white, flesh and skin, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170028/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "92",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85928,
+          "modifier": "small (1-3/4\" to 2-1/4\" dia.)",
+          "reference_amount": "1",
+          "reference_grams": "92",
+          "reference_fdc_id": 170028
+        },
+        "medium": {
+          "grams_per_count_rational": "213",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85927,
+          "modifier": "medium (2+-1/4\" to 3-1/4\" dia.)",
+          "reference_amount": "1",
+          "reference_grams": "213",
+          "reference_fdc_id": 170028
+        },
+        "large": {
+          "grams_per_count_rational": "369",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85926,
+          "modifier": "large (3\" to 4-1/4\" dia.)",
+          "reference_amount": "1",
+          "reference_grams": "369",
+          "reference_fdc_id": 170028
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "69.0",
+          "protein_g": "1.68",
+          "fat_g": "0.1",
+          "carbohydrate_g": "15.7"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "potato_red",
+      "label": "红皮土豆",
+      "fdc_id": 170029,
+      "aliases": [
+        "red potato",
+        "red potatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85932,
+        "medium": 85931,
+        "large": 85930
+      },
+      "skin_profile": true,
+      "reference_description": "Potatoes, red, flesh and skin, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170029/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "170",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85932,
+          "modifier": "potato small (1-3/4\" to 2-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "170",
+          "reference_fdc_id": 170029
+        },
+        "medium": {
+          "grams_per_count_rational": "213",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85931,
+          "modifier": "potato medium (2-1/4\" to 3-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "213",
+          "reference_fdc_id": 170029
+        },
+        "large": {
+          "grams_per_count_rational": "369",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85930,
+          "modifier": "potato large (3\" to 4-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "369",
+          "reference_fdc_id": 170029
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "70.0",
+          "protein_g": "1.89",
+          "fat_g": "0.14",
+          "carbohydrate_g": "15.9"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "sweet_potato",
+      "label": "红薯",
+      "fdc_id": 168482,
+      "aliases": [
+        "sweet potato",
+        "sweet potatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 83167
+      },
+      "reference_description": "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168482/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "130",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 83167,
+          "modifier": "sweetpotato, 5\" long",
+          "reference_amount": "1",
+          "reference_grams": "130",
+          "reference_fdc_id": 168482
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "86.0",
+          "protein_g": "1.57",
+          "fat_g": "0.05",
+          "carbohydrate_g": "20.1"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "tomato",
+      "label": "番茄",
+      "fdc_id": 170457,
+      "aliases": [
+        "tomato",
+        "tomatoes",
+        "red tomato",
+        "red tomatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 86689,
+        "medium": 86686,
+        "large": 86685
+      },
+      "reference_description": "Tomatoes, red, ripe, raw, year round average",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "91",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86689,
+          "modifier": "small whole (2-2/5\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "91",
+          "reference_fdc_id": 170457
+        },
+        "medium": {
+          "grams_per_count_rational": "123",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86686,
+          "modifier": "medium whole (2-3/5\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "123",
+          "reference_fdc_id": 170457
+        },
+        "large": {
+          "grams_per_count_rational": "182",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86685,
+          "modifier": "large whole (3\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "182",
+          "reference_fdc_id": 170457
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "18.0",
+          "protein_g": "0.88",
+          "fat_g": "0.2",
+          "carbohydrate_g": "3.89"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "cherry_tomato",
+      "label": "樱桃番茄",
+      "fdc_id": 170457,
+      "aliases": [
+        "cherry tomato",
+        "cherry tomatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 86684
+      },
+      "reference_description": "Tomatoes, red, ripe, raw, year round average",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "17",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86684,
+          "modifier": "cherry",
+          "reference_amount": "1",
+          "reference_grams": "17",
+          "reference_fdc_id": 170457
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "18.0",
+          "protein_g": "0.88",
+          "fat_g": "0.2",
+          "carbohydrate_g": "3.89"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "plum_tomato",
+      "label": "长形番茄",
+      "fdc_id": 170457,
+      "aliases": [
+        "plum tomato",
+        "plum tomatoes",
+        "roma tomato",
+        "roma tomatoes",
+        "italian tomato",
+        "italian tomatoes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 86688
+      },
+      "reference_description": "Tomatoes, red, ripe, raw, year round average",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "62",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86688,
+          "modifier": "plum tomato",
+          "reference_amount": "1",
+          "reference_grams": "62",
+          "reference_fdc_id": 170457
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "18.0",
+          "protein_g": "0.88",
+          "fat_g": "0.2",
+          "carbohydrate_g": "3.89"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "carrot",
+      "label": "胡萝卜",
+      "fdc_id": 170393,
+      "aliases": [
+        "carrot",
+        "carrots"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 86560,
+        "medium": 86559,
+        "large": 86558
+      },
+      "reference_description": "Carrots, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170393/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "50",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86560,
+          "modifier": "small (5-1/2\" long)",
+          "reference_amount": "1",
+          "reference_grams": "50",
+          "reference_fdc_id": 170393
+        },
+        "medium": {
+          "grams_per_count_rational": "61",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86559,
+          "modifier": "medium",
+          "reference_amount": "1",
+          "reference_grams": "61",
+          "reference_fdc_id": 170393
+        },
+        "large": {
+          "grams_per_count_rational": "72",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86558,
+          "modifier": "large (7-1/4\" to 8-/1/2\" long)",
+          "reference_amount": "1",
+          "reference_grams": "72",
+          "reference_fdc_id": 170393
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "41.0",
+          "protein_g": "0.93",
+          "fat_g": "0.24",
+          "carbohydrate_g": "9.58"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "bell_pepper",
+      "label": "甜椒",
+      "fdc_id": 170427,
+      "aliases": [
+        "bell pepper",
+        "bell peppers",
+        "green bell pepper",
+        "green bell peppers",
+        "green pepper",
+        "green peppers",
+        "sweet pepper",
+        "sweet peppers"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 86629,
+        "medium": 86627,
+        "large": 86626
+      },
+      "reference_description": "Peppers, sweet, green, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170427/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "74",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86629,
+          "modifier": "small",
+          "reference_amount": "1",
+          "reference_grams": "74",
+          "reference_fdc_id": 170427
+        },
+        "medium": {
+          "grams_per_count_rational": "119",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86627,
+          "modifier": "medium (approx 2-3/4\" long, 2-1/2\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "119",
+          "reference_fdc_id": 170427
+        },
+        "large": {
+          "grams_per_count_rational": "164",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86626,
+          "modifier": "large (2-1/4 per lb, approx 3-3/4\" long, 3\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "164",
+          "reference_fdc_id": 170427
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "20.0",
+          "protein_g": "0.86",
+          "fat_g": "0.17",
+          "carbohydrate_g": "4.64"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "red_bell_pepper",
+      "label": "红甜椒",
+      "fdc_id": 170108,
+      "aliases": [
+        "red bell pepper",
+        "red bell peppers",
+        "red pepper",
+        "red peppers"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 86067,
+        "medium": 86066,
+        "large": 86065
+      },
+      "reference_description": "Peppers, sweet, red, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170108/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "74",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86067,
+          "modifier": "small",
+          "reference_amount": "1",
+          "reference_grams": "74",
+          "reference_fdc_id": 170108
+        },
+        "medium": {
+          "grams_per_count_rational": "119",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86066,
+          "modifier": "medium (approx 2-3/4\" long, 2-1/2 dia.)",
+          "reference_amount": "1",
+          "reference_grams": "119",
+          "reference_fdc_id": 170108
+        },
+        "large": {
+          "grams_per_count_rational": "164",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86065,
+          "modifier": "large (2-1/4 per pound, approx 3-3/4\" long, 3\" dia.)",
+          "reference_amount": "1",
+          "reference_grams": "164",
+          "reference_fdc_id": 170108
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "26.0",
+          "protein_g": "0.99",
+          "fat_g": "0.3",
+          "carbohydrate_g": "6.03"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "jalapeno",
+      "label": "墨西哥辣椒",
+      "fdc_id": 168576,
+      "aliases": [
+        "jalapeno",
+        "jalapenos",
+        "jalapeno pepper",
+        "jalapeno peppers"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 83357
+      },
+      "reference_description": "Peppers, jalapeno, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168576/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "14",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 83357,
+          "modifier": "pepper",
+          "reference_amount": "1",
+          "reference_grams": "14",
+          "reference_fdc_id": 168576
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "29.0",
+          "protein_g": "0.91",
+          "fat_g": "0.37",
+          "carbohydrate_g": "6.5"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "zucchini",
+      "label": "西葫芦",
+      "fdc_id": 169291,
+      "aliases": [
+        "zucchini",
+        "zucchinis",
+        "courgette",
+        "courgettes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 84612,
+        "medium": 84610,
+        "large": 84609
+      },
+      "skin_profile": true,
+      "reference_description": "Squash, summer, zucchini, includes skin, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169291/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "118",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84612,
+          "modifier": "small",
+          "reference_amount": "1",
+          "reference_grams": "118",
+          "reference_fdc_id": 169291
+        },
+        "medium": {
+          "grams_per_count_rational": "196",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84610,
+          "modifier": "medium",
+          "reference_amount": "1",
+          "reference_grams": "196",
+          "reference_fdc_id": 169291
+        },
+        "large": {
+          "grams_per_count_rational": "323",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84609,
+          "modifier": "large",
+          "reference_amount": "1",
+          "reference_grams": "323",
+          "reference_fdc_id": 169291
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "17.0",
+          "protein_g": "1.21",
+          "fat_g": "0.32",
+          "carbohydrate_g": "3.11"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "cucumber",
+      "label": "黄瓜",
+      "fdc_id": 168409,
+      "aliases": [
+        "cucumber",
+        "cucumbers"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 83050
+      },
+      "skin_profile": true,
+      "peeled_rule": "cucumber_peeled",
+      "reference_description": "Cucumber, with peel, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168409/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "301",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 83050,
+          "modifier": "cucumber (8-1/4\")",
+          "reference_amount": "1",
+          "reference_grams": "301",
+          "reference_fdc_id": 168409
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "15.0",
+          "protein_g": "0.65",
+          "fat_g": "0.11",
+          "carbohydrate_g": "3.63"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "cucumber_peeled",
+      "label": "去皮黄瓜",
+      "fdc_id": 169225,
+      "aliases": [],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 84470,
+        "medium": 84468,
+        "large": 84467
+      },
+      "reference_description": "Cucumber, peeled, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169225/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "158",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84470,
+          "modifier": "small (6-3/8\" long)",
+          "reference_amount": "1",
+          "reference_grams": "158",
+          "reference_fdc_id": 169225
+        },
+        "medium": {
+          "grams_per_count_rational": "201",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84468,
+          "modifier": "medium",
+          "reference_amount": "1",
+          "reference_grams": "201",
+          "reference_fdc_id": 169225
+        },
+        "large": {
+          "grams_per_count_rational": "280",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84467,
+          "modifier": "large (8-1/4\" long)",
+          "reference_amount": "1",
+          "reference_grams": "280",
+          "reference_fdc_id": 169225
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "10.0",
+          "protein_g": "0.59",
+          "fat_g": "0.16",
+          "carbohydrate_g": "2.16"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "garlic",
+      "label": "蒜瓣",
+      "fdc_id": 169230,
+      "aliases": [
+        "garlic",
+        "garlic clove",
+        "garlic cloves"
+      ],
+      "measure": "clove",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 84480
+      },
+      "derived_measures": {
+        "head": {
+          "grams": "30",
+          "reason": "Project standard: one head is ten 3 g cloves."
+        }
+      },
+      "reference_description": "Garlic, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "3",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84480,
+          "modifier": "clove",
+          "reference_amount": "1",
+          "reference_grams": "3",
+          "reference_fdc_id": 169230
+        }
+      },
+      "weights_by_measure": {
+        "head": {
+          "grams_per_count_rational": "30",
+          "source_kind": "project_count_convention",
+          "reason": "Project standard: one head is ten 3 g cloves.",
+          "reference_fdc_id": 169230
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "149",
+          "protein_g": "6.36",
+          "fat_g": "0.5",
+          "carbohydrate_g": "33.1"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "celery",
+      "label": "芹菜茎",
+      "fdc_id": 169988,
+      "aliases": [
+        "celery",
+        "celery stalk",
+        "celery stalks"
+      ],
+      "measure": "stalk",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85829,
+        "medium": 85828,
+        "large": 85827
+      },
+      "reference_description": "Celery, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169988/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "17",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85829,
+          "modifier": "stalk, small (5\" long)",
+          "reference_amount": "1",
+          "reference_grams": "17",
+          "reference_fdc_id": 169988
+        },
+        "medium": {
+          "grams_per_count_rational": "40",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85828,
+          "modifier": "stalk, medium (7-1/2\" - 8\" long)",
+          "reference_amount": "1",
+          "reference_grams": "40",
+          "reference_fdc_id": 169988
+        },
+        "large": {
+          "grams_per_count_rational": "64",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85827,
+          "modifier": "stalk, large (11\"-12\" long)",
+          "reference_amount": "1",
+          "reference_grams": "64",
+          "reference_fdc_id": 169988
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "14.0",
+          "protein_g": "0.69",
+          "fat_g": "0.17",
+          "carbohydrate_g": "2.97"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "scallion",
+      "label": "小葱",
+      "fdc_id": 170005,
+      "aliases": [
+        "scallion",
+        "scallions",
+        "green onion",
+        "green onions",
+        "spring onion",
+        "spring onions"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85882,
+        "medium": 85881,
+        "large": 85880
+      },
+      "compatible_measures": [
+        "stalk"
+      ],
+      "derived_measures": {
+        "bunch": {
+          "grams": "90",
+          "reason": "Project standard: one bunch is six medium 15 g scallions."
+        }
+      },
+      "reference_description": "Onions, spring or scallions (includes tops and bulb), raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "5",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85882,
+          "modifier": "small (3\" long)",
+          "reference_amount": "1",
+          "reference_grams": "5",
+          "reference_fdc_id": 170005
+        },
+        "medium": {
+          "grams_per_count_rational": "15",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85881,
+          "modifier": "medium (4-1/8\" long)",
+          "reference_amount": "1",
+          "reference_grams": "15",
+          "reference_fdc_id": 170005
+        },
+        "large": {
+          "grams_per_count_rational": "25",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85880,
+          "modifier": "large",
+          "reference_amount": "1",
+          "reference_grams": "25",
+          "reference_fdc_id": 170005
+        }
+      },
+      "weights_by_measure": {
+        "bunch": {
+          "grams_per_count_rational": "90",
+          "source_kind": "project_count_convention",
+          "reason": "Project standard: one bunch is six medium 15 g scallions.",
+          "reference_fdc_id": 170005
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "32.0",
+          "protein_g": "1.83",
+          "fat_g": "0.19",
+          "carbohydrate_g": "7.34"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "broccoli",
+      "label": "西兰花",
+      "fdc_id": 170379,
+      "aliases": [
+        "broccoli"
+      ],
+      "measure": "bunch",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 86529
+      },
+      "implicit_measure": "head",
+      "measure_portions": {
+        "stalk": 86531,
+        "spear": 86530
+      },
+      "derived_measures": {
+        "head": {
+          "grams": "304",
+          "reason": "Project standard: one head is half of a USDA 608 g bunch."
+        }
+      },
+      "reference_description": "Broccoli, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170379/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "608",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86529,
+          "modifier": "bunch",
+          "reference_amount": "1",
+          "reference_grams": "608",
+          "reference_fdc_id": 170379
+        }
+      },
+      "weights_by_measure": {
+        "stalk": {
+          "grams_per_count_rational": "151",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86531,
+          "modifier": "stalk",
+          "reference_amount": "1",
+          "reference_grams": "151",
+          "reference_fdc_id": 170379
+        },
+        "spear": {
+          "grams_per_count_rational": "31",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86530,
+          "modifier": "spear (about 5\" long)",
+          "reference_amount": "1",
+          "reference_grams": "31",
+          "reference_fdc_id": 170379
+        },
+        "head": {
+          "grams_per_count_rational": "304",
+          "source_kind": "project_count_convention",
+          "reason": "Project standard: one head is half of a USDA 608 g bunch.",
+          "reference_fdc_id": 170379
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "34.0",
+          "protein_g": "2.82",
+          "fat_g": "0.37",
+          "carbohydrate_g": "6.64"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "cauliflower",
+      "label": "花菜",
+      "fdc_id": 169986,
+      "aliases": [
+        "cauliflower",
+        "cauliflowers"
+      ],
+      "measure": "head",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85822,
+        "medium": 85821,
+        "large": 85820
+      },
+      "reference_description": "Cauliflower, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "265",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85822,
+          "modifier": "head small (4\" dia.)",
+          "reference_amount": "1",
+          "reference_grams": "265",
+          "reference_fdc_id": 169986
+        },
+        "medium": {
+          "grams_per_count_rational": "588",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85821,
+          "modifier": "head medium (5-6\" dia.)",
+          "reference_amount": "1",
+          "reference_grams": "588",
+          "reference_fdc_id": 169986
+        },
+        "large": {
+          "grams_per_count_rational": "840",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85820,
+          "modifier": "head large (6-7\" dia.)",
+          "reference_amount": "1",
+          "reference_grams": "840",
+          "reference_fdc_id": 169986
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "25.0",
+          "protein_g": "1.92",
+          "fat_g": "0.28",
+          "carbohydrate_g": "4.97"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "cabbage",
+      "label": "卷心菜",
+      "fdc_id": 169975,
+      "aliases": [
+        "cabbage",
+        "cabbages",
+        "green cabbage"
+      ],
+      "measure": "head",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 85797,
+        "medium": 85795,
+        "large": 85793
+      },
+      "measure_portions": {
+        "leaf": 85796
+      },
+      "reference_description": "Cabbage, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169975/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "714",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85797,
+          "modifier": "head, small (about 4-1/2\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "714",
+          "reference_fdc_id": 169975
+        },
+        "medium": {
+          "grams_per_count_rational": "908",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85795,
+          "modifier": "head, medium (about 5-3/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "908",
+          "reference_fdc_id": 169975
+        },
+        "large": {
+          "grams_per_count_rational": "1248",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85793,
+          "modifier": "head, large (about 7\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "1248",
+          "reference_fdc_id": 169975
+        }
+      },
+      "weights_by_measure": {
+        "leaf": {
+          "grams_per_count_rational": "23",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85796,
+          "modifier": "leaf, medium",
+          "reference_amount": "1",
+          "reference_grams": "23",
+          "reference_fdc_id": 169975
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "25.0",
+          "protein_g": "1.28",
+          "fat_g": "0.1",
+          "carbohydrate_g": "5.8"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "romaine",
+      "label": "罗马生菜",
+      "fdc_id": 169247,
+      "aliases": [
+        "romaine",
+        "romaine lettuce",
+        "cos lettuce"
+      ],
+      "measure": "head",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 84509
+      },
+      "measure_portions": {
+        "leaf": 84508
+      },
+      "reference_description": "Lettuce, cos or romaine, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169247/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "626",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84509,
+          "modifier": "head",
+          "reference_amount": "1",
+          "reference_grams": "626",
+          "reference_fdc_id": 169247
+        }
+      },
+      "weights_by_measure": {
+        "leaf": {
+          "grams_per_count_rational": "28",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84508,
+          "modifier": "leaf outer",
+          "reference_amount": "1",
+          "reference_grams": "28",
+          "reference_fdc_id": 169247
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "17.0",
+          "protein_g": "1.23",
+          "fat_g": "0.3",
+          "carbohydrate_g": "3.29"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "spinach",
+      "label": "菠菜",
+      "fdc_id": 168462,
+      "aliases": [
+        "spinach"
+      ],
+      "measure": "bunch",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 83133
+      },
+      "measure_portions": {
+        "leaf": 83134
+      },
+      "reference_description": "Spinach, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "340",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 83133,
+          "modifier": "bunch",
+          "reference_amount": "1",
+          "reference_grams": "340",
+          "reference_fdc_id": 168462
+        }
+      },
+      "weights_by_measure": {
+        "leaf": {
+          "grams_per_count_rational": "10",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 83134,
+          "modifier": "leaf",
+          "reference_amount": "1",
+          "reference_grams": "10",
+          "reference_fdc_id": 168462
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "23.0",
+          "protein_g": "2.86",
+          "fat_g": "0.39",
+          "carbohydrate_g": "3.63"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "asparagus",
+      "label": "芦笋",
+      "fdc_id": 168389,
+      "aliases": [
+        "asparagus"
+      ],
+      "measure": "spear",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 83013,
+        "medium": 83014,
+        "large": 83015,
+        "extra_large": 83016
+      },
+      "reference_description": "Asparagus, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168389/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "12",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 83013,
+          "modifier": "spear, small (5\" long or less)",
+          "reference_amount": "1",
+          "reference_grams": "12",
+          "reference_fdc_id": 168389
+        },
+        "medium": {
+          "grams_per_count_rational": "16",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 83014,
+          "modifier": "spear, medium (5-1/4\" to 7\" long)",
+          "reference_amount": "1",
+          "reference_grams": "16",
+          "reference_fdc_id": 168389
+        },
+        "large": {
+          "grams_per_count_rational": "20",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 83015,
+          "modifier": "spear, large (7-1/4\" to 8-1/2\")",
+          "reference_amount": "1",
+          "reference_grams": "20",
+          "reference_fdc_id": 168389
+        },
+        "extra_large": {
+          "grams_per_count_rational": "24",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 83016,
+          "modifier": "spear, extra large (8-3/4\" to 10\" long)",
+          "reference_amount": "1",
+          "reference_grams": "24",
+          "reference_fdc_id": 168389
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "20.0",
+          "protein_g": "2.2",
+          "fat_g": "0.12",
+          "carbohydrate_g": "3.88"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "mushroom",
+      "label": "白蘑菇",
+      "fdc_id": 169251,
+      "aliases": [
+        "mushroom",
+        "mushrooms",
+        "white mushroom",
+        "white mushrooms",
+        "button mushroom",
+        "button mushrooms"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 84531,
+        "medium": 84529,
+        "large": 84528
+      },
+      "reference_description": "Mushrooms, white, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "10",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84531,
+          "modifier": "small",
+          "reference_amount": "1",
+          "reference_grams": "10",
+          "reference_fdc_id": 169251
+        },
+        "medium": {
+          "grams_per_count_rational": "18",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84529,
+          "modifier": "medium",
+          "reference_amount": "1",
+          "reference_grams": "18",
+          "reference_fdc_id": 169251
+        },
+        "large": {
+          "grams_per_count_rational": "23",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84528,
+          "modifier": "large",
+          "reference_amount": "1",
+          "reference_grams": "23",
+          "reference_fdc_id": 169251
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "22.0",
+          "protein_g": "3.09",
+          "fat_g": "0.34",
+          "carbohydrate_g": "3.26"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "parsley",
+      "label": "欧芹",
+      "fdc_id": 170416,
+      "aliases": [
+        "parsley",
+        "flat leaf parsley",
+        "italian parsley"
+      ],
+      "measure": "sprig",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 86609
+      },
+      "derived_measures": {
+        "bunch": {
+          "grams": "30",
+          "reason": "Project fixed standard: one fresh edible parsley bunch is 30 g."
+        }
+      },
+      "reference_description": "Parsley, fresh",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170416/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "1",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 86609,
+          "modifier": "sprigs",
+          "reference_amount": "10",
+          "reference_grams": "10",
+          "reference_fdc_id": 170416
+        }
+      },
+      "weights_by_measure": {
+        "bunch": {
+          "grams_per_count_rational": "30",
+          "source_kind": "project_count_convention",
+          "reason": "Project fixed standard: one fresh edible parsley bunch is 30 g.",
+          "reference_fdc_id": 170416
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "36.0",
+          "protein_g": "2.97",
+          "fat_g": "0.79",
+          "carbohydrate_g": "6.33"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "cilantro",
+      "label": "香菜",
+      "fdc_id": 169997,
+      "aliases": [
+        "cilantro",
+        "coriander leaves",
+        "fresh coriander"
+      ],
+      "measure": "sprig",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 85845
+      },
+      "derived_measures": {
+        "bunch": {
+          "grams": "30",
+          "reason": "Project fixed standard: one fresh edible cilantro bunch is 30 g."
+        }
+      },
+      "reference_description": "Coriander (cilantro) leaves, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169997/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "20/9",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 85845,
+          "modifier": "sprigs",
+          "reference_amount": "9",
+          "reference_grams": "20",
+          "reference_fdc_id": 169997
+        }
+      },
+      "weights_by_measure": {
+        "bunch": {
+          "grams_per_count_rational": "30",
+          "source_kind": "project_count_convention",
+          "reason": "Project fixed standard: one fresh edible cilantro bunch is 30 g.",
+          "reference_fdc_id": 169997
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "23.0",
+          "protein_g": "2.13",
+          "fat_g": "0.52",
+          "carbohydrate_g": "3.67"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "lemon",
+      "label": "柠檬",
+      "fdc_id": 167746,
+      "aliases": [
+        "lemon",
+        "lemons"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 81883
+      },
+      "juice_rule": "lemon_juice",
+      "reference_description": "Lemons, raw, without peel",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/167746/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "58",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 81883,
+          "modifier": "fruit (2-1/8\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "58",
+          "reference_fdc_id": 167746
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "29.0",
+          "protein_g": "1.1",
+          "fat_g": "0.3",
+          "carbohydrate_g": "9.32"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "lemon_juice",
+      "label": "一个柠檬的汁",
+      "fdc_id": 167747,
+      "aliases": [],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 81889
+      },
+      "reference_description": "Lemon juice, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "48",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 81889,
+          "modifier": "lemon yields",
+          "reference_amount": "1",
+          "reference_grams": "48",
+          "reference_fdc_id": 167747
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "22.0",
+          "protein_g": "0.35",
+          "fat_g": "0.24",
+          "carbohydrate_g": "6.9"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "lime",
+      "label": "青柠",
+      "fdc_id": 168155,
+      "aliases": [
+        "lime",
+        "limes"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 82570
+      },
+      "juice_rule": "lime_juice",
+      "reference_description": "Limes, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "67",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 82570,
+          "modifier": "fruit (2\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "67",
+          "reference_fdc_id": 168155
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "30.0",
+          "protein_g": "0.7",
+          "fat_g": "0.2",
+          "carbohydrate_g": "10.5"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "lime_juice",
+      "label": "一个青柠的汁",
+      "fdc_id": 168156,
+      "aliases": [],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 82574
+      },
+      "reference_description": "Lime juice, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168156/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "44",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 82574,
+          "modifier": "lime yields",
+          "reference_amount": "1",
+          "reference_grams": "44",
+          "reference_fdc_id": 168156
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "25.0",
+          "protein_g": "0.42",
+          "fat_g": "0.07",
+          "carbohydrate_g": "8.42"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "avocado",
+      "label": "牛油果",
+      "fdc_id": 171705,
+      "aliases": [
+        "avocado",
+        "avocados"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 89226
+      },
+      "reference_description": "Avocados, raw, all commercial varieties",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171705/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "201",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 89226,
+          "modifier": "avocado, NS as to Florida or California",
+          "reference_amount": "1",
+          "reference_grams": "201",
+          "reference_fdc_id": 171705
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "160",
+          "protein_g": "2.0",
+          "fat_g": "14.7",
+          "carbohydrate_g": "8.53"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "banana",
+      "label": "香蕉",
+      "fdc_id": 173944,
+      "aliases": [
+        "banana",
+        "bananas"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "extra_small": 93513,
+        "small": 93514,
+        "medium": 93515,
+        "large": 93516,
+        "extra_large": 93517
+      },
+      "reference_description": "Bananas, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/173944/nutrients",
+      "weights_by_size": {
+        "extra_small": {
+          "grams_per_count_rational": "81",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 93513,
+          "modifier": "extra small (less than 6\" long)",
+          "reference_amount": "1",
+          "reference_grams": "81",
+          "reference_fdc_id": 173944
+        },
+        "small": {
+          "grams_per_count_rational": "101",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 93514,
+          "modifier": "small (6\" to 6-7/8\" long)",
+          "reference_amount": "1",
+          "reference_grams": "101",
+          "reference_fdc_id": 173944
+        },
+        "medium": {
+          "grams_per_count_rational": "118",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 93515,
+          "modifier": "medium (7\" to 7-7/8\" long)",
+          "reference_amount": "1",
+          "reference_grams": "118",
+          "reference_fdc_id": 173944
+        },
+        "large": {
+          "grams_per_count_rational": "136",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 93516,
+          "modifier": "large (8\" to 8-7/8\" long)",
+          "reference_amount": "1",
+          "reference_grams": "136",
+          "reference_fdc_id": 173944
+        },
+        "extra_large": {
+          "grams_per_count_rational": "152",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 93517,
+          "modifier": "extra large (9\" or longer)",
+          "reference_amount": "1",
+          "reference_grams": "152",
+          "reference_fdc_id": 173944
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "89.0",
+          "protein_g": "1.09",
+          "fat_g": "0.33",
+          "carbohydrate_g": "22.8"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "apple",
+      "label": "苹果",
+      "fdc_id": 171688,
+      "aliases": [
+        "apple",
+        "apples"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "extra_small": 89195,
+        "small": 89194,
+        "medium": 89193,
+        "large": 89192
+      },
+      "skin_profile": true,
+      "peeled_rule": "apple_peeled",
+      "reference_description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171688/nutrients",
+      "weights_by_size": {
+        "extra_small": {
+          "grams_per_count_rational": "101",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 89195,
+          "modifier": "extra small (2-1/2\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "101",
+          "reference_fdc_id": 171688
+        },
+        "small": {
+          "grams_per_count_rational": "149",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 89194,
+          "modifier": "small (2-3/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "149",
+          "reference_fdc_id": 171688
+        },
+        "medium": {
+          "grams_per_count_rational": "182",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 89193,
+          "modifier": "medium (3\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "182",
+          "reference_fdc_id": 171688
+        },
+        "large": {
+          "grams_per_count_rational": "223",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 89192,
+          "modifier": "large (3-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "223",
+          "reference_fdc_id": 171688
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "52.0",
+          "protein_g": "0.26",
+          "fat_g": "0.17",
+          "carbohydrate_g": "13.8"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "apple_peeled",
+      "label": "去皮苹果",
+      "fdc_id": 171689,
+      "aliases": [],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 89200,
+        "medium": 89199,
+        "large": 89198
+      },
+      "reference_description": "Apples, raw, without skin",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171689/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "132",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 89200,
+          "modifier": "small (2-3/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "132",
+          "reference_fdc_id": 171689
+        },
+        "medium": {
+          "grams_per_count_rational": "161",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 89199,
+          "modifier": "medium (3\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "161",
+          "reference_fdc_id": 171689
+        },
+        "large": {
+          "grams_per_count_rational": "216",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 89198,
+          "modifier": "large (3-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "216",
+          "reference_fdc_id": 171689
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "48.0",
+          "protein_g": "0.27",
+          "fat_g": "0.13",
+          "carbohydrate_g": "12.8"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "orange",
+      "label": "橙子",
+      "fdc_id": 169097,
+      "aliases": [
+        "orange",
+        "oranges"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 84229,
+        "medium": 84230,
+        "large": 84228
+      },
+      "reference_description": "Oranges, raw, all commercial varieties",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169097/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "96",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84229,
+          "modifier": "small (2-3/8\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "96",
+          "reference_fdc_id": 169097
+        },
+        "medium": {
+          "grams_per_count_rational": "131",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84230,
+          "modifier": "fruit (2-5/8\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "131",
+          "reference_fdc_id": 169097
+        },
+        "large": {
+          "grams_per_count_rational": "184",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84228,
+          "modifier": "large (3-1/16\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "184",
+          "reference_fdc_id": 169097
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "47.0",
+          "protein_g": "0.94",
+          "fat_g": "0.12",
+          "carbohydrate_g": "11.8"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "pear",
+      "label": "梨",
+      "fdc_id": 169118,
+      "aliases": [
+        "pear",
+        "pears"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 84274,
+        "medium": 84275,
+        "large": 84276
+      },
+      "reference_description": "Pears, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169118/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "148",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84274,
+          "modifier": "small",
+          "reference_amount": "1",
+          "reference_grams": "148",
+          "reference_fdc_id": 169118
+        },
+        "medium": {
+          "grams_per_count_rational": "178",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84275,
+          "modifier": "medium",
+          "reference_amount": "1",
+          "reference_grams": "178",
+          "reference_fdc_id": 169118
+        },
+        "large": {
+          "grams_per_count_rational": "230",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 84276,
+          "modifier": "large",
+          "reference_amount": "1",
+          "reference_grams": "230",
+          "reference_fdc_id": 169118
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "57.0",
+          "protein_g": "0.36",
+          "fat_g": "0.14",
+          "carbohydrate_g": "15.2"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "strawberry",
+      "label": "草莓",
+      "fdc_id": 167762,
+      "aliases": [
+        "strawberry",
+        "strawberries"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "medium",
+      "sizes": {
+        "small": 81927,
+        "medium": 81925,
+        "large": 81924,
+        "extra_large": 81923
+      },
+      "reference_description": "Strawberries, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/167762/nutrients",
+      "weights_by_size": {
+        "small": {
+          "grams_per_count_rational": "7",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 81927,
+          "modifier": "small (1\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "7",
+          "reference_fdc_id": 167762
+        },
+        "medium": {
+          "grams_per_count_rational": "12",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 81925,
+          "modifier": "medium (1-1/4\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "12",
+          "reference_fdc_id": 167762
+        },
+        "large": {
+          "grams_per_count_rational": "18",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 81924,
+          "modifier": "large (1-3/8\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "18",
+          "reference_fdc_id": 167762
+        },
+        "extra_large": {
+          "grams_per_count_rational": "27",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 81923,
+          "modifier": "extra large (1-5/8\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "27",
+          "reference_fdc_id": 167762
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "32.0",
+          "protein_g": "0.67",
+          "fat_g": "0.3",
+          "carbohydrate_g": "7.68"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "kiwi",
+      "label": "猕猴桃",
+      "fdc_id": 168153,
+      "aliases": [
+        "kiwi",
+        "kiwis",
+        "kiwifruit"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 82567
+      },
+      "reference_description": "Kiwifruit, green, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168153/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "69",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 82567,
+          "modifier": "fruit (2\" dia)",
+          "reference_amount": "1",
+          "reference_grams": "69",
+          "reference_fdc_id": 168153
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "61.0",
+          "protein_g": "1.14",
+          "fat_g": "0.52",
+          "carbohydrate_g": "14.7"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "chicken_breast",
+      "label": "生去皮去骨鸡胸肉",
+      "fdc_id": 171077,
+      "aliases": [
+        "chicken breast",
+        "chicken breasts",
+        "chicken breast fillet",
+        "chicken breast fillets"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 87920
+      },
+      "assumed_form": "raw boneless skinless edible breast piece",
+      "reference_description": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "272",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 87920,
+          "modifier": "piece",
+          "reference_amount": "1",
+          "reference_grams": "272",
+          "reference_fdc_id": 171077
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "120",
+          "protein_g": "22.5",
+          "fat_g": "2.62",
+          "carbohydrate_g": "0.0"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "chicken_thigh",
+      "label": "生去皮鸡腿上腿肉",
+      "fdc_id": 173627,
+      "aliases": [
+        "chicken thigh",
+        "chicken thighs"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 92977
+      },
+      "assumed_form": "raw skinless edible thigh meat",
+      "reference_description": "Chicken, broilers or fryers, dark meat, thigh, meat only, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/173627/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "149",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 92977,
+          "modifier": "thigh without skin",
+          "reference_amount": "1",
+          "reference_grams": "149",
+          "reference_fdc_id": 173627
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "121",
+          "protein_g": "19.7",
+          "fat_g": "4.12",
+          "carbohydrate_g": "0.0"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "chicken_drumstick",
+      "label": "生去皮鸡小腿肉",
+      "fdc_id": 173614,
+      "aliases": [
+        "chicken drumstick",
+        "chicken drumsticks"
+      ],
+      "measure": "item",
+      "implicit": true,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 92943
+      },
+      "assumed_form": "raw skinless edible drumstick meat",
+      "reference_description": "Chicken, broilers or fryers, dark meat, drumstick, meat only, raw",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/173614/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "122",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 92943,
+          "modifier": "drumstick without skin",
+          "reference_amount": "1",
+          "reference_grams": "122",
+          "reference_fdc_id": 173614
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "116",
+          "protein_g": "19.4",
+          "fat_g": "3.71",
+          "carbohydrate_g": "0.0"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "bacon",
+      "label": "生培根片",
+      "fdc_id": 168277,
+      "aliases": [
+        "bacon",
+        "bacon slice",
+        "bacon slices"
+      ],
+      "measure": "slice",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 82801
+      },
+      "reference_description": "Pork, cured, bacon, unprepared",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "28",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 82801,
+          "modifier": "slice raw",
+          "reference_amount": "1",
+          "reference_grams": "28",
+          "reference_fdc_id": 168277
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "393",
+          "protein_g": "13.7",
+          "fat_g": "37.1",
+          "carbohydrate_g": "0.0"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "cheddar",
+      "label": "切达奶酪片",
+      "fdc_id": 173414,
+      "aliases": [
+        "cheddar cheese",
+        "cheddar"
+      ],
+      "measure": "slice",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 92472
+      },
+      "reference_description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/173414/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "28",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 92472,
+          "modifier": "slice (1 oz)",
+          "reference_amount": "1",
+          "reference_grams": "28",
+          "reference_fdc_id": 173414
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "403",
+          "protein_g": "22.9",
+          "fat_g": "33.3",
+          "carbohydrate_g": "3.37"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "swiss_cheese",
+      "label": "瑞士奶酪片",
+      "fdc_id": 171251,
+      "aliases": [
+        "swiss cheese"
+      ],
+      "measure": "slice",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 88276
+      },
+      "reference_description": "Cheese, swiss",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171251/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "28",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 88276,
+          "modifier": "slice (1 oz)",
+          "reference_amount": "1",
+          "reference_grams": "28",
+          "reference_fdc_id": 171251
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "393",
+          "protein_g": "27.0",
+          "fat_g": "31.0",
+          "carbohydrate_g": "1.44"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "white_bread",
+      "label": "白面包片",
+      "fdc_id": 174924,
+      "aliases": [
+        "white bread",
+        "bread"
+      ],
+      "measure": "slice",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 95169,
+        "large": 95173,
+        "thin": 95176
+      },
+      "reference_description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/174924/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "29",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 95169,
+          "modifier": "slice",
+          "reference_amount": "1",
+          "reference_grams": "29",
+          "reference_fdc_id": 174924
+        },
+        "large": {
+          "grams_per_count_rational": "30",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 95173,
+          "modifier": "slice, large",
+          "reference_amount": "1",
+          "reference_grams": "30",
+          "reference_fdc_id": 174924
+        },
+        "thin": {
+          "grams_per_count_rational": "20",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 95176,
+          "modifier": "slice, thin",
+          "reference_amount": "1",
+          "reference_grams": "20",
+          "reference_fdc_id": 174924
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "266",
+          "protein_g": "8.85",
+          "fat_g": "3.33",
+          "carbohydrate_g": "49.4"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    },
+    {
+      "id": "whole_wheat_bread",
+      "label": "全麦面包片",
+      "fdc_id": 172688,
+      "aliases": [
+        "whole wheat bread",
+        "whole-wheat bread",
+        "wholemeal bread"
+      ],
+      "measure": "slice",
+      "implicit": false,
+      "default_size": "standard",
+      "sizes": {
+        "standard": 91108
+      },
+      "reference_description": "Bread, whole-wheat, commercially prepared",
+      "reference_url": "https://fdc.nal.usda.gov/food-details/172688/nutrients",
+      "weights_by_size": {
+        "standard": {
+          "grams_per_count_rational": "32",
+          "source_kind": "USDA_food_portion",
+          "portion_id": 91108,
+          "modifier": "slice",
+          "reference_amount": "1",
+          "reference_grams": "32",
+          "reference_fdc_id": 172688
+        }
+      },
+      "weights_by_measure": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "252",
+          "protein_g": "12.4",
+          "fat_g": "3.5",
+          "carbohydrate_g": "42.7"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      }
+    }
+  ],
+  "catalog_sha256": "e4b11e1cd06604e2c156f0638379a57a8dd49f116887dbfdc12906f29c970392"
+}

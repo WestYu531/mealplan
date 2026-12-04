@@ -1,0 +1,1932 @@
+{
+  "schema_version": "volume-nutrition-standards-1",
+  "source_archive": "data/raw/diet-data-check/usda_sr_legacy_2018_04.zip",
+  "source_sha256": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef",
+  "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip",
+  "food_count_expected": 7793,
+  "volume_ml": {
+    "cup": "240",
+    "tablespoon": "15",
+    "teaspoon": "5",
+    "fluid_ounce": "30",
+    "pint": "480",
+    "quart": "960",
+    "gallon": "3840",
+    "milliliter": "1",
+    "liter": "1000"
+  },
+  "volume_policy": "Project nutrition household convention, 240 ml/cup and 15 ml/tablespoon, not a claim of exact US customary SI conversion. Prefer same-unit USDA portions, otherwise scale within the same food/form. Direct USDA measures can differ slightly through source rounding.",
+  "input_dataset": "data/processed/m5-data/nutrition-expanded-20261203T035932443554Z/source-recipe-batches-nutrition-expanded.jsonl.gz",
+  "expected_before_complete": 3118,
+  "rules": [
+    {
+      "id": "tomato_soup_default_condensed",
+      "fdc_id": 172882,
+      "expected_description": "Soup, tomato, canned, condensed",
+      "aliases": [
+        "tomato soup",
+        "condensed tomato soup",
+        "tomato soup undiluted",
+        "canned tomato soup",
+        "canned condensed tomato soup"
+      ],
+      "portions": {},
+      "assumption": "Bare tomato soup defaults to canned condensed soup. Bare can uses the USDA 294 g can reference, not an observed package size. Ready-to-serve/diluted variants are excluded.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "portion_id": 91629,
+        "reference_fdc_id": null
+      },
+      "resolved_portions": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "66.0",
+          "protein_g": "1.46",
+          "fat_g": "0.44",
+          "carbohydrate_g": "15.2"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/172882/nutrients",
+      "resolved_count_default": {
+        "reference_fdc_id": 172882,
+        "reference_food_description": "Soup, tomato, canned, condensed",
+        "portion_id": 91629,
+        "modifier": "can",
+        "reference_amount": "1",
+        "reference_grams": "294",
+        "grams_per_unit_rational": "294",
+        "unit": "can",
+        "source_kind": "USDA_food_portion_default"
+      }
+    },
+    {
+      "id": "cream_mushroom_can",
+      "fdc_id": 171155,
+      "expected_description": "Soup, cream of mushroom, canned, condensed",
+      "aliases": [
+        "cream of mushroom soup",
+        "condensed cream of mushroom soup",
+        "cream of mushroom soup undiluted",
+        "canned condensed cream of mushroom soup"
+      ],
+      "portions": {
+        "cup": 88082
+      },
+      "assumption": "Bare cream of mushroom soup defaults to undiluted condensed soup. Unspecified can uses a PROJECT 305 g condensed-soup package convention borrowed from a USDA cream-of-chicken can; this is not a USDA mushroom-can portion.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "grams_rational": "305",
+        "reason": "Project condensed-soup can size, anchored to USDA cream-of-chicken 305 g can; source recipe can size is unknown.",
+        "reference_portion_id": 88065,
+        "reference_fdc_id": 171146
+      },
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 171155,
+          "reference_food_description": "Soup, cream of mushroom, canned, condensed",
+          "portion_id": 88082,
+          "modifier": "cup",
+          "reference_amount": "1/2",
+          "reference_grams": "126",
+          "grams_per_unit_rational": "252"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "79.0",
+          "protein_g": "1.35",
+          "fat_g": "5.3",
+          "carbohydrate_g": "6.8"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171155/nutrients",
+      "resolved_count_default": {
+        "unit": "can",
+        "grams_per_unit_rational": "305",
+        "source_kind": "project_food_package_convention",
+        "reason": "Project condensed-soup can size, anchored to USDA cream-of-chicken 305 g can; source recipe can size is unknown.",
+        "supporting_reference": {
+          "reference_fdc_id": 171146,
+          "reference_food_description": "Soup, cream of chicken, canned, condensed",
+          "portion_id": 88065,
+          "modifier": "can (10.75 oz)",
+          "reference_amount": "1",
+          "reference_grams": "305",
+          "grams_per_unit_rational": "305"
+        }
+      }
+    },
+    {
+      "id": "campbells_cream_mushroom",
+      "fdc_id": 172901,
+      "expected_description": "CAMPBELL'S, Cream of Mushroom Soup, condensed",
+      "aliases": [
+        "campbell's cream of mushroom soup",
+        "campbells cream of mushroom soup",
+        "campbell's condensed cream of mushroom soup"
+      ],
+      "portions": {
+        "cup": 91657
+      },
+      "assumption": "Named Campbell cream-of-mushroom reference; unspecified can still uses the separately labeled PROJECT 305 g condensed-soup convention.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "grams_rational": "305",
+        "reason": "Project condensed-soup package convention; source actual can size is not known.",
+        "reference_portion_id": 88065,
+        "reference_fdc_id": 171146
+      },
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 172901,
+          "reference_food_description": "CAMPBELL'S, Cream of Mushroom Soup, condensed",
+          "portion_id": 91657,
+          "modifier": "cup condensed",
+          "reference_amount": "1/2",
+          "reference_grams": "129",
+          "grams_per_unit_rational": "258"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "81.0",
+          "protein_g": "1.29",
+          "fat_g": "5.5",
+          "carbohydrate_g": "6.59"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/172901/nutrients",
+      "resolved_count_default": {
+        "unit": "can",
+        "grams_per_unit_rational": "305",
+        "source_kind": "project_food_package_convention",
+        "reason": "Project condensed-soup package convention; source actual can size is not known.",
+        "supporting_reference": {
+          "reference_fdc_id": 171146,
+          "reference_food_description": "Soup, cream of chicken, canned, condensed",
+          "portion_id": 88065,
+          "modifier": "can (10.75 oz)",
+          "reference_amount": "1",
+          "reference_grams": "305",
+          "grams_per_unit_rational": "305"
+        }
+      }
+    },
+    {
+      "id": "cream_chicken_can",
+      "fdc_id": 171146,
+      "expected_description": "Soup, cream of chicken, canned, condensed",
+      "aliases": [
+        "cream of chicken soup",
+        "condensed cream of chicken soup",
+        "cream of chicken soup undiluted",
+        "canned condensed cream of chicken soup"
+      ],
+      "portions": {
+        "cup": 88064
+      },
+      "assumption": "Unspecified can defaults to the USDA 305 g condensed cream-of-chicken can; not measured source content.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "portion_id": 88065,
+        "reference_fdc_id": null
+      },
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 171146,
+          "reference_food_description": "Soup, cream of chicken, canned, condensed",
+          "portion_id": 88064,
+          "modifier": "cup (4 fl oz)",
+          "reference_amount": "1/2",
+          "reference_grams": "126",
+          "grams_per_unit_rational": "252"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "90.0",
+          "protein_g": "2.38",
+          "fat_g": "5.77",
+          "carbohydrate_g": "7.16"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171146/nutrients",
+      "resolved_count_default": {
+        "reference_fdc_id": 171146,
+        "reference_food_description": "Soup, cream of chicken, canned, condensed",
+        "portion_id": 88065,
+        "modifier": "can (10.75 oz)",
+        "reference_amount": "1",
+        "reference_grams": "305",
+        "grams_per_unit_rational": "305",
+        "unit": "can",
+        "source_kind": "USDA_food_portion_default"
+      }
+    },
+    {
+      "id": "cream_celery_can",
+      "fdc_id": 171540,
+      "expected_description": "Soup, cream of celery, canned, condensed",
+      "aliases": [
+        "cream of celery soup",
+        "condensed cream of celery soup",
+        "cream of celery soup undiluted",
+        "canned condensed cream of celery soup"
+      ],
+      "portions": {
+        "cup": 88955
+      },
+      "assumption": "Undiluted condensed celery soup; unspecified can uses USDA 305 g can reference.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "portion_id": 88956,
+        "reference_fdc_id": null
+      },
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 171540,
+          "reference_food_description": "Soup, cream of celery, canned, condensed",
+          "portion_id": 88955,
+          "modifier": "cup",
+          "reference_amount": "1/2",
+          "reference_grams": "126",
+          "grams_per_unit_rational": "252"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "72.0",
+          "protein_g": "1.32",
+          "fat_g": "4.46",
+          "carbohydrate_g": "7.03"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171540/nutrients",
+      "resolved_count_default": {
+        "reference_fdc_id": 171540,
+        "reference_food_description": "Soup, cream of celery, canned, condensed",
+        "portion_id": 88956,
+        "modifier": "can (10.75 oz)",
+        "reference_amount": "1",
+        "reference_grams": "305",
+        "grams_per_unit_rational": "305",
+        "unit": "can",
+        "source_kind": "USDA_food_portion_default"
+      }
+    },
+    {
+      "id": "onion_soup_condensed",
+      "fdc_id": 171551,
+      "expected_description": "Soup, onion, canned, condensed",
+      "aliases": [
+        "condensed onion soup",
+        "canned condensed onion soup"
+      ],
+      "portions": {
+        "cup": 88973
+      },
+      "assumption": "Undiluted canned onion soup; unspecified can uses USDA 298 g reference. Bare onion soup and French onion soup remain unresolved.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "portion_id": 88974,
+        "reference_fdc_id": null
+      },
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 171551,
+          "reference_food_description": "Soup, onion, canned, condensed",
+          "portion_id": 88973,
+          "modifier": "cup (4 fl oz)",
+          "reference_amount": "1/2",
+          "reference_grams": "123",
+          "grams_per_unit_rational": "246"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "46.0",
+          "protein_g": "3.06",
+          "fat_g": "1.42",
+          "carbohydrate_g": "6.68"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171551/nutrients",
+      "resolved_count_default": {
+        "reference_fdc_id": 171551,
+        "reference_food_description": "Soup, onion, canned, condensed",
+        "portion_id": 88974,
+        "modifier": "can (10.5 oz)",
+        "reference_amount": "1",
+        "reference_grams": "298",
+        "grams_per_unit_rational": "298",
+        "unit": "can",
+        "source_kind": "USDA_food_portion_default"
+      }
+    },
+    {
+      "id": "cream_onion_can",
+      "fdc_id": 171552,
+      "expected_description": "Soup, cream of onion, canned, condensed",
+      "aliases": [
+        "cream of onion soup",
+        "condensed cream of onion soup"
+      ],
+      "portions": {
+        "cup": 88975
+      },
+      "assumption": "Bare cream of onion soup defaults to condensed; unspecified can uses USDA 305 g reference.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "portion_id": 88976,
+        "reference_fdc_id": null
+      },
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 171552,
+          "reference_food_description": "Soup, cream of onion, canned, condensed",
+          "portion_id": 88975,
+          "modifier": "cup",
+          "reference_amount": "1/2",
+          "reference_grams": "126",
+          "grams_per_unit_rational": "252"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "88.0",
+          "protein_g": "2.2",
+          "fat_g": "4.2",
+          "carbohydrate_g": "10.4"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171552/nutrients",
+      "resolved_count_default": {
+        "reference_fdc_id": 171552,
+        "reference_food_description": "Soup, cream of onion, canned, condensed",
+        "portion_id": 88976,
+        "modifier": "can (10.75 oz)",
+        "reference_amount": "1",
+        "reference_grams": "305",
+        "grams_per_unit_rational": "305",
+        "unit": "can",
+        "source_kind": "USDA_food_portion_default"
+      }
+    },
+    {
+      "id": "dry_onion_mix_packet",
+      "fdc_id": 171165,
+      "expected_description": "Soup, onion, dry, mix",
+      "aliases": [
+        "onion soup mix",
+        "dry onion soup mix",
+        "envelope onion soup mix",
+        "envelope dry onion soup mix"
+      ],
+      "portions": {
+        "tablespoon": 88100
+      },
+      "assumption": "Dry mix only. An explicitly named packet/envelope defaults to USDA 39 g packet; a generic package or box without size is not treated as one packet.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "packet",
+        "portion_id": 88101,
+        "reference_fdc_id": null
+      },
+      "resolved_portions": {
+        "tablespoon": {
+          "reference_fdc_id": 171165,
+          "reference_food_description": "Soup, onion, dry, mix",
+          "portion_id": 88100,
+          "modifier": "serving 1 tbsp",
+          "reference_amount": "1",
+          "reference_grams": "15/2",
+          "grams_per_unit_rational": "15/2"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "293",
+          "protein_g": "7.48",
+          "fat_g": "0.34",
+          "carbohydrate_g": "65.1"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171165/nutrients",
+      "resolved_count_default": {
+        "reference_fdc_id": 171165,
+        "reference_food_description": "Soup, onion, dry, mix",
+        "portion_id": 88101,
+        "modifier": "packet",
+        "reference_amount": "1",
+        "reference_grams": "39",
+        "grams_per_unit_rational": "39",
+        "unit": "packet",
+        "source_kind": "USDA_food_portion_default"
+      }
+    },
+    {
+      "id": "breadcrumbs_default_dry",
+      "fdc_id": 174928,
+      "expected_description": "Bread, crumbs, dry, grated, plain",
+      "aliases": [
+        "bread crumbs",
+        "breadcrumbs",
+        "dry bread crumbs",
+        "dry breadcrumbs",
+        "plain bread crumbs",
+        "unseasoned bread crumbs"
+      ],
+      "portions": {
+        "cup": 95194
+      },
+      "assumption": "Unspecified bread crumbs default to dry plain crumbs; soft/seasoned/panko forms are not substituted.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 174928,
+          "reference_food_description": "Bread, crumbs, dry, grated, plain",
+          "portion_id": 95194,
+          "modifier": "cup",
+          "reference_amount": "1",
+          "reference_grams": "108",
+          "grams_per_unit_rational": "108"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "395",
+          "protein_g": "13.4",
+          "fat_g": "5.3",
+          "carbohydrate_g": "72.0"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/174928/nutrients"
+    },
+    {
+      "id": "breadcrumbs_soft",
+      "fdc_id": 174924,
+      "expected_description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+      "aliases": [
+        "soft bread crumbs",
+        "soft breadcrumbs",
+        "fresh bread crumbs",
+        "soft white bread crumbs"
+      ],
+      "portions": {
+        "cup": 95171
+      },
+      "assumption": "Soft commercial white-bread crumbs reference; 45 g/cup, not dry crumbs.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 174924,
+          "reference_food_description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+          "portion_id": 95171,
+          "modifier": "cup, crumbs",
+          "reference_amount": "1",
+          "reference_grams": "45",
+          "grams_per_unit_rational": "45"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "266",
+          "protein_g": "8.85",
+          "fat_g": "3.33",
+          "carbohydrate_g": "49.4"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/174924/nutrients"
+    },
+    {
+      "id": "breadcrumbs_seasoned",
+      "fdc_id": 172806,
+      "expected_description": "Bread, crumbs, dry, grated, seasoned",
+      "aliases": [
+        "seasoned bread crumbs",
+        "seasoned breadcrumbs",
+        "dry seasoned bread crumbs"
+      ],
+      "portions": {
+        "cup": 91444
+      },
+      "assumption": "USDA dry seasoned crumbs reference; not a claim of source seasoning composition.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 172806,
+          "reference_food_description": "Bread, crumbs, dry, grated, seasoned",
+          "portion_id": 91444,
+          "modifier": "cup",
+          "reference_amount": "1",
+          "reference_grams": "120",
+          "grams_per_unit_rational": "120"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "383",
+          "protein_g": "14.1",
+          "fat_g": "5.48",
+          "carbohydrate_g": "68.5"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/172806/nutrients"
+    },
+    {
+      "id": "parmesan_default_grated",
+      "fdc_id": 171247,
+      "expected_description": "Cheese, parmesan, grated",
+      "aliases": [
+        "parmesan cheese",
+        "parmesan"
+      ],
+      "portions": {
+        "cup": 88261,
+        "tablespoon": 88262
+      },
+      "assumption": "Unspecified Parmesan defaults to grated for household volume; shredded/hard-piece forms retain distinct identities.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 171247,
+          "reference_food_description": "Cheese, parmesan, grated",
+          "portion_id": 88261,
+          "modifier": "cup",
+          "reference_amount": "1",
+          "reference_grams": "100",
+          "grams_per_unit_rational": "100"
+        },
+        "tablespoon": {
+          "reference_fdc_id": 171247,
+          "reference_food_description": "Cheese, parmesan, grated",
+          "portion_id": 88262,
+          "modifier": "tbsp",
+          "reference_amount": "1",
+          "reference_grams": "5",
+          "grams_per_unit_rational": "5"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "420",
+          "protein_g": "28.4",
+          "fat_g": "27.8",
+          "carbohydrate_g": "13.9"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171247/nutrients"
+    },
+    {
+      "id": "parmesan_shredded",
+      "fdc_id": 173431,
+      "expected_description": "Cheese, parmesan, shredded",
+      "aliases": [
+        "shredded parmesan cheese",
+        "shredded parmesan",
+        "parmesan cheese shredded"
+      ],
+      "portions": {
+        "tablespoon": 92515
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "tablespoon": {
+          "reference_fdc_id": 173431,
+          "reference_food_description": "Cheese, parmesan, shredded",
+          "portion_id": 92515,
+          "modifier": "tbsp",
+          "reference_amount": "1",
+          "reference_grams": "5",
+          "grams_per_unit_rational": "5"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "415",
+          "protein_g": "37.9",
+          "fat_g": "27.3",
+          "carbohydrate_g": "3.41"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/173431/nutrients"
+    },
+    {
+      "id": "celery_seed",
+      "fdc_id": 170920,
+      "expected_description": "Spices, celery seed",
+      "aliases": [
+        "celery seed",
+        "celery seeds"
+      ],
+      "portions": {
+        "teaspoon": 87538,
+        "tablespoon": 87539
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false,
+      "resolved_portions": {
+        "teaspoon": {
+          "reference_fdc_id": 170920,
+          "reference_food_description": "Spices, celery seed",
+          "portion_id": 87538,
+          "modifier": "tsp",
+          "reference_amount": "1",
+          "reference_grams": "2",
+          "grams_per_unit_rational": "2"
+        },
+        "tablespoon": {
+          "reference_fdc_id": 170920,
+          "reference_food_description": "Spices, celery seed",
+          "portion_id": 87539,
+          "modifier": "tbsp",
+          "reference_amount": "1",
+          "reference_grams": "13/2",
+          "grams_per_unit_rational": "13/2"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "392",
+          "protein_g": "18.1",
+          "fat_g": "25.3",
+          "carbohydrate_g": "41.4"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170920/nutrients"
+    },
+    {
+      "id": "poultry_seasoning",
+      "fdc_id": 171331,
+      "expected_description": "Spices, poultry seasoning",
+      "aliases": [
+        "poultry seasoning"
+      ],
+      "portions": {
+        "teaspoon": 88451,
+        "tablespoon": 88452
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false,
+      "resolved_portions": {
+        "teaspoon": {
+          "reference_fdc_id": 171331,
+          "reference_food_description": "Spices, poultry seasoning",
+          "portion_id": 88451,
+          "modifier": "tsp",
+          "reference_amount": "1",
+          "reference_grams": "3/2",
+          "grams_per_unit_rational": "3/2"
+        },
+        "tablespoon": {
+          "reference_fdc_id": 171331,
+          "reference_food_description": "Spices, poultry seasoning",
+          "portion_id": 88452,
+          "modifier": "tbsp",
+          "reference_amount": "1",
+          "reference_grams": "22/5",
+          "grams_per_unit_rational": "22/5"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "307",
+          "protein_g": "9.59",
+          "fat_g": "7.53",
+          "carbohydrate_g": "65.6"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171331/nutrients"
+    },
+    {
+      "id": "garlic_powder",
+      "fdc_id": 171325,
+      "expected_description": "Spices, garlic powder",
+      "aliases": [
+        "garlic powder"
+      ],
+      "portions": {
+        "teaspoon": 88439,
+        "tablespoon": 88440
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false,
+      "resolved_portions": {
+        "teaspoon": {
+          "reference_fdc_id": 171325,
+          "reference_food_description": "Spices, garlic powder",
+          "portion_id": 88439,
+          "modifier": "tsp",
+          "reference_amount": "1",
+          "reference_grams": "31/10",
+          "grams_per_unit_rational": "31/10"
+        },
+        "tablespoon": {
+          "reference_fdc_id": 171325,
+          "reference_food_description": "Spices, garlic powder",
+          "portion_id": 88440,
+          "modifier": "tbsp",
+          "reference_amount": "1",
+          "reference_grams": "97/10",
+          "grams_per_unit_rational": "97/10"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "331",
+          "protein_g": "16.6",
+          "fat_g": "0.73",
+          "carbohydrate_g": "72.7"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171325/nutrients"
+    },
+    {
+      "id": "onion_powder",
+      "fdc_id": 171327,
+      "expected_description": "Spices, onion powder",
+      "aliases": [
+        "onion powder"
+      ],
+      "portions": {
+        "teaspoon": 88443,
+        "tablespoon": 88444
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false,
+      "resolved_portions": {
+        "teaspoon": {
+          "reference_fdc_id": 171327,
+          "reference_food_description": "Spices, onion powder",
+          "portion_id": 88443,
+          "modifier": "tsp",
+          "reference_amount": "1",
+          "reference_grams": "12/5",
+          "grams_per_unit_rational": "12/5"
+        },
+        "tablespoon": {
+          "reference_fdc_id": 171327,
+          "reference_food_description": "Spices, onion powder",
+          "portion_id": 88444,
+          "modifier": "tbsp",
+          "reference_amount": "1",
+          "reference_grams": "69/10",
+          "grams_per_unit_rational": "69/10"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "341",
+          "protein_g": "10.4",
+          "fat_g": "1.04",
+          "carbohydrate_g": "79.1"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171327/nutrients"
+    },
+    {
+      "id": "paprika",
+      "fdc_id": 171329,
+      "expected_description": "Spices, paprika",
+      "aliases": [
+        "paprika"
+      ],
+      "portions": {
+        "teaspoon": 88447,
+        "tablespoon": 88448
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false,
+      "resolved_portions": {
+        "teaspoon": {
+          "reference_fdc_id": 171329,
+          "reference_food_description": "Spices, paprika",
+          "portion_id": 88447,
+          "modifier": "tsp",
+          "reference_amount": "1",
+          "reference_grams": "23/10",
+          "grams_per_unit_rational": "23/10"
+        },
+        "tablespoon": {
+          "reference_fdc_id": 171329,
+          "reference_food_description": "Spices, paprika",
+          "portion_id": 88448,
+          "modifier": "tbsp",
+          "reference_amount": "1",
+          "reference_grams": "34/5",
+          "grams_per_unit_rational": "34/5"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "282",
+          "protein_g": "14.1",
+          "fat_g": "12.9",
+          "carbohydrate_g": "54.0"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171329/nutrients"
+    },
+    {
+      "id": "vanilla_extract",
+      "fdc_id": 173471,
+      "expected_description": "Vanilla extract",
+      "aliases": [
+        "vanilla",
+        "vanilla extract",
+        "pure vanilla extract"
+      ],
+      "portions": {
+        "cup": 92605,
+        "teaspoon": 92603,
+        "tablespoon": 92604
+      },
+      "assumption": "Bare vanilla defaults to vanilla extract, not vanilla bean, powder or artificial extract.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 173471,
+          "reference_food_description": "Vanilla extract",
+          "portion_id": 92605,
+          "modifier": "cup",
+          "reference_amount": "1",
+          "reference_grams": "208",
+          "grams_per_unit_rational": "208"
+        },
+        "teaspoon": {
+          "reference_fdc_id": 173471,
+          "reference_food_description": "Vanilla extract",
+          "portion_id": 92603,
+          "modifier": "tsp",
+          "reference_amount": "1",
+          "reference_grams": "21/5",
+          "grams_per_unit_rational": "21/5"
+        },
+        "tablespoon": {
+          "reference_fdc_id": 173471,
+          "reference_food_description": "Vanilla extract",
+          "portion_id": 92604,
+          "modifier": "tbsp",
+          "reference_amount": "1",
+          "reference_grams": "13",
+          "grams_per_unit_rational": "13"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "288",
+          "protein_g": "0.06",
+          "fat_g": "0.06",
+          "carbohydrate_g": "12.6"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/173471/nutrients"
+    },
+    {
+      "id": "baking_soda",
+      "fdc_id": 175040,
+      "expected_description": "Leavening agents, baking soda",
+      "aliases": [
+        "baking soda",
+        "bicarbonate of soda"
+      ],
+      "portions": {
+        "teaspoon": 95484
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false,
+      "resolved_portions": {
+        "teaspoon": {
+          "reference_fdc_id": 175040,
+          "reference_food_description": "Leavening agents, baking soda",
+          "portion_id": 95484,
+          "modifier": "tsp",
+          "reference_amount": "1",
+          "reference_grams": "23/5",
+          "grams_per_unit_rational": "23/5"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "0.0",
+          "protein_g": "0.0",
+          "fat_g": "0.0",
+          "carbohydrate_g": "0.0"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/175040/nutrients"
+    },
+    {
+      "id": "raisins_loose",
+      "fdc_id": 168165,
+      "expected_description": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "raisins",
+        "seedless raisins",
+        "dark raisins",
+        "unpacked raisins"
+      ],
+      "portions": {
+        "cup": 82588
+      },
+      "assumption": "Bare raisins default to dark seedless loose/unpacked; packed and golden remain separate.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 168165,
+          "reference_food_description": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+          "portion_id": 82588,
+          "modifier": "cup (not packed)",
+          "reference_amount": "1",
+          "reference_grams": "145",
+          "grams_per_unit_rational": "145"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "299",
+          "protein_g": "3.3",
+          "fat_g": "0.25",
+          "carbohydrate_g": "79.3"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168165/nutrients"
+    },
+    {
+      "id": "raisins_packed",
+      "fdc_id": 168165,
+      "expected_description": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "packed raisins",
+        "raisins packed"
+      ],
+      "portions": {
+        "cup": 82587
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 168165,
+          "reference_food_description": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+          "portion_id": 82587,
+          "modifier": "cup, packed",
+          "reference_amount": "1",
+          "reference_grams": "165",
+          "grams_per_unit_rational": "165"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "299",
+          "protein_g": "3.3",
+          "fat_g": "0.25",
+          "carbohydrate_g": "79.3"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168165/nutrients"
+    },
+    {
+      "id": "raisins_golden",
+      "fdc_id": 168164,
+      "expected_description": "Raisins, golden, seedless",
+      "aliases": [
+        "golden raisins",
+        "sultanas"
+      ],
+      "portions": {
+        "cup": 82586
+      },
+      "assumption": "Golden seedless unpacked reference; explicit packed variants remain separate.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 168164,
+          "reference_food_description": "Raisins, golden, seedless",
+          "portion_id": 82586,
+          "modifier": "cup (not packed)",
+          "reference_amount": "1",
+          "reference_grams": "145",
+          "grams_per_unit_rational": "145"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "301",
+          "protein_g": "3.28",
+          "fat_g": "0.2",
+          "carbohydrate_g": "80.0"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/168164/nutrients"
+    },
+    {
+      "id": "pork_beans",
+      "fdc_id": 173733,
+      "expected_description": "Beans, baked, canned, with pork and tomato sauce",
+      "aliases": [
+        "pork and beans",
+        "pork and beans in tomato sauce",
+        "canned pork and beans"
+      ],
+      "portions": {
+        "cup": 93197
+      },
+      "assumption": "Pork-and-beans uses canned beans with pork and tomato sauce. Explicit package weights may be used as sold; an unspecified can size remains unresolved.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 173733,
+          "reference_food_description": "Beans, baked, canned, with pork and tomato sauce",
+          "portion_id": 93197,
+          "modifier": "cup",
+          "reference_amount": "1",
+          "reference_grams": "246",
+          "grams_per_unit_rational": "246"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "94.0",
+          "protein_g": "5.15",
+          "fat_g": "0.93",
+          "carbohydrate_g": "18.7"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/173733/nutrients"
+    },
+    {
+      "id": "tomato_juice",
+      "fdc_id": 170458,
+      "expected_description": "Tomato juice, canned, with salt added",
+      "aliases": [
+        "tomato juice",
+        "canned tomato juice"
+      ],
+      "portions": {
+        "cup": 86694
+      },
+      "assumption": "Salted canned tomato juice reference; low-sodium/unsalted variants not substituted.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 170458,
+          "reference_food_description": "Tomato juice, canned, with salt added",
+          "portion_id": 86694,
+          "modifier": "cup",
+          "reference_amount": "1",
+          "reference_grams": "243",
+          "grams_per_unit_rational": "243"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "17.0",
+          "protein_g": "0.85",
+          "fat_g": "0.29",
+          "carbohydrate_g": "3.53"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170458/nutrients"
+    },
+    {
+      "id": "tomato_juice_unsalted",
+      "fdc_id": 170545,
+      "expected_description": "Tomato juice, canned, without salt added",
+      "aliases": [
+        "unsalted tomato juice",
+        "tomato juice without salt"
+      ],
+      "portions": {
+        "cup": 86828
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 170545,
+          "reference_food_description": "Tomato juice, canned, without salt added",
+          "portion_id": 86828,
+          "modifier": "cup",
+          "reference_amount": "1",
+          "reference_grams": "243",
+          "grams_per_unit_rational": "243"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "17.0",
+          "protein_g": "0.85",
+          "fat_g": "0.29",
+          "carbohydrate_g": "3.53"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/170545/nutrients"
+    },
+    {
+      "id": "orange_juice",
+      "fdc_id": 169098,
+      "expected_description": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "orange juice",
+        "fresh orange juice"
+      ],
+      "portions": {
+        "cup": 84231,
+        "fluid_ounce": 84232
+      },
+      "assumption": "Ready-to-drink raw orange juice reference; frozen/concentrated forms are excluded.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 169098,
+          "reference_food_description": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+          "portion_id": 84231,
+          "modifier": "cup",
+          "reference_amount": "1",
+          "reference_grams": "248",
+          "grams_per_unit_rational": "248"
+        },
+        "fluid_ounce": {
+          "reference_fdc_id": 169098,
+          "reference_food_description": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+          "portion_id": 84232,
+          "modifier": "fl oz",
+          "reference_amount": "1",
+          "reference_grams": "31",
+          "grams_per_unit_rational": "31"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "45.0",
+          "protein_g": "0.7",
+          "fat_g": "0.2",
+          "carbohydrate_g": "10.4"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/169098/nutrients"
+    },
+    {
+      "id": "shortening",
+      "fdc_id": 171011,
+      "expected_description": "Shortening, household, soybean (partially hydrogenated)-cottonseed (partially hydrogenated)",
+      "aliases": [
+        "shortening",
+        "vegetable shortening"
+      ],
+      "portions": {
+        "cup": 87764,
+        "tablespoon": 87763
+      },
+      "assumption": "Household soybean/cottonseed shortening reference; not lard or butter.",
+      "package_as_sold": true,
+      "resolved_portions": {
+        "cup": {
+          "reference_fdc_id": 171011,
+          "reference_food_description": "Shortening, household, soybean (partially hydrogenated)-cottonseed (partially hydrogenated)",
+          "portion_id": 87764,
+          "modifier": "cup",
+          "reference_amount": "1",
+          "reference_grams": "205",
+          "grams_per_unit_rational": "205"
+        },
+        "tablespoon": {
+          "reference_fdc_id": 171011,
+          "reference_food_description": "Shortening, household, soybean (partially hydrogenated)-cottonseed (partially hydrogenated)",
+          "portion_id": 87763,
+          "modifier": "tbsp",
+          "reference_amount": "1",
+          "reference_grams": "64/5",
+          "grams_per_unit_rational": "64/5"
+        }
+      },
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "884",
+          "protein_g": "0.0",
+          "fat_g": "100",
+          "carbohydrate_g": "0.0"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171011/nutrients"
+    },
+    {
+      "id": "butter_stick",
+      "fdc_id": 173410,
+      "expected_description": "Butter, salted",
+      "aliases": [
+        "butter",
+        "salted butter"
+      ],
+      "portions": {},
+      "assumption": "Raw recipe stick means a standard US USDA 113 g salted-butter stick. Explicit source weights take priority; tablespoon/cup butter estimates from previous releases remain untouched.",
+      "package_as_sold": false,
+      "count_default": {
+        "unit": "stick",
+        "portion_id": 92459,
+        "reference_fdc_id": null
+      },
+      "resolved_portions": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "717",
+          "protein_g": "0.85",
+          "fat_g": "81.1",
+          "carbohydrate_g": "0.06"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/173410/nutrients",
+      "resolved_count_default": {
+        "reference_fdc_id": 173410,
+        "reference_food_description": "Butter, salted",
+        "portion_id": 92459,
+        "modifier": "stick",
+        "reference_amount": "1",
+        "reference_grams": "113",
+        "grams_per_unit_rational": "113",
+        "unit": "stick",
+        "source_kind": "USDA_food_portion_default"
+      }
+    },
+    {
+      "id": "margarine_stick",
+      "fdc_id": 171018,
+      "expected_description": "Margarine, regular, hard, soybean (hydrogenated)",
+      "aliases": [
+        "margarine",
+        "regular margarine"
+      ],
+      "portions": {},
+      "assumption": "Standard USDA 113 g hard soybean-margarine stick reference, not a reduced-fat spread. Earlier margarine volume estimates remain unchanged.",
+      "package_as_sold": false,
+      "count_default": {
+        "unit": "stick",
+        "portion_id": 87784,
+        "reference_fdc_id": null
+      },
+      "resolved_portions": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "719",
+          "protein_g": "0.9",
+          "fat_g": "80.5",
+          "carbohydrate_g": "0.9"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171018/nutrients",
+      "resolved_count_default": {
+        "reference_fdc_id": 171018,
+        "reference_food_description": "Margarine, regular, hard, soybean (hydrogenated)",
+        "portion_id": 87784,
+        "modifier": "stick",
+        "reference_amount": "1",
+        "reference_grams": "113",
+        "grams_per_unit_rational": "113",
+        "unit": "stick",
+        "source_kind": "USDA_food_portion_default"
+      }
+    },
+    {
+      "id": "chicken_bouillon_cube",
+      "fdc_id": 171563,
+      "expected_description": "Soup, chicken broth cubes, dry",
+      "aliases": [
+        "chicken bouillon cubes",
+        "chicken bouillon cube",
+        "chicken broth cubes",
+        "chicken broth cube"
+      ],
+      "portions": {},
+      "assumption": "Dry chicken broth cube default 4.8 g per USDA cube; brands/sizes may differ. No generic cube or beef/vegetable cube substitution.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "cube",
+        "portion_id": 88994,
+        "reference_fdc_id": null
+      },
+      "resolved_portions": {},
+      "reference_nutrients": {
+        "per_100g": {
+          "energy_kcal": "198",
+          "protein_g": "14.6",
+          "fat_g": "4.7",
+          "carbohydrate_g": "23.5"
+        },
+        "nutrient_refs": {
+          "energy_kcal": {
+            "nutrient_id": 1008,
+            "unit": "kcal"
+          },
+          "protein_g": {
+            "nutrient_id": 1003,
+            "unit": "g"
+          },
+          "fat_g": {
+            "nutrient_id": 1004,
+            "unit": "g"
+          },
+          "carbohydrate_g": {
+            "nutrient_id": 1005,
+            "unit": "g"
+          }
+        },
+        "missing_macros": []
+      },
+      "reference_url": "https://fdc.nal.usda.gov/food-details/171563/nutrients",
+      "resolved_count_default": {
+        "reference_fdc_id": 171563,
+        "reference_food_description": "Soup, chicken broth cubes, dry",
+        "portion_id": 88994,
+        "modifier": "cube",
+        "reference_amount": "1",
+        "reference_grams": "24/5",
+        "grams_per_unit_rational": "24/5",
+        "unit": "cube",
+        "source_kind": "USDA_food_portion_default"
+      }
+    }
+  ],
+  "scope": "Food/form-specific ingredient and package defaults. Original facts, previous estimates and qualification flags are immutable. Reference counts are estimates, not source-author sizes.",
+  "expected_input_sha256": "9b497de3819a7462c20af90ba815e6d70cf70906a344657f37f233461fe515f0",
+  "definition_sha256": "a5cbfa378dcc3956f6c096f862b507c9c4116584ae5ed0ad1e8afa2a4018340a",
+  "catalog_sha256": "f0e4a3c30d41740d1023f46d16d8647ce2233e561f44506ecd8710e1e30f6455"
+}
