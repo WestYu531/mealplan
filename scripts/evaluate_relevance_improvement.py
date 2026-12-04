@@ -30,7 +30,7 @@ def pool(out):
  for phase in ['before','after']:
   for q in json.loads((out/(phase+'.json')).read_text()):
    for r in q.get('response',{}).get('results',[]):
-    pairs.setdefault((q['query_id'],r['recipe_id']),dict(query_id=q['query_id'],query=q['query'],recipe_id=r['recipe_id'],title=r['title'],ingredients=r['ingredient_names'],instructions=r['instructions'],source_url=r['source_url']))
+    pairs.setdefault((q['query_id'],r['recipe_id']),dict(query_id=q['query_id'],query=q['query'],recipe_id=r['recipe_id'],title=r['title'],ingredients=r['ingredient_names'],instructions=r['instructions'],source_url=r['source_url'],quantity_basis=r.get('quantity_basis'),source_attribution=r.get('source_attribution')))
  rows=list(pairs.values());random.Random(61204026).shuffle(rows)
  for i,r in enumerate(rows,1):r['blind_id']='F%04d'%i
  (dest/'input.json').write_text(json.dumps(rows,indent=2));(dest/'judgments.json').write_text('{}\n')

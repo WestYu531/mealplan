@@ -186,6 +186,9 @@ def get_recipes(root,ids):
  if not ids:return []
  with open_db(root) as c:
   rows=c.execute('SELECT id,payload FROM recipes WHERE id IN ('+','.join('?' for _ in ids)+')',list(ids)).fetchall();by={r['id']:json.loads(zlib.decompress(r['payload'])) for r in rows}
+ if any(k.startswith('western:') and k not in by for k in ids):
+  from .reviewed_support import recipes as reviewed_recipes
+  by.update({r['id']:r for r in reviewed_recipes(root) if r['id'] in ids and r['id'] not in by})
  return [by[k] for k in ids if k in by]
 
 def candidate_ids(root,request,limit=20):
@@ -232,7 +235,13 @@ def prepare_candidates(catalog,request,plan=None):
  ids=candidate_ids(root,request)
  if plan:ids=list(dict.fromkeys([*ids,*[m['recipe_id'] for m in plan['meals']]]))
  mains=get_recipes(root,ids);sides=[r for r in catalog['recipes'] if r['role']=='vegetable_side']
- catalog['recipes']=[*sides,*mains];catalog['runtime_candidate_search']=dict(method='whole_repository_inventory_and_required_food_union',retrieved=len(mains),population=catalog['runtime_repository']['recipe_count'],global_optimum_claimed=False)
+ if plan:
+  saved={r['id']:r for r in catalog['recipes'] if r['id'] in {m['recipe_id'] for m in plan['meals']}}
+  mains=[copy.deepcopy(saved.get(r['id'],r)) for r in mains]
+ from .reviewed_support import supplement_mains
+ supplement=supplement_mains(root,mains,request,catalog)
+ existing={r['id'] for r in mains};supplement=[r for r in supplement if r['id'] not in existing]
+ catalog['recipes']=[*sides,*mains,*supplement];catalog['runtime_candidate_search']=dict(method='whole_repository_inventory_and_required_food_union',retrieved=len(mains),reviewed_supplements=len(supplement),population=catalog['runtime_repository']['recipe_count'],global_optimum_claimed=False)
  catalog['catalog_sha256']=catalog_digest(catalog)
 
 def archive_catalog(root,catalog):

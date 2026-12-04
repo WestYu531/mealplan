@@ -148,4 +148,13 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn(fish['id'],ids)
         self.assertFalse(any(k.startswith('!bad-fish') for k in ids))
 
+    def test_historical_quality_policy_keeps_saved_snapshot_loadable(self):
+        plan=plan_quantified(self.catalog,self.request)
+        for policy in ['source-quality-1','source-quality-2']:
+            historical=copy.deepcopy(plan);historical['source_quality_policy']=policy
+            name,_=save_quantified(self.root,historical,self.catalog)
+            self.assertEqual(load_quantified(self.root,name),historical)
+        unknown=copy.deepcopy(plan);unknown['source_quality_policy']='source-quality-unknown'
+        with self.assertRaises(ValueError):validate_plan(unknown,self.catalog)
+
 if __name__=='__main__':unittest.main()

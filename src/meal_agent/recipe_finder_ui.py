@@ -172,12 +172,18 @@ def render_recipe_finder(root, *, embedded=False):
             st.write('Source-text checks:', {k: contract[k] for k in ['foods','specs','methods','formats','required','excluded'] if contract[k]})
             st.caption(contract['scope'])
             if response.get('result_status')=='limited_matches': st.info(response['message'])
+            if response.get('result_status')=='limited_matches':
+                for alternative in response['condition_screening'].get('alternatives_requiring_change',[]):
+                    missing=', '.join(x.split(':',1)[-1] for x in alternative['missing_conditions'])
+                    st.caption(f"Alternative to consider: {alternative['title']} ({alternative['recipe_basis']}). Missing evidence for: {missing}. This is not a current match; explicitly change those conditions in chat to search again.")
         st.caption(f"{LABELS[response['method']]} · {response.get('application_elapsed_seconds', response['elapsed_seconds']):.2f} s including local setup")
         if state.get('error'): st.info('The results below are from the last successful search; the latest request did not replace them.')
         if not response['results']: st.info('No matching recipe under these conditions. Edit the conditions above; none were silently relaxed.')
         for row in response['results']:
             with st.container(border=True):
                 st.subheader(row['title'])
+                if row.get('quantity_basis')=='project_authored_formulation':
+                    st.caption('Project-adapted recipe: the displayed formulation and methods are authored by MealPlan. The inspiration source is linked below.')
                 author = row['source_attribution'].get('author_name') or 'not recorded'
                 st.caption('Source author: ' + author + ' · recipe ideas only')
                 st.write('Ingredients:', ', '.join(row['ingredient_names']))

@@ -4,9 +4,10 @@ Only named supported concepts are checked; unrecognized wording remains visible.
 Pantry inventory is a preference and is never converted into required ingredients.
 """
 import re
-from .source_quality import normal, contains, assess, excluded_source_terms, source_fields
+from collections import Counter
+from .source_quality import normal, contains, pattern, assess, excluded_source_terms, source_fields
 
-VERSION = 'recipe-conditions-3'
+VERSION = 'recipe-conditions-5'
 FOODS = {
  'chicken': ['chicken'], 'beef': ['beef','hamburger','ground chuck'], 'pork': ['pork'],
  'lamb': ['lamb'], 'duck': ['duck'], 'salmon': ['salmon'], 'cod': ['cod'],
@@ -39,7 +40,9 @@ FOODS.update({name:[name] for name in [
  'cinnamon','mint','oregano','thyme','parsley','cilantro','cumin','paprika','ginger',
  'turmeric','nutmeg','cayenne','sugar','flour','cornstarch','banana','pear','peach',
  'walnut','cashew','sesame','peanut butter','sour cream','olive oil','dijon',
+ 'mayonnaise','maple syrup','coconut milk',
 ]})
+FOODS['maple']=['maple syrup','maple']
 SPECS = {
  'breast': ['breast'], 'thigh': ['thigh'], 'chop': ['chop'],
  'tenderloin': ['tenderloin','pork fillet'], 'ground': ['ground','minced','hamburger'],
@@ -59,6 +62,11 @@ FORMATS = {
  'soup': ['soup'], 'stew': ['stew'],
  'salad': ['salad'], 'omelet': ['omelet','omelette'], 'meatball': ['meatball'],
  'chili': ['chili','chilli'], 'stuffed': ['stuff','stuffed','fill','filled'],
+ 'curry': ['curry','curried'], 'casserole': ['casserole'],
+ 'risotto': ['risotto'], 'pilaf': ['pilaf','pilau'], 'sandwich': ['sandwich'],
+ 'burger': ['burger','hamburger'], 'taco': ['taco'], 'burrito': ['burrito'],
+ 'enchilada': ['enchilada'], 'quesadilla': ['quesadilla'], 'pizza': ['pizza'],
+ 'frittata': ['frittata'], 'dumpling': ['dumpling'],
 }
 
 def any_alias(text, aliases):
@@ -80,12 +88,33 @@ def compile_conditions(request):
     if contains(query,'egg noodle') and not any_alias(query,['omelet','omelette']):
         foods=[k for k in foods if k!='egg']
     specs = [k for k,a in SPECS.items() if any_alias(query,a)]
+    if 'ground' in specs and not re.search(r'\bground\s+(?:(?:lean|raw|fresh)\s+)*(?:beef|pork|lamb|chicken|duck|meat)\b|\b(?:beef|pork|lamb|chicken|duck)\s+(?:ground|minced)\b',query,re.I):
+        specs.remove('ground')
     methods = [k for k,a in METHODS.items() if any_alias(query,a)]
     formats = [k for k,a in FORMATS.items() if any_alias(query,a)]
+    retained_methods=[];retained_formats=[]
+    if preference_only:
+        explicit=re.search(r'\b(?:want|need|make|cook|find|recommend)\b(.*)$',query,re.I)
+        if explicit:
+            retained_methods=[k for k,a in METHODS.items() if any_alias(explicit.group(1),a)]
+            retained_formats=[k for k,a in FORMATS.items() if any_alias(explicit.group(1),a)]
+    spec_bindings={}
+    for spec in specs:
+        if spec not in {'breast','thigh','chop','tenderloin','ground','strip'}:continue
+        pos=next((m.start() for alias in SPECS[spec] for m in re.finditer(r'\b'+re.escape(alias)+r'(?:s|es)?\b',query,re.I)),None)
+        if pos is None:continue
+        nearby=[]
+        for key in foods:
+            if key not in {'chicken','duck','beef','pork','lamb','salmon','cod','tuna','shrimp'}:continue
+            for alias in FOODS[key]:
+                for m in re.finditer(r'\b'+re.escape(alias)+r'\b',query,re.I):
+                    distance=len(query[min(m.end(),pos):max(m.start(),pos)].split())
+                    if distance<=3:nearby.append((distance,abs(m.start()-pos),key))
+        if nearby:spec_bindings[spec]=min(nearby)[2]
     # Parsley-like free text is not claimed to have been exhaustively understood.
     return dict(version=VERSION, foods=foods if not preference_only else [],
-        specs=specs if not preference_only else [], methods=methods if not preference_only else [],
-        formats=formats if not preference_only else [], required=request.get('required',[])[:],
+        specs=specs if not preference_only else [], methods=methods if not preference_only else retained_methods,
+        formats=formats if not preference_only else retained_formats, spec_bindings=spec_bindings if not preference_only else {}, required=request.get('required',[])[:],
         excluded=list(dict.fromkeys(excluded)), needs_clarification=ambiguous,
         scope='Supported source-text concepts only; not exhaustive language understanding or allergy certification.')
 
@@ -97,6 +126,8 @@ def food_evidence(ingredients, title, key, aliases):
             continue
         if key in {'chicken','beef','pork','lamb','duck','salmon','cod','tuna','shrimp'} and re.search(r'\b(?:broth|stock|bouillon|flavor|flavour)\b',t):
             continue
+        if key in {'chicken','beef','pork','lamb','duck','salmon','cod','tuna','shrimp'} and re.search(r'\b'+re.escape(key)+r'\s+(?:fat|eggs?|roe|soup)\b',t):
+            continue
         if key == 'olive' and contains(t,'olive oil'):
             continue
         if key == 'egg' and any_alias(t,['egg noodle','eggplant']):
@@ -107,11 +138,13 @@ def food_evidence(ingredients, title, key, aliases):
             continue
         if key == 'cream' and contains(t,'cream of'):
             continue
-        if key == 'mushroom' and contains(t,'cream of mushroom soup'):
+        if key == 'mushroom' and contains(t,'soup'):
             continue
         if key == 'pasta' and contains(t,'chow mein') and any_alias(t,['can','canned','crunchy']):
             continue
-        if contains(t,'optional'):
+        if contains(t,'optional') or contains(t,'if desired') or contains(t,'if using'):
+            continue
+        if key in {'maple','maple syrup'} and any_alias(t,['extract','flavoring','flavouring']):
             continue
         return True
     return False
@@ -123,12 +156,34 @@ def check_candidate(recipe, contract):
     for key in contract['foods']:
         if not food_evidence(ingredients,title,key,FOODS[key]):missing.append('food:'+key)
     for key in contract['specs']:
-        if not any_alias(source,SPECS[key]):missing.append('spec:'+key)
+        binding=contract.get('spec_bindings',{}).get(key)
+        # A strip of pepper is not evidence for a strip of beef. A same-line
+        # source title/ingredient/method mention can bind the cut to its food.
+        lines=[title,*ingredients,*re.split(r'[.;!\n]',method)]
+        def bound_line(line):
+            text=normal(line)
+            spec_matches=[m for a in SPECS[key] for m in pattern(a).finditer(text)]
+            food_matches=[(food,m) for food,aliases in FOODS.items() for a in aliases for m in pattern(a).finditer(text)]
+            for spec_match in spec_matches:
+                def gap(m):return max(0,spec_match.start()-m.end(),m.start()-spec_match.end())
+                nearest=sorted((gap(m),-len(m.group()),food) for food,m in food_matches)
+                if nearest and nearest[0][2]==binding:return True
+            return False
+        supported=(any(bound_line(line) for line in lines)
+                   if binding else any_alias(source,SPECS[key]))
+        if not supported:missing.append('spec:'+key)
     for key in contract['methods']:
         action=re.sub(r'\b(?:roasting|baking|frying|steaming)\s+(?:pan|dish|tray|rack|tin|basket)\b','container',method,flags=re.I)
         if not any_alias(action,METHODS[key]):missing.append('method:'+key)
     for key in contract['formats']:
-        if not any_alias(title+' '+method,FORMATS[key]):missing.append('format:'+key)
+        title_match=any_alias(title,FORMATS[key])
+        other_titles=[f for f,a in FORMATS.items() if f!=key and any_alias(title,a)]
+        format_method=re.sub(r'\b(?:curry|chili)\s+powder\b|\bcasserole\s+(?:dish|pan)\b','',method,flags=re.I)
+        # A seasoning or container does not establish the final dish. A source
+        # explicitly titled salad cannot satisfy curry just by adding powder.
+        supported=title_match or not other_titles and any_alias(format_method,FORMATS[key])
+        if key=='curry' and 'soup' not in contract['formats'] and any_alias(title,FORMATS['soup']):supported=False
+        if not supported:missing.append('format:'+key)
     for term in contract['required']:
         key=normal(term)
         present=food_evidence(ingredients,title,key,FOODS[key]) if key in FOODS else any(contains(line,term) for line in ingredients)
@@ -146,6 +201,14 @@ def compatible_candidates(recipes,request):
     # Preserve underlying method order among compatible candidates. Structured
     # filtering is an additional stage, not a renamed BM25/vector algorithm.
     accepted=[r['id'] for r,c in checked if c['compatible']]
+    gaps=Counter(x for _,c in checked for x in c['missing'])
+    alternatives=[]
+    total=len(contract['foods'])+len(contract['specs'])+len(contract['methods'])+len(contract['formats'])+len(contract['required'])
+    for r,c in checked:
+        if not c['missing'] or c['excluded_evidence'] or c['quality']['flags'] or len(c['missing'])>2 or len(c['missing'])>=total:continue
+        cost=sum(3 if x in {'food:'+k for k in ['chicken','beef','pork','lamb','duck','salmon','cod','tuna','shrimp','tofu']} else 1 for x in c['missing'])
+        alternatives.append((cost,len(c['missing']),r['id'],dict(recipe_id=r['id'],title=r['title'],missing_conditions=c['missing'],requires_explicit_change=True,recipe_basis='Project adaptation' if r.get('source_dataset')=='mealplan-reviewed-formulations' else 'Source recipe')))
+    alternatives=[r[-1] for r in sorted(alternatives,key=lambda r:r[:3])[:3]]
     return accepted,dict(contract=contract,examined=len(checked),accepted=len(accepted),
         rejected=len(checked)-len(accepted),rejection_counts={kind:sum(bool(c[kind]) for _,c in checked) for kind in ['missing','excluded_evidence']},
-        quality_rejected=sum(bool(c['quality']['flags']) for _,c in checked))
+        quality_rejected=sum(bool(c['quality']['flags']) for _,c in checked),missing_condition_counts=dict(gaps),alternatives_requiring_change=alternatives)

@@ -107,7 +107,7 @@ def _recipe_browser(catalog):
             st.info(str(exc))
             return
         if response.get('result_status')=='limited_matches': st.info(response['message'])
-        st.dataframe([{"Recipe":r["title"],"Group":r["category"],"Source":r["source_url"]} for r in response["results"]],hide_index=True,width="stretch",column_config={"Source":st.column_config.LinkColumn("Source",display_text="Open source")})
+        st.dataframe([{"Recipe":r["title"],"Group":r["category"],"Recipe basis":"Project adaptation" if r.get('quantity_basis')=='project_authored_formulation' else "Source recipe","Source":r["source_url"]} for r in response["results"]],hide_index=True,width="stretch",column_config={"Source":st.column_config.LinkColumn("Source",display_text="Open source")})
         st.caption("First 20 matches. Main eligibility and source estimates are separate from freezer or kitchen validation.")
         return
     groups = {g: sum(r.get("group") == g for r in catalog["recipes"]) for g in ["chicken", "pork", "beef", "lamb", "duck", "fish", "shrimp", "vegetable"]}

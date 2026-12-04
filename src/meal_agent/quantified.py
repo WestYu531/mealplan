@@ -478,8 +478,9 @@ def validate_plan(plan, catalog):
         # source plans carry an explicit quality-policy marker and are checked
         # independently of candidate retrieval before display/save.
         if plan.get('source_quality_policy'):
-            from .source_quality import VERSION, planning_source_check
-            if plan['source_quality_policy'] != VERSION or not planning_source_check(recipe,request,catalog):
+            from .source_quality import VERSION, HISTORICAL_POLICIES, planning_source_check
+            policy=plan['source_quality_policy']
+            if policy not in HISTORICAL_POLICIES|{VERSION} or policy==VERSION and not planning_source_check(recipe,request,catalog):
                 raise ValueError('Selected source recipe fails the versioned quality/exclusion checks.')
         if (catalog.get("supports_dish_roles") and recipe.get("role") != "protein_dish"
                 or request.get("protein_groups") and recipe.get("group") not in request["protein_groups"]):

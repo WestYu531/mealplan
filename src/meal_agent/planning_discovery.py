@@ -92,12 +92,13 @@ def rows_for(root,ids,request):
  result=[]
  for rank,r in enumerate(get_recipes(root,ids),1):
   names=[x['original'] for x in r['source_ingredient_evidence'] if x['role']!='metadata'];canonical=[x.casefold() for x in names];text=' '.join(canonical)
+  reviewed=r.get('source_dataset')=='mealplan-reviewed-formulations'
   result.append(dict(recipe_id=r['id'],title=r['title'],source_url=r['reference']['url'],source_url_status='original_corpus_url_not_live_checked',
-   source_attribution=dict(author_name=None,corpus='RecipeNLG',corpus_record=r['reference']['corpus_record'],source_text_sha256=r['reference']['source_text_sha256']),
+   source_attribution=dict(author_name='MealPlan project team (adaptation)' if reviewed else None,corpus='MealPlan reviewed formulations' if reviewed else 'RecipeNLG',corpus_record=r['reference']['corpus_record'],source_text_sha256=r['reference']['source_text_sha256']),
    ingredient_names=names,canonical_ingredient_names=canonical,instructions=r['steps'],matched_inventory_ingredients=[x for x in request.get('ingredients',[]) if x.casefold() in text],
    total_minutes=None,category=r['group'],lunch_candidate=r['role']=='protein_dish',score=1.0/rank,
    capability_tier='retrieval_only',precise_calculation_ready=False,nutrition_verified=False,ingredient_quantities_verified=False,meal_prep_reviewed=False,
-   planning_adapter_available=True,quantity_basis='project_input_estimates',quality_flags=['Source methods preserved; runtime amounts are project portions.','Nutrition and household weights are estimates.','Cooking time, freezer suitability and allergen safety are not verified.']))
+   planning_adapter_available=True,quantity_basis='project_authored_formulation' if reviewed else 'project_input_estimates',quality_flags=(['Explicit project adaptation; displayed grams and methods are project-authored, not the original author recipe.'] if reviewed else ['Source methods preserved; runtime amounts are project portions.'])+['Nutrition and household weights are estimates.','Cooking time, freezer suitability and allergen safety are not verified.']))
  return result
 
 def search(root,request,worker=False):
@@ -117,11 +118,21 @@ def search(root,request,worker=False):
  from .planning_repository import get_recipes
  from .recipe_conditions import compatible_candidates
  ranked,screening=compatible_candidates(get_recipes(root,ranked),request)
+ supplement=[]
+ if len(ranked)<request.get('limit',5):
+  from .reviewed_support import search_ids,recipes as reviewed_recipes
+  supplement=[k for k in search_ids(root,request) if k not in ranked][:request.get('limit',5)-len(ranked)]
+  ranked.extend(supplement)
+  alternatives=[r for r in reviewed_recipes(root) if (not request.get('lunch_only',True) or r['role']=='protein_dish') and (not request.get('category') or r['group']==request['category'])]
+  _,reviewed_screen=compatible_candidates(alternatives,request)
+  choices=reviewed_screen.get('alternatives_requiring_change',[])+screening.get('alternatives_requiring_change',[])
+  screening['alternatives_requiring_change']=list({x['recipe_id']:x for x in choices}.values())[:3]
  rows=rows_for(root,ranked[:request.get('limit',5)],request)
  result=dict(schema_version='source-runtime-search-1',method=method,corpus_input_sha256=m['dataset_sha256'],results=rows,
   inventory_ingredients=request.get('ingredients',[]),filters=dict(lunch_only=request.get('lunch_only',True),max_reported_minutes=None,required_exact_ingredients=request.get('required',[]),excluded_source_text_terms=request.get('excluded',[]),source_category=request.get('category')),
   elapsed_seconds=round(time.monotonic()-started,6),dataset='mealplan-100k-v1',quantity_basis='project_input_estimates')
  result['condition_screening']=screening
+ result['reviewed_formulation_supplements']=len(supplement)
  result['result_status']='matched' if len(rows)==request.get('limit',5) else 'limited_matches'
  result['message']=('Results passed supported source-text checks; amounts remain estimates.' if result['result_status']=='matched' else
   'Fewer compatible recipes were found in the bounded search pool. No supported condition was relaxed. Simplify a condition explicitly or choose a different ingredient; this is not proof the full library has no match.')

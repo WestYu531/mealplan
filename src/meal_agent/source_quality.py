@@ -6,7 +6,8 @@ can be rebuilt across the frozen dataset without model calls.
 import re
 from functools import lru_cache
 
-VERSION = 'source-quality-1'
+VERSION = 'source-quality-3'
+HISTORICAL_POLICIES={'source-quality-1','source-quality-2'}
 
 def normal(text):
     return re.sub(r'[^a-z0-9]+', ' ', str(text).casefold()).strip()
@@ -65,11 +66,36 @@ def assess(recipe):
     prepared = bool(meat_lines) and all(any(contains(line,t) for t in ['cooked','rotisserie','canned','leftover','smoked']) for line in meat_lines)
     if raw_meat and meat_lines and not prepared and not HEAT.search(action_text):
         flags.append('meat_method_has_no_cooking_action')
+    # Heating the vegetables does not establish that listed meat was ever used.
+    # Generic "all/remaining ingredients" instructions are retained; explicit
+    # first-N references are checked against the original ingredient ordering.
+    all_inputs=bool(re.search(r'\b(?:all|remaining|rest of the)\s+ingredients\b',method))
+    first_n=[int(x) for x in re.findall(r'\bfirst\s+(\d+)\s+ingredients\b',method)]
+    cut_terms={'chicken':['breast','thigh','drumstick','wing','bird'],'duck':['breast','leg','bird'],
+               'beef':['steak','meat','patty','patties'],'pork':['chop','tenderloin','meat'],
+               'lamb':['leg','chop','shank','meat']}
+    unused=[]
+    for species, cuts in cut_terms.items():
+        positions=[i for i,line in enumerate(ingredients) if contains(line,species)
+                   and not re.search(r'\b(?:broth|stock|bouillon|soup|flavor|flavour)\b',normal(line))
+                   and not contains(line,species+' egg') and not contains(line,species+' fat')]
+        if not positions:continue
+        mentioned=contains(method,species) or any(contains(method,cut) for cut in cuts)
+        covered_by_number=any(max(positions)<n for n in first_n)
+        named_other=any(contains(method,t) for t in ['rice','pasta','potato','cabbage','carrot','onion','tomato','broccoli','spinach','egg','cheese','mushroom'])
+        if not mentioned and named_other and not all_inputs and not covered_by_number:unused.append(species)
+    if unused:flags.append('listed_main_food_absent_from_method')
     if any(contains(title,t) for t in ['omelet','omelette']) and contains(ingredient_text,'egg') and not contains(method,'egg'):
         flags.append('egg_dish_missing_egg_preparation')
+    raw_eggs=any(contains(line,'egg') and not any(contains(line,t) for t in ['cooked','boiled','hard boiled','noodle']) for line in ingredients)
+    oven_dish=any(contains(title,t) for t in ['casserole','quiche','souffle','lasagna','meatloaf'])
+    if raw_eggs and oven_dish and not re.search(r'\b(?:bak(?:e|es|ed|ing)|roast\w*|microwave\w*)\b',action_text):
+        flags.append('egg_oven_dish_missing_final_cook')
+    if steps and (str(steps[-1]).strip().endswith(':') or normal(steps[-1]) in {'add topping','topping','filling','sauce'}):
+        flags.append('unfinished_instruction_heading')
     if not ingredients:
         flags.append('missing_ingredients')
-    return {'version': VERSION, 'flags': sorted(set(flags)), 'unlisted_material_foods': unlisted,
+    return {'version': VERSION, 'flags': sorted(set(flags)), 'unlisted_material_foods': unlisted,'unused_main_foods':unused,
             'automatic_planning_eligible': not flags, 'certified': False}
 
 def excluded_source_terms(recipe, terms):
