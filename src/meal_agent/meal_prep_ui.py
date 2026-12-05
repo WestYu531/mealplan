@@ -15,7 +15,7 @@ from .meal_prep_conversation import empty_prep_intent,PrepIntentParser
 from .meal_prep_data import load_prep_library,review_markdown
 from .meal_prep_storage import load_prep_state,prep_session_path,render_prep_plan
 from .meal_prep_workflow import execute_prep_turn
-from .quantified import parse_inventory_lines,validate_request
+from .quantified import display_number,display_row,parse_inventory_lines,validate_request
 from .view_model import meal_card,shopping_items
 from .western_ui import (EXAMPLE_INVENTORY,inventory_entries,inventory_inputs,inventory_options,inventory_rows,
                          pills_html,set_inventory)
@@ -250,7 +250,7 @@ def _render_results(plan,catalog,library,state,action):
             with st.expander('Components, methods and references'):
                 for component in meal['components']:
                     st.write(component['role'].replace('_',' ').title()+': '+component['title'])
-                    st.write(', '.join(catalog['foods'][k]['aliases'][0]+' '+v+' g' for k,v in component['ingredients_g'].items()))
+                    st.write(', '.join(catalog['foods'][k]['aliases'][0]+' '+display_number(v)+' g' for k,v in component['ingredients_g'].items()))
                     for step in component['steps']:st.caption(step)
                     from .provenance import component_sources
                     for line in component_sources(component):st.markdown(line)
@@ -266,17 +266,17 @@ def _render_results(plan,catalog,library,state,action):
             buy=[r for r in session['ingredient_requirements'] if float(r['purchase_g'])>0]
             if buy:
                 st.markdown('**Buy for this session**')
-                st.markdown(pills_html([(f"{catalog['foods'][r['ingredient']]['aliases'][0]} {r['purchase_g']} g",'buy') for r in buy]),unsafe_allow_html=True)
+                st.markdown(pills_html([(f"{catalog['foods'][r['ingredient']]['aliases'][0]} {display_number(r['purchase_g'])} g",'buy') for r in buy]),unsafe_allow_html=True)
             with st.expander('Ingredient amounts for this session'):
                 st.dataframe([{'Food':catalog['foods'][r['ingredient']]['aliases'][0],'Required g':r['required_g'],'From stock g':r['from_stock_g'],'Buy g':r['purchase_g']}
-                              for r in session['ingredient_requirements']],hide_index=True,width='stretch')
+                              for r in map(display_row,session['ingredient_requirements'])],hide_index=True,width='stretch')
     st.markdown('<div class="mp-week"><h3>Shopping list</h3><span>All sessions combined</span></div>',unsafe_allow_html=True)
     items=shopping_items(plan,catalog)
     if items:st.markdown(pills_html([(f"{i['name']} {i['grams']} g",'buy') for i in items]),unsafe_allow_html=True)
     else:st.caption('Nothing to buy: your stock covers every listed ingredient.')
     with st.expander('Full stock and purchase balance'):
         st.dataframe([{'Food':r['label'],'Required g':r['required_g'],'Available g':r['available_g'],'From stock g':r['from_stock_g'],
-                       'Buy g':r['purchase_g'],'Remaining g':r['remaining_g']} for r in plan['ingredient_balance']],hide_index=True,width='stretch')
+                       'Buy g':r['purchase_g'],'Remaining g':r['remaining_g']} for r in map(display_row,plan['ingredient_balance'])],hide_index=True,width='stretch')
     with st.expander('Nutrient and preparation guidance sources'):
         for source in library['guidance']['sources']:st.markdown(f"[{source['title']}]({source['url']}) — {source['notes']}")
     a,b=st.columns(2)

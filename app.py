@@ -18,7 +18,7 @@ from meal_agent.planning import render_plan
 from meal_agent.retrieval import check_index, load_aliases, open_index
 from meal_agent.service import execute_turn
 from meal_agent.storage import load_session, save_session, session_path
-from meal_agent.quantified import load_active_catalog
+from meal_agent.quantified import display_number, load_active_catalog
 
 # The optional override lets UI tests use an isolated tiny dataset.
 ROOT = Path(os.environ.get("MEALPLAN_PROJECT_ROOT", SOURCE_ROOT))
@@ -487,7 +487,7 @@ def main():
                 st.write(change["old_title"] + " → " + change["new_title"])
                 if "purchase_delta_g" in change:
                     catalog=load_active_catalog(ROOT,state.get("quantity_plan"))
-                    st.caption("Purchase changes: "+(", ".join(catalog["foods"][key]["label"]+" "+value+" g" for key,value in change["purchase_delta_g"].items()) or "No change"))
+                    st.caption("Purchase changes: "+(", ".join(catalog["foods"][key]["label"]+" "+display_number(value)+" g" for key,value in change["purchase_delta_g"].items()) or "No change"))
                 else:
                     st.caption("Added: " + (", ".join(change["shopping_added"]) or "none") + " · Removed: " + (", ".join(change["shopping_removed"]) or "none"))
         if state.get("active_mode")=="quantified":

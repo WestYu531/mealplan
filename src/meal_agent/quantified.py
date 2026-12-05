@@ -4,7 +4,7 @@ All arithmetic uses Decimal. Nutrition is a raw/dry input estimate, not an
 analysis of the cooked meal. No unit, cooking yield, target or stock is guessed.
 """
 import copy
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 import hashlib
 import itertools
 import json
@@ -30,6 +30,41 @@ def number(value):
 
 def text_number(value):
     return format(value.normalize(), "f") if value else "0"
+
+
+DISPLAY_STEP = Decimal("0.01")
+
+
+def display_number(value):
+    """Round a stored number to two decimal places (half up) for display only.
+
+    Stored plans and calculations keep full Decimal precision; only text shown to
+    the user or written to Markdown exports goes through here. Non-numeric values
+    are returned unchanged as text.
+    """
+    if isinstance(value, bool) or value is None:
+        return str(value)
+    try:
+        result = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError):
+        return str(value)
+    if not result.is_finite():
+        return str(value)
+    rounded = result.quantize(DISPLAY_STEP, rounding=ROUND_HALF_UP)
+    return format(rounded + 0, "f")  # "+ 0" turns -0.00 into 0.00
+
+
+def display_amounts(mapping):
+    """Copy a {name: number} mapping with every value rounded for display."""
+    return {key: display_number(value) for key, value in mapping.items()}
+
+
+GRAM_FIELDS = ("required_g", "available_g", "from_stock_g", "purchase_g", "remaining_g")
+
+
+def display_row(row):
+    """Copy an ingredient-balance row with its gram fields rounded for display."""
+    return {key: display_number(value) if key in GRAM_FIELDS else value for key, value in row.items()}
 
 
 def catalog_digest(catalog):
@@ -528,13 +563,13 @@ def render_quantified(plan, catalog):
     lines = ["# 三天内午餐：份量与营养计算原型", "", "本项目自编配方；未完成厨房实测或营养师审核。营养为生/干投入估算，不是熟食实测值。",
              "购买量是可食部分需求克数，不是带皮带骨毛重或包装购买规格；库存仅做计划预留。", ""]
     for meal in plan["meals"]:
-        lines += [f"## 第 {meal['day']} 天：{meal['title']}", "", f"基础份量倍率：{meal['portion_factor']}；每餐营养估算：" +
-                  "，".join(f"{key}={value}" for key, value in meal["nutrition"].items()), ""]
-        lines += [f"- {catalog['foods'][key]['label']}：{value} g" for key, value in meal["ingredients_g"].items()]
+        lines += [f"## 第 {meal['day']} 天：{meal['title']}", "", f"基础份量倍率：{display_number(meal['portion_factor'])}；每餐营养估算：" +
+                  "，".join(f"{key}={display_number(value)}" for key, value in meal["nutrition"].items()), ""]
+        lines += [f"- {catalog['foods'][key]['label']}：{display_number(value)} g" for key, value in meal["ingredients_g"].items()]
         lines += [""] + [f"{i}. {step}" for i, step in enumerate(meal["steps"], 1)] + [""]
     lines += ["## 采购与库存", "", "| 食材 | 所需g | 已有g | 使用库存g | 待补g | 剩余g |", "| --- | --- | --- | --- | --- | --- |"]
     for item in plan["ingredient_balance"]:
-        lines.append("| " + " | ".join([item["label"], *[item[key] for key in ["required_g", "available_g", "from_stock_g", "purchase_g", "remaining_g"]]]) + " |")
+        lines.append("| " + " | ".join([item["label"], *[display_number(item[key]) for key in GRAM_FIELDS]]) + " |")
     lines += ["", "## 数据来源", "", catalog["source"]["documentation"], ""]
     for key in sorted({identifier for meal in plan["meals"] for identifier in meal["ingredients_g"]}):
         food = catalog["foods"][key]
