@@ -200,10 +200,9 @@ def render_western_chat(root):
         st.session_state.pop('western_notice',None)
     from .health_goal_ui import render_health_goal
     render_health_goal(state,action,save_guidance)
-    if state.get('quantity_plan'):
-        left,right=st.columns([1,2],gap='large')
-    else:
-        left,right=st.container(),st.container()
+    # Chat on the left, ingredients and plan on the right, from the first message on:
+    # the amounts to confirm sit beside the chat, as the finished plan does.
+    left,right=st.columns([1,2],gap='large')
     with left:
         st.header('Planning chat' if state.get('quantity_plan') else 'What’s in your kitchen?')
         st.caption('Tell me what you own, ask for recipe ideas, or change your lunch plan. Confirm food types and weights when you are ready to calculate portions.')
@@ -240,6 +239,8 @@ def render_western_chat(root):
         st.caption('The example uses confirmed test inputs; your own amounts are never guessed.')
     with right:
         pending=state.get('quantity_pending')
+        if not pending and not state.get('quantity_plan'):
+            st.info('Your ingredient amounts to confirm, and then your lunch plan, will show here.')
         if pending:
             from .food_lookup import verified_claims,bare_food_list
             catalog_for_check=load_active_catalog(root,state.get('quantity_plan'))
