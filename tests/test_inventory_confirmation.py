@@ -89,11 +89,15 @@ class InventoryConfirmationTests(unittest.TestCase):
 
     def test_incomplete_or_ambiguous_submission_does_not_change_draft(self):
         before=copy.deepcopy(self.pending)
-        for field,value in [('food',UNKNOWN),('quantity',None),('basis_confirmed',False),('quantity',-1),('unit','cups')]:
+        for field,value in [('food',UNKNOWN),('quantity',None),('quantity',-1),('unit','cups')]:
             selected=selections();selected[0][field]=value
             with self.subTest(field=field,value=value),self.assertRaises(ValueError):
                 confirmation_intent(self.pending,self.catalog,selected,3,False)
         self.assertEqual(self.pending,before)
+    def test_selected_food_needs_no_separate_weighing_checkbox(self):
+        selected=[{k:v for k,v in row.items() if k!='basis_confirmed'} for row in selections()]
+        parsed=confirmation_intent(self.pending,self.catalog,selected,3,False)
+        self.assertTrue(all(item['basis_confirmed'] for item in parsed['quantity']['items']))
     def test_confirm_preserves_conditions_and_remaps_required_chicken(self):
         state=pending_state(self.catalog)
         parsed=confirmation_intent(state['quantity_pending'],self.catalog,selections(),3,False)
@@ -179,7 +183,7 @@ class InventoryConfirmationUITests(unittest.TestCase):
                 self.assertEqual(load_session(path,{})['quantity_pending'],state['quantity_pending'])
                 next(w for w in app.selectbox if w.label=='Specific food for chicken').set_value('chicken_breast')
                 next(w for w in app.number_input if w.label=='Amount for chicken').set_value(500)
-                next(w for w in app.checkbox if w.label.startswith('For chicken:')).check()
+                self.assertFalse(any(w.label.startswith('For chicken:') for w in app.checkbox))
                 next(b for b in app.button if b.label=='Confirm and plan').click().run()
                 self.assertFalse(app.exception)
                 result=app.session_state['meal_state']
