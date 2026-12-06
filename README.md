@@ -1,5 +1,7 @@
 # MealPlan — 饮食规划与备餐 Agent
 
+**M5 deployment preparation:** [status and remaining acceptance](deploy/PREPARATION.md), [GCP deployment runbook](deploy/README.md), [Docker deployment](deploy/DOCKER.md), and [checksum-pinned data checklist](deploy/data-manifest.json). Docker packages the app and self-hosted model separately for Linux/NVIDIA; data, weights and sessions stay outside images. Configuration and preparation checks have passed; GPU/Linux installation and external access still require an explicitly started VM. No paid VM is started by the preparation scripts.
+
 For a macOS interactive trial, run `.venv-langgraph/bin/python scripts/local_services.py open`.
 This starts loopback-only model/web jobs through the current macOS GUI session's
 launchd, independently of a temporary command session. It does not install a login
@@ -29,7 +31,7 @@ CS 6120 Natural Language Processing 四人课程项目。
 
 通过对话了解用户的食材库存、饮食偏好、营养目标和时间安排，检索真实食谱，生成可修改的多日饮食与备餐计划。
 
-> 当前状态：已完成数据清洗、食材检索、多日午餐候选计划、单日换菜、购物清单重算、自然语言对话和本地网页。Google 模型理解需求，本地工具生成和修改菜单；尚未部署到公网。
+> 当前状态：已完成数据清洗、食材检索、多日午餐候选计划、单日换菜、购物清单重算、自然语言对话和本地网页。运行时使用小组自己运行的 Qwen3-8B/Ollama 理解需求，本地工具生成和修改菜单；不再使用 Gemini。GCP 与 Docker 部署文件已准备，尚未完成云端 GPU 实测或公网部署。
 
 安装十万条运行索引后，新数量规划从全库筛选候选，按项目份量估算营养；未安装时仍可使用以下小库演示。原审核计算库有 **50 道英文西餐**：36 道主菜、14 道蔬菜配菜，另有 7 个基础主食组件，共关联 60 种 USDA 食材。原有主菜覆盖鸡、猪、牛、羊、鸭、鱼和虾。支持单人 1–3 天午餐、蛋白质类别筛选、份量与营养目标、库存预留、采购克数、单日换菜、保存恢复和导出。新计划默认按项目组件规则搭配主菜、主食和蔬菜，合并计算整餐营养和购物量，并支持单独替换添加的主食或配菜；配菜不会单独当作午餐。原中文 40 道数据及旧版 10 道原型库保留，旧计划继续使用其原始数据版本。
 

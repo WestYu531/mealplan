@@ -1,0 +1,80 @@
+name: mealplan
+x-storage: &storage
+  - ./runtime/data:/app/data
+  - ./runtime/indexes:/app/indexes
+services:
+  init:
+    profiles: [setup]
+    image: mealplan-app:m5
+    build:
+      context: .
+      target: app
+    platform: linux/amd64
+    entrypoint: [python, deploy/init_container.py]
+    user: '10001:10001'
+    volumes:
+      - ./runtime/data:/app/data
+      - ./runtime/indexes:/app/indexes
+      - ./data/delivery/mealplan-100k-v1.tar.gz:/app/data/delivery/mealplan-100k-v1.tar.gz:ro
+      - ./data/delivery/mealplan-runtime-support-v1.tar.gz:/app/data/delivery/mealplan-runtime-support-v1.tar.gz:ro
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  model:
+    image: mealplan-model:m5
+    build:
+      context: .
+      target: model
+    platform: linux/amd64
+    network_mode: host
+    user: '10001:10001'
+    volumes:
+      - ./runtime/data/models/ollama:/models:ro
+    read_only: true
+    tmpfs: ['/tmp:uid=10001,gid=10001,mode=1770']
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import json,urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:11435/api/version',timeout=5))['version']=='0.40.21'; assert any(x['digest']=='500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41' for x in json.load(urllib.request.urlopen('http://127.0.0.1:11435/api/tags',timeout=5))['models'])"]
+      interval: 15s
+      timeout: 12s
+      retries: 10
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  app:
+    image: mealplan-app:m5
+    build:
+      context: .
+      target: app
+    platform: linux/amd64
+    network_mode: host
+    user: '10001:10001'
+    volumes: *storage
+    read_only: true
+    tmpfs: ['/tmp:uid=10001,gid=10001,mode=1770']
+    environment:
+      LLM_PROVIDER: ollama
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    depends_on:
+      model:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health',timeout=5).status==200"]
+      interval: 20s
+      timeout: 8s
+      retries: 6
+      start_period: 40s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}

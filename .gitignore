@@ -22,3 +22,6 @@ data/delivery/*
 # Local rendered reviews and artifact-authoring workspaces.
 outputs/
 work/
+
+# Docker bind-mounted runtime data; never commit weights, indexes or user sessions.
+runtime/
