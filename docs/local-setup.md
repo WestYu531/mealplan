@@ -15,7 +15,7 @@ The tested local machine has Apple Silicon and 18 GB unified memory. Other machi
 
 ## 2. Verify and unpack the data
 
-Obtain the two archives listed in the [README](../README.md) from the project team. Put them in `data/delivery/`, then run:
+Download the two archives using the Google Drive links in the [README](../README.md); they are available without signing in. Put them in `data/delivery/`, then run:
 
 ```bash
 .venv-langgraph/bin/python deploy/data_assets.py

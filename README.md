@@ -15,14 +15,14 @@ The repository is private; request repository access from the project team befor
 
 ## Required data
 
-Obtain these two release archives from the project team and place them in `data/delivery/`:
+Download both archives from the [Google Drive release folder](https://drive.google.com/drive/folders/1-dOeC3xvSPZsosd-kP8-eXmII0IghZFV) and place the original `.tar.gz` files in `data/delivery/`:
 
 | Archive | Contents |
 | --- | --- |
-| `mealplan-100k-v1.tar.gz` | 100,000 standardized source recipes, provenance and frozen processing resources |
-| `mealplan-runtime-support-v1.tar.gz` | Reviewed Western recipes and the separate five-day meal-prep library |
+| [mealplan-100k-v1.tar.gz](https://drive.google.com/file/d/1MbDX6KJN4nCCwGMfDG-sogfhM1gn_38D/view?usp=drivesdk) | 100,000 standardized source recipes, provenance and frozen processing resources |
+| [mealplan-runtime-support-v1.tar.gz](https://drive.google.com/file/d/1Iq_T4n-bexOmIhuEzb1uxGKGNsm36QVu/view?usp=drivesdk) | Reviewed Western recipes and the separate five-day meal-prep library |
 
-**Data access is not yet self-service:** no verified shared download URL is published in this repository. Obtain both files from the team before running setup. They are excluded from GitHub, together with weights, credentials, sessions and test outputs. File sizes and SHA-256 checksums are in [the data manifest](deploy/data-manifest.json).
+The files are read-only to anyone with the link; no Google sign-in is required. Use Drive’s Download button; the larger archive may show a virus-scan size warning before download. Anonymous full-file downloads and SHA-256 checks were verified on December 6, 2026. File sizes and SHA-256 checksums are in [the data manifest](deploy/data-manifest.json), also included in the shared folder. Follow the selected setup guide to verify/unpack the files. Archives, weights, credentials, sessions and test outputs remain excluded from GitHub.
 
 The 100k dataset contains tagged quantity/nutrition estimates; it is not 100k manually reviewed Western lunches. Five-day preparation uses a smaller reviewed library. See [data release and reproduction](docs/data-delivery-current.md).
 
@@ -35,7 +35,7 @@ Choose one route; do not start two stacks on the same ports.
 | macOS local trial | Python 3.12, the two data archives, and internet for first-time model downloads. Follow [local setup](docs/local-setup.md). Validated on Apple Silicon with 18 GB memory. |
 | Docker server | Linux x86_64, Docker Engine/Compose v2, NVIDIA GPU/driver and NVIDIA Container Toolkit. Follow [Docker setup](deploy/DOCKER.md). Python dependencies are packaged inside the images. |
 
-**Docker status:** configuration checks have passed; image build, Linux/NVIDIA execution and external access have not yet been accepted. Docker deployment validation is still pending. Do not treat the presence of Docker files as a completed deployment.
+**Docker status:** application-image build and app-only container checks passed on Apple Silicon through Linux x86_64 emulation, including reading the 100k index, rendering the UI, generating the three-lunch example and serving the banner. Model-image build, Compose initialization, NVIDIA inference and external access still require acceptance; this is not a completed GPU deployment.
 
 After first-time macOS setup, start without opening a browser:
 
