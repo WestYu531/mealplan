@@ -23,7 +23,7 @@ The prior $20 model-call budget does not authorize indefinite GPU runtime. Revie
 
 ## Data checklist and sharing
 
-Only these two existing archives are required for the core planning runtime:
+Download the following two archives from the [read-only Google Drive release folder](https://drive.google.com/drive/folders/1-dOeC3xvSPZsosd-kP8-eXmII0IghZFV). No Google sign-in is required; both full-file anonymous downloads were SHA-256 verified on December 6, 2026. Only these two archives are required for the core planning runtime:
 
 | File under `data/delivery/` | Purpose |
 | --- | --- |
