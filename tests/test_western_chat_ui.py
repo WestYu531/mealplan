@@ -153,7 +153,7 @@ class WesternChatUITests(unittest.TestCase):
         self.assertNotEqual(app.query_params['session'],old)
         self.assertEqual(app.session_state['planner_task'],'plan')
         self.assertEqual(app.button_group(key='top_nav').value,'home')
-        self.assertTrue(any('will show here' in i.value for i in app.info))
+        self.assertTrue(any('Welcome to MealPlan' in m.value for m in app.markdown))
         app.button(key='western_chat_example').click().run()
         self.assertEqual(app.button_group(key='top_nav').value,'plan')
 

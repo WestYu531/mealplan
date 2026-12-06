@@ -22,6 +22,29 @@ def fresh_state():
     return state
 
 
+# Shown on the right before the first message; replaced by the confirm step, then the plan.
+WELCOME_CARD = """
+<div class="mp-welcome">
+  <div class="mp-welcome-title">Welcome to MealPlan</div>
+  <p class="mp-welcome-lead">Plan lunches from what is already in your kitchen. Tell me your ingredients and I will build
+  1–3 lunches with portions, nutrition estimates and a shopping list.</p>
+  <div class="mp-steps">
+    <div class="mp-step mp-step-1"><div class="mp-step-num">STEP 1</div><div class="mp-step-title">🧺 Tell me what you have</div>
+      <div class="mp-step-text">Type your ingredients and how many lunches you need in the chat on the left.</div></div>
+    <div class="mp-step mp-step-2"><div class="mp-step-num">STEP 2</div><div class="mp-step-title">⚖️ Confirm the amounts</div>
+      <div class="mp-step-text">Pick the exact food and its weight, so portions and nutrition are calculated correctly.</div></div>
+    <div class="mp-step mp-step-3"><div class="mp-step-num">STEP 3</div><div class="mp-step-title">🍱 Get your lunches</div>
+      <div class="mp-step-text">Day-by-day meals, nutrition and a shopping list. Swap any dish you do not like.</div></div>
+  </div>
+  <div class="mp-facts">
+    <span class="mp-fact">📚 100,000 recipes</span><span class="mp-fact">🥗 USDA nutrition data</span>
+    <span class="mp-fact">🤖 Runs on a local AI model</span>
+  </div>
+  <p class="mp-welcome-hint">Not sure where to start? Try the 🍱 three-lunch example on the left.</p>
+</div>
+"""
+
+
 def render_plan_visuals(plan):
     """Collapsed chart and step sections under the chat; opened on click."""
     rows, target = protein_rows(plan)
@@ -242,7 +265,7 @@ def render_western_chat(root):
     with right:
         pending=state.get('quantity_pending')
         if not pending and not state.get('quantity_plan'):
-            st.info('🍱 Your ingredient amounts to confirm, and then your lunch plan, will show here.')
+            st.markdown(WELCOME_CARD, unsafe_allow_html=True)  # Constant HTML; no user text.
         conflict=state.get('dialogue_conflict')
         if conflict:
             st.warning(conflict['message'])
