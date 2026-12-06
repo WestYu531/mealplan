@@ -126,7 +126,6 @@ def _section_label(column, text):
 def render_western_workspace(root, catalog):
     from .quantified_ui import _activate, _transfer_to_chat
     title, browse = st.columns([4, 1], vertical_alignment="bottom")
-    title.subheader("Portions & nutrition")
     title.caption("Plan one person's lunches for 1–3 days from the ingredients you have weighed.")
     total=catalog.get("runtime_repository",{}).get("recipe_count",len(catalog["recipes"]))
     if catalog.get("runtime_repository"):st.caption(f"{total:,} indexed source recipes · project portions and input nutrition estimates · original citations retained")

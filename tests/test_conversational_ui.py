@@ -27,8 +27,7 @@ class ConversationalUITests(unittest.TestCase):
             catalog=m3_catalog();(root/'data/verified/western_catalog.json').write_text(json.dumps(catalog))
             with patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(root)}),patch('meal_agent.local_parsers.LocalIntentParser.parse',side_effect=AssertionError('Unexpected model call')) as model:
                 app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30).run()
-                app.text_area(key='western_request').set_value('I have some chicken')
-                next(b for b in app.button if b.label=='Send').click().run()
+                app.chat_input(key='western_chat').set_value('I have some chicken').run()
                 self.assertFalse(app.exception)
                 self.assertEqual(app.session_state['meal_state']['quantity_pending']['questions'],[])
                 self.assertFalse(any(w.label.startswith('Amount for') for w in app.number_input))
