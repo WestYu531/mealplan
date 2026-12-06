@@ -46,6 +46,19 @@ h3 {font-size: 1.15rem !important; letter-spacing: -0.01em;}
 
 /* Chat panel and lunch cards share one surface style */
 .st-key-health_selected_goal [data-testid="stWidgetLabel"] p {font-size: 1.15rem; font-weight: 700;}
+/* Welcome card on the empty planner (western_chat_ui.WELCOME_CARD). */
+.mp-welcome {background: #F4F6F2; border: 1px solid #D3DBD1; border-radius: 20px; padding: 24px 28px; margin-bottom: 14px;}
+.mp-welcome-title {font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 6px;}
+.mp-welcome-lead {color: #4B5D4E; margin: 0 0 18px;}
+.mp-steps {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;}
+@media (max-width: 1000px) {.mp-steps {grid-template-columns: minmax(0, 1fr);}}
+.mp-step {background: #FFFFFF; border: 1px solid #E1E6DF; border-radius: 16px; padding: 14px 16px;}
+/* Steps deepen from light to dark green, 1 -> 3. */
+.mp-step-1 {background: #F1F6EF; border-color: #DDE7D9;}
+.mp-step-2 {background: #DCE8D6; border-color: #C9DAC2;}
+.mp-step-3 {background: #C3D7BA; border-color: #ADC6A3;}
+.mp-step-3 .mp-step-num {color: #2E4434;}
+.mp-step-3 .mp-step-text {color: #3F4F43;}
 .mp-step-num {font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: #557060;}
 .mp-step-title {font-weight: 700; margin: 4px 0 4px; font-size: 0.97rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 .mp-step-text {font-size: 0.875rem; color: #5B665E; line-height: 1.45;}
@@ -53,7 +66,7 @@ h3 {font-size: 1.15rem !important; letter-spacing: -0.01em;}
 .mp-fact {font-size: 0.8125rem; padding: 3px 12px; border-radius: 999px; background: #DCE6D6; color: #3F5A45; font-weight: 600;}
 .mp-welcome-hint {margin: 14px 0 0; font-size: 0.875rem; font-style: italic; color: #66706A;}
 /* Page header banner (app.render_top_nav): food photo, title top left, mode buttons top right. */
-.st-key-mp_header {background: #2A5232 border-radius: 22px; padding: 24px 32px; margin-bottom: 8px; aspect-ratio: 6 / 1; min-height: 160px; box-sizing: border-box;}
+.st-key-mp_header {background: #2A5232 url('app/static/header-banner.jpg?v=10') center / cover no-repeat; border-radius: 22px; padding: 24px 32px; margin-bottom: 8px; aspect-ratio: 6 / 1; min-height: 160px; box-sizing: border-box;}
 @media (max-width: 900px) {.st-key-mp_header {aspect-ratio: auto; padding: 24px;}}
 .st-key-mp_header h1 {color: #FFFFFF !important; font-family: 'Fraunces', Georgia, serif !important; font-weight: 600 !important; letter-spacing: 0 !important; font-size: 2.6rem !important; padding: 0 !important; margin: 0 !important; line-height: 1.1; text-shadow: 0 2px 14px rgba(0,0,0,0.25);}
 .st-key-top_nav div:has(> button[data-variant="segmented_control"]) {background: rgba(28,52,34,0.62); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 6px 8px; backdrop-filter: blur(8px); width: fit-content; margin-left: auto;}

@@ -26,6 +26,8 @@ redTextColor = "#7D4E48"
 address = "127.0.0.1"
 port = 8501
 headless = true
+# Serves ./static at app/static/ (header banner image).
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
