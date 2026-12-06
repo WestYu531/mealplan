@@ -310,7 +310,6 @@ def render_meal_prep(root):
         except (OSError,ValueError,KeyError,TypeError) as exc:st.session_state['prep_notice']=('error',str(exc)+' The saved prep plan is retained.')
         except Exception as exc:st.session_state['prep_notice']=('error',f'The model or local operation is unavailable ({type(exc).__name__}). Your saved prep plan is retained.')
     title,new=st.columns([4,1],vertical_alignment='bottom')
-    title.subheader('Five-day meal prep')
     title.caption('Cook once or twice, then eat Monday to Friday. One person; chilled or frozen lunches reheated at work.')
     if new.button('New prep plan',key='p4_new',width='stretch'):
         st.query_params['prep_session']='prep-'+uuid.uuid4().hex[:12]

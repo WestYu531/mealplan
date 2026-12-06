@@ -42,10 +42,7 @@ class WesternChatUITests(unittest.TestCase):
         current=app.session_state['meal_state']
         expected_calls=int(direct_edit(text,current,load_active_catalog(self.root,current.get('quantity_plan'))) is None)
         self.model.side_effect=None;self.model.return_value=(parsed,{'total_tokens':10})
-        if app.chat_input:app.chat_input[0].set_value(text).run()
-        else:
-            app.text_area(key="western_request").set_value(text)
-            next(b for b in app.button if b.label=="Send").click().run()
+        app.chat_input(key='western_chat').set_value(text).run()
         self.assertEqual([e.message for e in app.exception],[])
         self.assertEqual(self.model.call_count-count,expected_calls)
     def demo(self,app):
@@ -107,7 +104,7 @@ class WesternChatUITests(unittest.TestCase):
         from test_complete_lunch import m3_catalog
         (self.root/'data/verified/western_catalog.json').write_text(json.dumps(m3_catalog()))
         app=self.app();old=self.demo(app)
-        app.radio(key='health_selected_goal').set_value('fat_loss').run()
+        app.button_group(key='health_selected_goal').set_value('fat_loss').run()
         self.assertFalse(app.exception)
         self.assertEqual({w.key for w in app.number_input if w.key.startswith('health_profile_')},
                          {'health_profile_age','health_profile_height','health_profile_weight'})
@@ -122,7 +119,7 @@ class WesternChatUITests(unittest.TestCase):
         self.assertEqual(state['nutrition_profile'],{'sex':'male','age':30,'height_cm':'175.0','weight_kg':'70.0'})
         self.assertTrue(state['quantity_plan']['request']['targets'])
         self.assertEqual(state['quantity_plan']['request']['inventory'],old['request']['inventory'])
-        app.radio(key='health_selected_goal').set_value('eat_well').run()
+        app.button_group(key='health_selected_goal').set_value('eat_well').run()
         self.assertFalse(app.exception)
         self.assertFalse(any(w.key.startswith('health_profile_') for w in app.number_input))
         app.button(key='health_eat_well').click().run();self.assertFalse(app.exception)
@@ -137,7 +134,7 @@ class WesternChatUITests(unittest.TestCase):
 
     def test_eat_well_on_a_fresh_chat_needs_no_profile(self):
         app=self.app()
-        app.radio(key='health_selected_goal').set_value('eat_well').run()
+        app.button_group(key='health_selected_goal').set_value('eat_well').run()
         self.assertFalse(app.exception)
         self.assertFalse(any(w.key.startswith('health_profile_') for w in app.number_input))
         app.button(key='health_eat_well').click().run()
@@ -148,8 +145,20 @@ class WesternChatUITests(unittest.TestCase):
         self.assertTrue(state['quantity_pending'])
         self.model.assert_not_called()
 
+    def test_home_opens_a_fresh_welcome_conversation(self):
+        app=self.app();self.demo(app)
+        old=app.query_params['session']
+        app.button_group(key='top_nav').set_value('home').run()
+        self.assertEqual([e.message for e in app.exception],[])
+        self.assertNotEqual(app.query_params['session'],old)
+        self.assertEqual(app.session_state['planner_task'],'plan')
+        self.assertEqual(app.button_group(key='top_nav').value,'home')
+        self.assertTrue(any('will show here' in i.value for i in app.info))
+        app.button(key='western_chat_example').click().run()
+        self.assertEqual(app.button_group(key='top_nav').value,'plan')
+
     def test_default_chat_demo_swap_and_restore_use_no_index_or_model(self):
-        app=self.app();self.assertEqual(len(app.text_area),1)
+        app=self.app();self.assertEqual(len(app.chat_input),1)
         original=self.demo(app);self.model.assert_not_called()
         app.button(key='chatq_replace_2').click().run()
         self.assertEqual([e.message for e in app.exception],[])
@@ -225,7 +234,7 @@ class WesternChatUITests(unittest.TestCase):
         updates=[{'nutrient':n,'bound':'max','value':v,'unit':'g'} for n,v in [('fat_g','100'),('carbohydrate_g','200'),('protein_g','1000')]]
         self.send(app,'Confirm these per-lunch macro maxima.',intent({'target_updates':updates,'target_scope':'per_meal'}))
         before=copy.deepcopy(app.session_state['meal_state']['quantity_plan']['request']['targets'])
-        app.radio(key='planning_workspace').set_value('份量与营养（试用）').run()
+        app.button_group(key='top_nav').set_value('quantified').run()
         self.assertEqual([e.message for e in app.exception],[])
         next(b for b in app.button if b.label=='Generate plan').click().run()
         self.assertEqual([e.message for e in app.exception],[])
@@ -275,7 +284,7 @@ class WesternChatUITests(unittest.TestCase):
         self.assertIsNone(app.session_state['meal_state']['quantity_plan'])
         self.assertNotIn('qplan',app.query_params)
         self.assertTrue(saved.is_file())
-        app.radio(key='planning_workspace').set_value('份量与营养（试用）').run()
+        app.button_group(key='top_nav').set_value('quantified').run()
         self.assertEqual([e.message for e in app.exception],[])
         self.assertNotIn('q_plan',app.session_state)
         self.model.assert_not_called()

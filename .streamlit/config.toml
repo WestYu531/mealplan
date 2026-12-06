@@ -9,6 +9,8 @@ borderColor = "#D3DBD1"
 baseRadius = "12px"
 buttonRadius = "12px"
 font = "Inter, sans-serif"
+# 16 px base text (Streamlit's default); set to 18 for larger text.
+baseFontSize = 16
 headingFont = "'Plus Jakarta Sans', Inter, sans-serif"
 chartCategoricalColors = ["#557060", "#8E9FAE", "#C9B48C", "#BF9690", "#8BA392"]
 greenBackgroundColor = "#DCE6D6"

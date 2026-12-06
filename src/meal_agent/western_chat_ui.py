@@ -25,7 +25,7 @@ def fresh_state():
 def render_plan_visuals(plan):
     """Collapsed chart and step sections under the chat; opened on click."""
     rows, target = protein_rows(plan)
-    with st.expander("Protein per lunch"):
+    with st.expander("💪 Protein per lunch"):
         import altair as alt
         bars = alt.Chart(alt.Data(values=rows)).mark_bar(color="#557060", cornerRadiusEnd=6, size=18).encode(
             x=alt.X("protein:Q", title="Protein (g)"), y=alt.Y("day:N", title=None, sort=None),
@@ -38,7 +38,7 @@ def render_plan_visuals(plan):
         st.altair_chart(chart.properties(height=alt.Step(36)), width="stretch")
         st.caption(f"Dashed line: your {target:g} g per-lunch minimum." if target is not None
                    else "No protein target set; values are estimates only.")
-    with st.expander("Cooking steps by day"):
+    with st.expander("👩‍🍳 Cooking steps by day"):
         for day in cooking_steps(plan):
             st.markdown(f"**Day {day['day']} · {day['title']}**")
             st.markdown("\n".join(f"{i}. {step}" for i, step in enumerate(day["steps"], 1)) or "No steps listed.")
@@ -117,9 +117,10 @@ def render_western_chat(root):
             start(new_name);st.rerun()
         return False
     with st.sidebar:
-        st.markdown('### MealPlan')
-        if st.button('New conversation',key='new_western_session',width='stretch'): start();st.rerun()
-        with st.expander('Open saved conversation'):
+        st.markdown('### 🥗 MealPlan')
+        if st.button('➕ New conversation',key='new_western_session',width='stretch'): start();st.rerun()
+        with st.expander('📂 Open saved conversation'):
+            st.caption('This conversation: `'+name+'`')
             with st.form('western_open_session'):
                 entered=st.text_input('Conversation name')
                 if st.form_submit_button('Open conversation'):
@@ -129,9 +130,7 @@ def render_western_chat(root):
                         load_session(saved,aliases)
                         start(entered);st.rerun()
                     except (OSError,ValueError,KeyError,TypeError): st.error('Could not open this saved conversation.')
-        st.caption('Current conversation');st.code(name,language=None)
-        st.write('Lunches for one person · Plan up to three lunches here, or choose Five-day meal prep for your work week.')
-        st.caption('Text requests use the self-hosted local model. Examples, swaps and downloads run locally. Nutrition estimates use ingredient input weights; cooking times are not verified.')
+        st.caption('Lunches for one person. Plan up to three lunches, or use 📅 Five-day prep for your work week.')
     from .recipe_finder_ui import preserve_search_form, render_recipe_finder
     preserve_search_form()
     requested_task = st.session_state.pop('next_planner_task', None)
@@ -139,9 +138,8 @@ def render_western_chat(root):
         st.session_state['planner_task'] = requested_task
     if 'planner_task' not in st.session_state:
         st.session_state['planner_task'] = 'ideas' if st.query_params.get('view') == 'ideas' else 'plan'
-    task = st.radio('What would you like to do?', ['plan', 'ideas'], index=None,
-        format_func=lambda value: {'plan': 'Plan my lunches', 'ideas': 'Explore recipe ideas'}[value],
-        key='planner_task', horizontal=True)
+    # Chosen in the top navigation row (app.render_top_nav).
+    task = st.session_state['planner_task']
     if task == 'ideas':
         st.query_params['view'] = 'ideas'
         if state.get('quantity_plan'):
@@ -152,6 +150,7 @@ def render_western_chat(root):
         return True
     st.query_params.pop('view', None)
     def action(text,parsed=None):
+        st.session_state.pop('nav_home', None)  # leaving the welcome screen: highlight Plan lunches
         if parsed is None:
             from .dialogue_policy import direct_edit
             current=st.session_state['meal_state']
@@ -200,46 +199,50 @@ def render_western_chat(root):
         st.session_state.pop('western_notice',None)
     from .health_goal_ui import render_health_goal
     render_health_goal(state,action,save_guidance)
-    if state.get('quantity_plan'):
-        left,right=st.columns([1,2],gap='large')
-    else:
-        left,right=st.container(),st.container()
+    # Chat on the left, ingredients and plan on the right from the first screen on, so the
+    # layout never jumps when the first message is sent (same layout as PR #8).
+    left,right=st.columns([1,2],gap='large')
     with left:
-        st.header('Planning chat' if state.get('quantity_plan') else 'What’s in your kitchen?')
-        st.caption('Tell me what you own, ask for recipe ideas, or change your lunch plan. Confirm food types and weights when you are ready to calculate portions.')
-        if state['messages'] or state.get('quantity_plan') or state.get('quantity_pending') or st.session_state.get('western_local_messages'):
-            with st.container(height=520,border=False,autoscroll=True,key='western_chat_panel'):
-                for message in [*state['messages'], *st.session_state.get('western_local_messages', [])]:
-                    with st.chat_message(message['role']):
-                        from .meal_preferences import SIMPLE_NOTICE
-                        st.write(message['text'].replace(SIMPLE_NOTICE,'Simpler recipes preferred.') if message['role']=='assistant' else message['text'])
-            if state.get('quantity_plan'):
-                render_plan_visuals(state['quantity_plan'])
-            prompt=st.chat_input('Ask for a change…',key='western_chat',max_chars=4000)
-        else:
-            with st.form('western_start_plan',clear_on_submit=True):
-                request=st.text_area('Your ingredients and preferences',key='western_request',max_chars=4000,
-                    placeholder='I have chicken and broccoli. Plan three lunches.')
-                submitted=st.form_submit_button('Send',type='primary')
-            prompt=request.strip() if submitted else None
+        st.header('💬 Planning chat' if state.get('quantity_plan') else '🧺 What’s in your kitchen?')
+        messages=[*state['messages'], *st.session_state.get('western_local_messages', [])]
+        # The panel grows with the conversation and only scrolls once it gets long.
+        panel={'height':520,'autoscroll':True} if len(messages)>4 else {}
+        with st.container(border=False,key='western_chat_panel',**panel):
+            if not messages:
+                with st.chat_message('assistant'):
+                    st.write('👋 Hi, I’m your meal planning assistant! Tell me what you have and how many lunches you need, e.g. “I have 500 g raw chicken breast and 400 g broccoli. Plan 3 lunches.”')
+            for message in messages:
+                with st.chat_message(message['role']):
+                    from .meal_preferences import SIMPLE_NOTICE
+                    st.write(message['text'].replace(SIMPLE_NOTICE,'Simpler recipes preferred.') if message['role']=='assistant' else message['text'])
+        if state.get('quantity_plan'):
+            render_plan_visuals(state['quantity_plan'])
+        # st.chat_input sends on Enter (Shift+Enter adds a new line), from the first message on.
+        prompt=st.chat_input('Ask for a change…' if messages else 'Type what you have…',key='western_chat',max_chars=4000)
         if prompt:action(prompt);st.rerun()
         if st.session_state.get('western_local_route') == 'prep_help':
-            if st.button('Open five-day meal prep', key='western_open_prep'):
+            if st.button('📅 Open five-day meal prep', key='western_open_prep'):
                 st.session_state['next_workspace'] = '五天备餐'
                 st.rerun()
-        if st.button('Find recipe ideas without weighing', key='western_open_finder'):
+        example_clicked=st.button('🍱 Try a three-lunch example',key='western_chat_example',width='stretch', help='Plan three lunches from confirmed test ingredients.')
+        if st.button('🔍 Recipe ideas', key='western_open_finder', width='stretch', help='Find recipe ideas without weighing your food.'):
             st.session_state['next_planner_task'] = 'ideas'
             st.rerun()
-        st.caption('Recipe search uses a larger source corpus; measured plans use the reviewed catalog.')
-        if st.button('Try a three-lunch example',key='western_chat_example',width='stretch'):
+        if example_clicked:
             q=empty_quantity()
             q.update(inventory_mode='set',items=[{'ingredient':n,'quantity':v,'unit':'g','state':form,'basis_confirmed':True,'operation':'set','replaces':None}
                 for n,v,form in [('chicken breast','500','raw'),('dry pasta','300','dry'),('broccoli','500','raw'),('olive oil','100','as_sold')]])
             intent={**empty_intent('plan'),'days':3,'ingredient_context':'inventory','planning_mode':'quantified','quantity':q}
             action('Demo: confirmed edible input stock for three lunches.',intent);st.rerun()
-        st.caption('The example uses confirmed test inputs; your own amounts are never guessed.')
+        with st.expander('ℹ️ About these estimates'):
+            st.caption('Tell me what you own, ask for recipe ideas, or change your lunch plan. Confirm food types and weights when you are ready to calculate portions.')
+            st.caption('Text requests use the self-hosted local model. Examples, swaps and downloads run locally. Nutrition estimates use ingredient input weights; cooking times are not verified.')
+            st.caption('Recipe search uses a larger source corpus; measured plans use the reviewed catalog.')
+            st.caption('The example uses confirmed test inputs; your own amounts are never guessed.')
     with right:
         pending=state.get('quantity_pending')
+        if not pending and not state.get('quantity_plan'):
+            st.info('🍱 Your ingredient amounts to confirm, and then your lunch plan, will show here.')
         conflict=state.get('dialogue_conflict')
         if conflict:
             st.warning(conflict['message'])
@@ -271,7 +274,7 @@ def render_western_chat(root):
                 st.rerun()
         if state.get('quantity_plan') or pending:
             simple=(pending or {}).get('catalog_options',{}).get('prefer_simple',(state.get('quantity_plan') or {}).get('request',{}).get('prefer_simple',False))
-            if st.button('Clear simplicity preference' if simple else 'Prefer simpler recipes',key='western_simple_preference'):
+            if st.button('✖️ Clear simplicity preference' if simple else '🥕 Prefer simpler recipes',key='western_simple_preference'):
                 parsed={**empty_intent('plan'),'planning_mode':'quantified','quantity':{**empty_quantity(),'prefer_simple':not simple}}
                 action('Clear simplicity preference' if simple else 'Prefer simpler recipes; keep stock and confirmed conditions.',parsed)
                 st.rerun()
@@ -280,7 +283,7 @@ def render_western_chat(root):
                 with st.expander('How simpler recipes are selected'):
                     from .meal_preferences import SIMPLE_NOTICE
                     st.write(SIMPLE_NOTICE)
-        if pending and st.button('Cancel pending changes',key='western_cancel_pending'):
+        if pending and st.button('↩️ Cancel pending changes',key='western_cancel_pending'):
             cancel={**empty_intent('plan'),'quantity':{**empty_quantity(),'cancel_pending':True}}
             action('Cancel the pending edits; keep my saved menu and confirmed conditions.',cancel)
             st.rerun()
@@ -302,7 +305,7 @@ def render_western_chat(root):
         if pending and pending.get('questions'):
             with st.expander('Other pending questions'):
                 st.warning(' '.join(pending['questions']))
-        with st.expander('Current conditions and pending inventory'):
+        with st.expander('📋 Current conditions and pending inventory'):
             plan=state.get('quantity_plan')
             catalog=load_active_catalog(root,plan)
             request=plan['request'] if plan else {}

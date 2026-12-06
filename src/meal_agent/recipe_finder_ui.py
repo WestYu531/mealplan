@@ -33,7 +33,8 @@ def names(text):
 
 
 def render_recipe_finder(root, *, embedded=False):
-    st.header('Recipe ideas' if embedded else 'Find recipes')
+    if not embedded:  # Embedded under the top navigation, which already titles the page.
+        st.header('Find recipes')
     st.caption('Get recipe ideas without weighing your food. Build a measured lunch plan when you need quantities and nutrition estimates.')
     try: available = capabilities(root)
     except (OSError, ValueError, sqlite3.Error, KeyError):
