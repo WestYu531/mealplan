@@ -45,8 +45,86 @@ def component_literal(text,options,*,prep=False):
     return {'day':day,'role':role,'id':identifier}
 
 
+def simple_constraint_literal(text):
+    """A complete explicit constraint, never a prefix of a compound request."""
+    clean=re.sub(r'^please\s+','',text.strip().rstrip('.!?。！？'),flags=re.I)
+    parts=re.split(r'[;.]\s*',clean,maxsplit=1)
+    if len(parts)>1:
+        words=re.findall(r'[a-z]+|\d+',parts[1].casefold())
+        allowed=set('keep retain my the all other existing current saved stock amounts weights conditions targets menu days inventory unchanged same'.split())
+        if not words or words[0] not in {'keep','retain'} or any(w not in allowed for w in words):return None
+        clean=parts[0].strip()
+    def foods(phrase):
+        values=[re.sub(r'^(?:the|my|some)\s+','',x.strip(),flags=re.I) for x in re.split(r',|\band\b',phrase,flags=re.I) if x.strip()]
+        banned=r'\b(?:add|use|include|replace|change|set|plan|buy|need|want|not|no|never|without|if|unless|except|but|also|only|or|must|should|from|every|all|keep|maintain|retain|lower|raise|increase|decrease|make|allow|avoid|exclude|require|ensure|have|found|bought|limit|kcal|calories|protein|goal|target|grams|because|allergic|please|i|you|we|they|it|them|this|that|these|those|mentioned|earlier|already|discussed)\b'
+        if (1<=len(values)<=20 and all(re.fullmatch(r"[A-Za-z][A-Za-z '\-]{0,100}",v) for v in values)
+                and not re.search(banned,phrase,re.I)):return values
+        return None
+    presence=[
+        ('required_remove',r'(?:withdraw|drop|remove|cancel) (?:the )?(?:requirement|rule) to (?:use|include) (.+?)(?: at least once)?'),
+        ('required_remove',r'(.+?) (?:is|are) no longer required(?: at least once)?'),
+        ('required_remove',r'no longer require (.+?)(?: at least once)?'),
+        ('required_add',r'(?:at least (?:one|1)|one|a single) (?:of (?:(?:my|the) )?)?(?:lunch(?:es)?|meal(?:s)?|days?) (?:needs? to|must|has to|should) (?:include|use|contain) (.+)'),
+        ('required_add',r'(?:use|include|require) (.+?) (?:at least once|in at least (?:one|1) (?:lunch|meal)|in one of (?:my |the )?(?:lunches|meals))'),
+        ('required_add',r'(?:make sure|ensure) (.+?) (?:appears?|is used|is included) at least once')]
+    for field,pattern in presence:
+        match=re.fullmatch(pattern,clean,re.I)
+        if match:
+            names=foods(match.group(1))
+            if names:return {**empty_quantity(),field:names}
+    exclude=re.fullmatch(r'(?:leave out|omit|skip) (.+?)(?: from (?:all (?:of )?)?(?:(?:the|my) )?(?:lunches|meals|menu))?',clean,re.I)
+    if exclude:
+        phrase=exclude.group(1)
+        foods=[x.strip() for x in re.split(r',|\band\b',phrase,flags=re.I) if x.strip()]
+        forbidden=r'\b(?:add|use|include|replace|change|set|plan|buy|need|want|not|no|never|without|if|unless|except|but|also|only|or|must|should|from|every|all|keep|maintain|retain|lower|raise|increase|decrease|make|allow|avoid|exclude|require|ensure|have|found|bought|limit|kcal|calories|protein|goal|target|grams|because|allergic|please)\b'
+        if (1<=len(foods)<=20 and all(re.fullmatch(r"[A-Za-z][A-Za-z '\-]{0,100}",f) for f in foods)
+                and not re.search(forbidden,phrase,re.I)):
+            return {**empty_quantity(),'excluded_add':foods}
+    core=re.sub(r' (?:this time|throughout (?:(?:this|my|the) )?(?:whole )?menu|across (?:(?:this|my|the) )?(?:whole )?menu)$','',clean,flags=re.I)
+    patterns=[r'(?:i (?:can|will) eat )?only (.+?) for (?:(?:the|my) )?mains',
+              r'only (.+?) mains (?:are )?(?:allowed|permitted)',
+              r'(?:restrict|limit) (?:all (?:of )?)?(?:(?:my|the) )?(?:main dishes|mains) to (.+)']
+    aliases={'chicken':'chicken','pork':'pork','beef':'beef','lamb':'lamb','duck':'duck',
+             'fish':'fish','shrimp':'shrimp','prawn':'shrimp','prawns':'shrimp'}
+    for pattern in patterns:
+        match=re.fullmatch(pattern,core,re.I)
+        if not match:continue
+        names=[x.strip().casefold() for x in re.split(r',|\band\b',match.group(1),flags=re.I) if x.strip()]
+        if names and len(names)<=7 and all(n in aliases for n in names):
+            return {**empty_quantity(),'protein_groups':list(dict.fromkeys(aliases[n] for n in names))}
+    return None
+
+
+def combined_constraint_literal(text):
+    """Compose ONLY fully recognized constraint clauses; otherwise use the model.
+
+    Splitting requires an explicit new command, so food-name conjunctions are
+    never split. Unrecognized stock, numeric, safety or schedule clauses prevent
+    the entire shortcut. No partial edit is published.
+    """
+    command=r'(?:please\s+)?(?:omit|skip|leave out|include|use|require|withdraw|drop|remove|cancel|restrict|limit|only|make sure|ensure)\b'
+    parts=re.split(r'\s*,?\s+and\s+(?='+command+r')',text,flags=re.I)
+    if len(parts)<2:return simple_constraint_literal(text)
+    result=empty_quantity()
+    for part in parts:
+        q=simple_constraint_literal(part)
+        if q is None:return None
+        for key in ['excluded_add','required_add','required_remove']:
+            result[key]=list(dict.fromkeys([*result[key],*q[key]]))
+            if len(result[key])>20:return None
+        groups=q['protein_groups']
+        if groups is not None:
+            if result['protein_groups'] is not None and set(result['protein_groups'])!=set(groups):return None
+            result['protein_groups']=groups
+    added={n.casefold() for n in result['required_add']}
+    if added & {n.casefold() for n in result['excluded_add']+result['required_remove']}:return None
+    return result
+
+
 def ordinary_literal(text,state):
     clean=text.strip().rstrip('.!?。！？').strip()
+    constraint=combined_constraint_literal(clean)
+    if constraint is not None:return {**empty_intent('plan'),'quantity':constraint}
     if re.fullmatch(r'(?:remove|clear|drop) all (?:numeric )?(?:nutrient |nutrition )?(?:targets|goals)(?:[.;] keep all stock and (?:the )?menu length)?',clean,re.I):
         return {**empty_intent('plan'),'quantity':{**empty_quantity(),'clear_targets':True}}
     if re.fullmatch(r'(?:make (?:this|it) (?:a )?)?dish[ -]only(?: plan)?(?:,? (?:without|with no) automatic (?:staple or vegetable|staple or side|staple and side) additions)?',clean,re.I):

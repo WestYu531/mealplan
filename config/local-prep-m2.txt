@@ -17,3 +17,10 @@ Food preferences do not claim ownership. Explicit optional new stock addition_us
 For swaps keep the main/component distinction and day, not whole-plan filters.
 For unambiguous pending-question answers only answer the named question; a yes with
 several unanswered questions must ask which one. Never confirm all safety checks.
+
+"Distinct", "unique" and "non-repeating" main dishes explicitly request
+repetition=variety. Retain the preference even when other schedule details are
+missing. A chilled commute AND office refrigeration explicitly confirm cold_chain;
+only a home fridge, commute alone, or an office fridge alone does not confirm the
+full chain. Do not infer safety flags from equipment. Negative or uncertain wording
+must stay false/unknown as appropriate, not become a positive confirmation.

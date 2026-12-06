@@ -87,9 +87,9 @@ def scoped_schema(text,context):
     if has(r'\b(?:only|allowed|restrict|filter)\b|只能|只吃|限定'):qkeys.add('protein_groups')
     if has(r'\bmeat\b|肉|荤'):qkeys.add('require_meat')
     if has(r'portion|serving size|份量'):qkeys.add('allow_portion_adjustment')
-    if has(r"do not use|don't use|avoid|exclude|exclusion|ban|no (?:onion|mushroom|fish|beef|chicken)|不吃|不要|禁|过敏"):
+    if has(r"do not use|don't use|avoid|exclude|exclusion|ban|leave out|omit|skip|without|keep .{0,60} out|no (?:onion|mushroom|fish|beef|chicken)|不吃|不要|禁|过敏"):
         qkeys.update(['excluded_add','excluded_remove'])
-    if has(r'at least once|must (?:use|include)|use .*once|require .*once|withdraw.*require|至少|必须|取消.*必须'):
+    if has(r'at least (?:once|one|1)|at minimum (?:one|1)|must (?:use|include)|use .*once|require .*once|(?:one|a single) (?:lunch|meal|day).{0,40}(?:use|include|contain)|(?:use|include).{0,60}(?:somewhere|one of)|withdraw.*require|至少|必须|取消.*必须'):
         qkeys.update(['required_add','required_remove'])
     if has(r'remove|clear|drop|withdraw|取消|清除|删除') and has(r'target|goal|bound|目标|上限|下限'):
         qkeys.add('clear_targets')
@@ -125,6 +125,11 @@ def extended_messages(text,context,schema):
     samples=[
         ('Keep the main but change day two pasta to potatoes.',{**neutral,'action':'replace','replace_day':2,'extra':{'quantity':{'replacement_component':{'role':'staple','id':'Plain boiled potatoes'}}}}),
         ('Do not use mushrooms, and use chicken at least once.',{**neutral,'extra':{'quantity':{'excluded_add':['mushrooms'],'required_add':['chicken']}}}),
+        ('Only lamb mains are allowed across my menu.',{**neutral,'extra':{'quantity':{'protein_groups':['lamb']}}}),
+        ('Omit celery from my lunches.',{**neutral,'extra':{'quantity':{'excluded_add':['celery']}}}),
+        ('One lunch needs to include pork.',{**neutral,'extra':{'quantity':{'required_add':['pork']}}}),
+        ('Remove the requirement to include shrimp at least once.',{**neutral,'extra':{'quantity':{'required_remove':['shrimp']}}}),
+        ('Leave out celery, and include peas in at least one lunch.',{**neutral,'extra':{'quantity':{'excluded_add':['celery'],'required_add':['peas']}}}),
         ('Cancel the pending changes.',{**neutral,'extra':{'quantity':{'cancel_pending':True}}}),
         ('Yes, I confirm the raw edible basis you asked about.',{**neutral,'extra':{'quantity':{'confirm_requested_basis':True}}}),
         ('Only correct the fat minimum unit to grams, keeping its value.',{**neutral,'targets':[{'nutrient':'fat_g','bound':'min','value':None,'unit':'g'}],'extra':{}}),
@@ -265,9 +270,9 @@ def scoped_prep_schema(text,state,catalog):
     if has(r'\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}|date|monday|sunday|tomorrow|timezone|日期|周一|周日|明天|时区'):
         updates.update(['first_lunch_date','lunch_time','timezone','prep_start','prep_end','second_prep_start','second_prep_end'])
     if has(r'weekend|split.week|cook once|cook twice|one session|two sessions|周末|两次|一次'):updates.add('strategy')
-    if has(r'repetit|variety|different main|few.*batch|重复|不同|少.*批'):updates.add('repetition')
+    if has(r'repetit|repeat|variety|varied|different main|distinct|unique|non.repeating|few.*batch|重复|不同|少.*批'):updates.add('repetition')
     if has(r'oven|hob|grill|equipment|stove|烤箱|炉|锅|设备'):updates.add('equipment')
-    for key,pattern in [('freezer',r'freez|冷冻'),('cold_chain',r'cold.chain|transport|at work|workplace|travel|冷链|运输|公司.*冷藏'),
+    for key,pattern in [('freezer',r'freez|冷冻'),('cold_chain',r'cold.chain|transport|at work|workplace|travel|commut|office|chill|refrigerat|冷链|运输|公司.*冷藏'),
                         ('microwave',r'microwave|微波'),('thermometer',r'thermometer|温度计'),('future_supply_confirmed',r'future.*suppl|ingredients.*later|usable.*later|later.*ingredients|后续.*食材')]:
         if has(pattern):updates.add(key)
     from .food_lookup import registry,terms
@@ -285,8 +290,8 @@ def scoped_prep_schema(text,state,catalog):
         if has(r'staple|side|pasta|potato|rice|配菜|主食'):quantity.add('replacement_component')
         else:
             quantity.update(['replacement_groups','replacement_ingredients']);top.add('swap_recipe_id')
-    if has(r'require.*once|at least once|必须|至少'):quantity.update(['required_add','required_remove'])
-    if has(r"avoid|exclude|do not use|don't use|不要|不吃"):quantity.update(['excluded_add','excluded_remove'])
+    if has(r'require.*once|at least (?:once|one|1)|(?:one|a single) (?:lunch|meal|day).{0,40}(?:use|include|contain)|必须|至少'):quantity.update(['required_add','required_remove'])
+    if has(r"avoid|exclude|do not use|don't use|leave out|omit|skip|without|keep .{0,60} out|不要|不吃"):quantity.update(['excluded_add','excluded_remove'])
     if has(r'only|allowed|restrict|只能|只吃'):quantity.add('protein_groups')
     if has(r'meat|荤|肉'):quantity.add('require_meat')
     if has(r'portion|份量'):quantity.add('allow_portion_adjustment')
@@ -325,6 +330,8 @@ class LocalIntentParser:
             _keys(extra,schema['properties']['extra']['properties'],'inactive extra')
             if 'quantity' in extra:_keys(extra['quantity'],schema['properties']['extra']['properties']['quantity']['properties'],'inactive quantity')
             parsed=legacy_compat(compile_extended(raw,text),state)
+            if parsed['intent']!='replace' and (parsed.get('quantity') or {}).get('replacement_groups'):
+                raise ValueError('A day-replacement field cannot silently become a plan-wide condition.')
             projected=project_owned_literals(parsed,text)
             if projected:usage['source_literal_fields']=projected
             items=(parsed.get('quantity') or {}).get('items',[])
@@ -394,6 +401,8 @@ class LocalPrepParser:
             if 'updates' in raw:_keys(raw['updates'],update_keys,'inactive prep update')
             if raw.get('quantity') is not None:_keys(raw['quantity'],quantity_keys,'inactive prep quantity')
             parsed=compile_prep(raw,text)
+            if parsed['action']!='replace' and (parsed.get('quantity') or {}).get('replacement_groups'):
+                raise ValueError('A day-replacement field cannot silently become a plan-wide condition.')
             if parsed['action']=='plan':
                 literal=prep_literals(text)
                 parsed['updates'].update(literal)

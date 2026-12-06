@@ -424,11 +424,16 @@ def _replace_quantified(catalog, plan, day, *, protein_groups=None, required_ing
     candidate_request=copy.deepcopy(request)
     if protein_groups is not None:candidate_request["protein_groups"]=protein_groups
     candidate_request["required_ingredients"]=list(dict.fromkeys([*request.get("required_ingredients",[]),*(required_ingredients or [])]))
-    prepare_candidates(catalog,candidate_request,plan)
-    groups = variants(catalog, request)
     banned = {meal["recipe_id"] for meal in plan["meals"]}
     for change in plan.get("history", []):
         banned.update([change["old_recipe_id"], change["new_recipe_id"]])
+    # Exclude used mains BEFORE retrieval limits, then retain the current menu
+    # snapshot. Repeated swaps must get fresh candidates for every stocked protein.
+    prepare_candidates(catalog,candidate_request,plan,exclude_ids=banned)
+    groups = variants(catalog, request)
+    from .inventory_priority import inventory_priority,stocked_main_coverage
+    stock_priority=inventory_priority(catalog,request["inventory"])
+    coverage=stocked_main_coverage(catalog,request["inventory"])
     old = next(meal for meal in plan["meals"] if meal["day"] == day)
     recipe_groups = {r['id']:r.get('group') for r in catalog['recipes']}
     candidates = []
@@ -447,11 +452,11 @@ def _replace_quantified(catalog, plan, day, *, protein_groups=None, required_ing
             from .meal_preferences import menu_preference_score
             from .inventory_priority import inventory_priority
             stock_score=()
-            if request.get('prefer_simple'):
+            if catalog.get('language')=='en':
                 need={}
                 for m in revised['meals']:
                     for k,v in m['ingredients_g'].items():need[k]=need.get(k,Decimal(0))+number(v)
-                stock_score=inventory_priority(catalog,request['inventory'])(need)
+                stock_score=(*coverage(revised['meals']),*stock_priority(need))
             score = (abs(number(choice["portion_factor"])-1), *stock_score, *menu_preference_score([choice],request), len(revised["shopping_list"]),
                      sum((number(item["purchase_g"]) for item in revised["shopping_list"]), Decimal(0)), identifier)
             candidates.append((score, revised))

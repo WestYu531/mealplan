@@ -1,6 +1,15 @@
 # MealPlan — 饮食规划与备餐 Agent
 
+For a macOS interactive trial, run `.venv-langgraph/bin/python scripts/local_services.py open`.
+This starts loopback-only model/web jobs through the current macOS GUI session's
+launchd, independently of a temporary command session. It does not install a login
+item. Use `scripts/local_services.py status` or `scripts/local_services.py stop`
+with the same Python environment to inspect or stop them. The jobs end on logout
+or reboot; foreground server commands below remain available on other platforms.
+
 Current native-model migration: M1/M2 are complete; [M3 evidence answers](docs/self-hosted-model-m3.md) adds local extractive RAG with validated passage citations in recipe exploration and saved lunch plans. Independent native-model evaluation and final deployment remain separate milestones.
+
+[M4 original evaluation and reproduction](docs/self-hosted-model-m4.md) preserves the first-pass findings. [M4 remediation](docs/self-hosted-model-m4-remediation.md) records scope/presence-rule and empty-search fixes, new-wording results and remaining evaluation limits; it does not replace failed first-pass scores.
 
 **2026-12-05 自部署模型 M2：**普通聊天、英文规划和五日备餐均已接入自己运行的 Qwen3-8B/Ollama，运行时不再选择 Gemini，也不会在故障时转用云端模型。已完成真实页面操作、数据算术核对与断连恢复验收；具体开发检查、缓存回放和独立评估的区别见 [M2 验收报告与启动方法](docs/self-hosted-model-m2.md)。十万条数据和现有计算工具保留，完整的本地模型 RAG 回答与片段引用仍属于 M3。
 
