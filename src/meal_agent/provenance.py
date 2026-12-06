@@ -1,10 +1,11 @@
 """Keep source inspiration, source authorship and adaptation licensing separate."""
+from .source_links import browsable_url
 
 
 def component_sources(component):
     ref=component['reference'];notes=component['adaptation_notes']
     if ref.get('publisher')=='RecipeNLG':
-        lines=[f"Original recipe: [{ref['title']}]({ref['url']}) · RecipeNLG corpus record {ref['corpus_record']}.",
+        lines=[f"Original recipe: [{ref['title']}]({browsable_url(ref['url'])}) · RecipeNLG corpus record {ref['corpus_record']}.",
             'Displayed portions and nutrition are project input estimates, not author serving or measured nutrition claims. Original methods are retained; source content is not relicensed as project-authored text.',
             f"[Dataset access and terms]({ref['license_url']}) · Original source text hash: `{ref['source_text_sha256']}`."]
     elif ref.get('publisher')=='Food.com':
