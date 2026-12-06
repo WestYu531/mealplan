@@ -4,7 +4,7 @@ import uuid
 import json
 import streamlit as st
 
-from .quantified import parse_inventory_lines, plan_quantified, replace_quantified, render_quantified
+from .quantified import display_number, display_row, parse_inventory_lines, plan_quantified, replace_quantified, render_quantified
 from .quantified_storage import load_quantified
 from .view_model import food_name, meal_card, shopping_items, week_summary
 
@@ -345,7 +345,7 @@ def render_western_meals(root, catalog, plan, on_replace=None, key_prefix="q", r
             with st.expander("👩‍🍳 How to make it"):
                 from .provenance import component_sources
                 # Everyday view: one ingredient list, the steps, allergens and recipe links.
-                st.write("**Ingredients** · " + " · ".join(f"{emoji_label(catalog, key)} {value} g" for key, value in meal["ingredients_g"].items()))
+                st.write("**Ingredients** · " + " · ".join(f"{emoji_label(catalog, key)} {display_number(value)} g" for key, value in meal["ingredients_g"].items()))
                 for i, step in enumerate(meal["steps"], 1):
                     st.write(f"{i}. {step}")
                 st.caption("⚠️ Declared ingredient allergens: " + (", ".join(x.replace("_", " ") for x in meal.get("declared_allergens", [])) or "none listed; not an allergy certification"))
@@ -357,13 +357,13 @@ def render_western_meals(root, catalog, plan, on_replace=None, key_prefix="q", r
                 st.markdown(f"[🧯 Cooking safety reference]({catalog['safety_source']})")
                 # Full provenance stays available, one switch away (expanders cannot nest).
                 if st.toggle("🔬 Show sources & details", key=f"{key_prefix}_details_{meal['day']}"):
-                    st.caption(f"Base dish portion × {meal['portion_factor']}. Input weights, not cooked portion weights.")
+                    st.caption(f"Base dish portion × {display_number(meal['portion_factor'])}. Input weights, not cooked portion weights.")
                     if meal.get('component_presence'):
                         traits=meal['component_presence']
-                        st.caption('Project component check: protein main · staple ('+', '.join(traits['staple_food_ids'])+') · vegetables '+traits['vegetable_input_g']+' g input. Not a dietary adequacy certification.')
+                        st.caption('Project component check: protein main · staple ('+', '.join(traits['staple_food_ids'])+') · vegetables '+display_number(traits['vegetable_input_g'])+' g input. Not a dietary adequacy certification.')
                         for component in meal['components']:
                             st.write(component['role'].replace('_',' ').title()+': '+component['title'])
-                            st.caption(' · '.join(food_name(catalog, k)+' '+v+' g' for k,v in component['ingredients_g'].items()))
+                            st.caption(' · '.join(food_name(catalog, k)+' '+display_number(v)+' g' for k,v in component['ingredients_g'].items()))
                     for component in meal.get("components", []):
                         for line in component_sources(component)[1:]:st.markdown(line)
                         if component.get('source_normalization'):
@@ -417,7 +417,7 @@ def render_western_shopping(catalog,plan):
         st.caption("Nothing to buy: your stock covers every listed ingredient.")
     st.caption("Edible input grams; original stock is reserved once. Package sizes and bone/skin losses are not inferred.")
     with st.expander("📊 Full inventory balance"):
-        st.dataframe([{"Food": food_name(catalog,r["ingredient"]), "Required g": r["required_g"], "Available g": r["available_g"], "Reserved g": r["from_stock_g"], "Buy g": r["purchase_g"], "Remaining g": r["remaining_g"]} for r in plan["ingredient_balance"]], hide_index=True, width="stretch")
+        st.dataframe([{"Food": food_name(catalog,r["ingredient"]), "Required g": r["required_g"], "Available g": r["available_g"], "Reserved g": r["from_stock_g"], "Buy g": r["purchase_g"], "Remaining g": r["remaining_g"]} for r in map(display_row, plan["ingredient_balance"])], hide_index=True, width="stretch")
     with st.expander("🔬 Food reference data and confirmed targets"):
         st.write("Per-lunch targets:", plan["request"]["targets"] or "None; estimates only")
         for key in sorted({k for m in plan["meals"] for k in m["ingredients_g"]}):

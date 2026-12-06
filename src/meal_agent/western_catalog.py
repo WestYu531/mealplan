@@ -1,7 +1,7 @@
 """Adapt the checked English dataset to the live quantity planner schema."""
 import copy
 
-from .quantified import catalog_digest, validate_catalog, number, text_number
+from .quantified import catalog_digest, validate_catalog, number, text_number, display_number, GRAM_FIELDS
 from .recipe_dataset import calculate_nutrition, content_digest, QUOTA
 
 ALIASES = {
@@ -80,22 +80,22 @@ def render_western_plan(plan, catalog):
     lines = ["# Western lunch plan", "", "Ingredient-input nutrition estimates, not cooked-meal measurements. These are project adaptations pending kitchen review.",
              ("Includes a protein main, a staple and vegetables under project component rules; not certification of a balanced diet." if plan["request"].get("complete_lunch") else "A main dish and optional vegetable side do not certify a complete or balanced lunch. Add an appropriate staple where needed."), ""]
     for meal in plan["meals"]:
-        lines += [f"## Day {meal['day']}: {meal['title']}", "", f"Base dish portion x {meal['portion_factor']}",
-                  ", ".join(k + "=" + v for k, v in meal["nutrition"].items()), ""]
-        lines += [f"- {catalog['foods'][key]['label']}: {value} g" for key, value in meal["ingredients_g"].items()]
+        lines += [f"## Day {meal['day']}: {meal['title']}", "", f"Base dish portion x {display_number(meal['portion_factor'])}",
+                  ", ".join(k + "=" + display_number(v) for k, v in meal["nutrition"].items()), ""]
+        lines += [f"- {catalog['foods'][key]['label']}: {display_number(value)} g" for key, value in meal["ingredients_g"].items()]
         lines += [""] + [f"{i}. {s}" for i, s in enumerate(meal["steps"], 1)]
         if meal.get('component_presence'):
             traits=meal['component_presence']
-            lines += ['', 'Component check: staple '+', '.join(traits['staple_food_ids'])+'; non-starchy vegetable inputs '+traits['vegetable_input_g']+' g.']
+            lines += ['', 'Component check: staple '+', '.join(traits['staple_food_ids'])+'; non-starchy vegetable inputs '+display_number(traits['vegetable_input_g'])+' g.']
         for component in meal.get("components", []):
             if component.get('ingredients_g'):
                 lines += ['', component['role']+': '+component['title'],
-                    'Inputs: '+', '.join(catalog['foods'][k]['aliases'][0]+' '+v+' g' for k,v in component['ingredients_g'].items()),
-                    'Component estimates: '+', '.join(k+'='+v for k,v in component['nutrition'].items())]
+                    'Inputs: '+', '.join(catalog['foods'][k]['aliases'][0]+' '+display_number(v)+' g' for k,v in component['ingredients_g'].items()),
+                    'Component estimates: '+', '.join(k+'='+display_number(v) for k,v in component['nutrition'].items())]
             from .provenance import component_sources
             lines += ['',*component_sources(component)]
     lines += ["", "## Inventory and shopping (edible input grams)", "", "| Food | Required | Available | Reserved | Purchase | Remaining |", "|---|---:|---:|---:|---:|---:|"]
-    lines += ["| " + " | ".join([r["label"], *[r[k] for k in ["required_g", "available_g", "from_stock_g", "purchase_g", "remaining_g"]]]) + " |" for r in plan["ingredient_balance"]]
+    lines += ["| " + " | ".join([r["label"], *[display_number(r[k]) for k in GRAM_FIELDS]]) + " |" for r in plan["ingredient_balance"]]
     if plan.get('inventory_feedback'):
         from .western_conversation import usage_reason
         lines += ['', '## Stock usage feedback', '']

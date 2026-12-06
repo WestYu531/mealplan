@@ -52,7 +52,7 @@ def render_plan_visuals(plan):
         import altair as alt
         bars = alt.Chart(alt.Data(values=rows)).mark_bar(color="#557060", cornerRadiusEnd=6, size=18).encode(
             x=alt.X("protein:Q", title="Protein (g)"), y=alt.Y("day:N", title=None, sort=None),
-            tooltip=[alt.Tooltip("day:N", title="Lunch"), alt.Tooltip("protein:Q", title="Protein (g)", format=".0f")])
+            tooltip=[alt.Tooltip("day:N", title="Lunch"), alt.Tooltip("protein:Q", title="Protein (g)", format=".2f")])
         chart = bars
         if target is not None:
             rule = alt.Chart(alt.Data(values=[{"target": target}])).mark_rule(
