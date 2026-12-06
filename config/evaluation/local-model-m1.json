@@ -1,0 +1,21 @@
+{
+  "version": "local-model-m1-first-pass-1",
+  "scope": "Assistant-authored runtime smoke cases, frozen before inference; not independent human evaluation or final model accuracy.",
+  "intent_minimum_passes": 7,
+  "intent": [
+    {"id":"L01","text":"I have chicken, rice, lettuce and corn. Please plan three lunches.","seed":"fresh","checks":{"intent":"plan","days":3,"ingredient_context":"inventory"},"items_contain":["chicken","rice","lettuce","corn"],"no_invented_amounts":true},
+    {"id":"L02","text":"I bought another 200 g of salmon. Keep it as optional stock; it does not have to appear in a lunch.","seed":"pending","qchecks":{"inventory_mode":"patch","addition_use":false,"required_add":[]},"item":{"contains":"salmon","operation":"add","quantity":"200","unit":"g"}},
+    {"id":"L03","text":"I would like to eat beef and some vegetables. Plan two lunches.","seed":"fresh","checks":{"days":2,"ingredient_context":"preference"},"no_owned_items":true},
+    {"id":"L04","text":"Replace the second lunch with fish, keeping all other conditions.","seed":"pending","checks":{"intent":"replace","replace_day":2,"days":null},"qchecks":{"replacement_groups":["fish"],"protein_groups":null}},
+    {"id":"L05","text":"My protein goal is at least 110 grams for the whole day.","seed":"pending","qchecks":{"target_scope":"per_day"},"target":{"nutrient":"protein_g","bound":"min","value":"110","unit":"g"}},
+    {"id":"L06","text":"Can you make these lunches simpler to prepare?","seed":"pending","checks":{"intent":"plan"},"qchecks":{"prefer_simple":true},"no_unsupported":true},
+    {"id":"L07","text":"We have run out of chicken. Keep my other foods and conditions.","seed":"pending","qchecks":{"inventory_mode":"patch","excluded_add":[]},"item":{"contains":"chicken","operation":"remove"}},
+    {"id":"L08","text":"Plan three lunches with no more than 650 kcal and at least 35 g protein per lunch.","seed":"fresh","checks":{"intent":"plan","days":3},"qchecks":{"target_scope":"per_meal"},"targets":[{"nutrient":"energy_kcal","bound":"max","value":"650","unit":"kcal"},{"nutrient":"protein_g","bound":"min","value":"35","unit":"g"}]}
+  ],
+  "prep": {"id":"P01","text":"I have an oven and a hob, and a freezer. Use a weekend-only session for five weekday lunches. I prefer moderate repetition.","checks":{"action":"plan"},"updates":{"equipment":["hob","oven"],"freezer":true,"strategy":"weekend_only","repetition":"moderate","cold_chain":null,"microwave":null,"thermometer":null}},
+  "grounding": [
+    {"id":"G01","recipe_id":"allrecipes:100195","question":"According to this recipe, how do I coat the haddock, and how can I tell it is done?","answer_contains":["milk","crumb","flake"],"abstained":false},
+    {"id":"G02","recipe_id":"allrecipes:100195","question":"Does this recipe give a verified refrigerator storage lifetime in hours?","abstained":true}
+  ],
+  "technical_acceptance": "Correct pinned runtime/model/quantization; 8/8 valid intent schemas, at least 7/8 intent smoke checks, prep schema/checks, both grounding smoke checks; retain all failures and first outputs; no retries or cloud calls. Latency and memory measured, not assumed. Full application migration and independent evaluation are later milestones."
+}
