@@ -1,6 +1,8 @@
 # MealPlan — 饮食规划与备餐 Agent
 
-**2026-12-05 自部署模型 M1：**已安装并验证项目内的 Qwen3-8B（Q4_K_M）与 Ollama 本地服务。原 Gemini 大输出协议直接迁移未通过；小协议探针在开发回归与六条新措辞检查中通过，仍需 M2 扩展全部控制并接入应用。老师要求运行时 LLM 由小组自行部署；现有网页仍使用原有 Google 配置，尚未完成运行时切换。安装、实测限制与新的 M1–M5 迁移路线见 [自部署模型 M1](docs/self-hosted-model-m1.md)。下面旧版验收记录不能当作本地模型的评估结果。
+**2026-12-05 自部署模型 M2：**普通聊天、英文规划和五日备餐均已接入自己运行的 Qwen3-8B/Ollama，运行时不再选择 Gemini，也不会在故障时转用云端模型。已完成真实页面操作、数据算术核对与断连恢复验收；具体开发检查、缓存回放和独立评估的区别见 [M2 验收报告与启动方法](docs/self-hosted-model-m2.md)。十万条数据和现有计算工具保留，完整的本地模型 RAG 回答与片段引用仍属于 M3。
+
+**2026-12-05 自部署模型 M1：**已安装并验证项目内的 Qwen3-8B（Q4_K_M）与 Ollama 本地服务。原 Gemini 大输出协议直接迁移未通过；小协议探针在开发回归与六条新措辞检查中通过，仍需 M2 扩展全部控制并接入应用。老师要求运行时 LLM 由小组自行部署；M1 提交时网页仍使用原有 Google 配置；当前状态以以上 M2 记录为准。安装、实测限制与新的 M1–M5 迁移路线见 [自部署模型 M1](docs/self-hosted-model-m1.md)。下面旧版验收记录不能当作本地模型的评估结果。
 
 **本轮两个工作包（2026-12-04）：**已修正菜型、食材归属和残缺做法检查，并将已有审核配方作为明确标注的补充；十万条原始库不变，83,395 条通过最新来源规则筛查。新 24 题首轮 P@5 为 73.3%，修复后同题回归为 75.0%，两者分开报告；494 项测试通过。本轮无新增 Google 调用；新环境复现与部署按用户安排暂停。见 [质量与评估交付记录](docs/two-quality-work-packages.md)。
 
@@ -49,7 +51,7 @@ Allrecipes 备选源已完成固定版本下载与1,000条唯一来源样本审�
 
 ## LangGraph 流程与回退
 
-已增加可切换的 LangGraph 编排，继续复用现有 Gemini 接口、规划规则和计算函数。默认 `auto`：当前 Python 环境安装了 LangGraph 就使用图流程，否则使用原实现。当前独立环境 `.venv-langgraph` 已安装图运行时，原 `.venv` 保留供回退。
+已增加可切换的 LangGraph 编排，继续复用现有规划规则和计算函数；M2 后模型接口改为自己运行的 Ollama。默认 `auto`：当前 Python 环境安装了 LangGraph 就使用图流程，否则使用原实现。当前独立环境 `.venv-langgraph` 已安装图运行时，原 `.venv` 保留供回退。
 
 ```bash
 # 使用新的独立环境启动 LangGraph 网页
@@ -80,7 +82,7 @@ python scripts/build_m5_release.py --fetch-sources --activate
 python -m streamlit run app.py
 ```
 
-已有输出时不要重复覆盖；更换配方后可用 `build_western_recipe_dataset.py --overwrite` 重新构建，再运行激活脚本。详细来源、许可证和重建步骤见 [英文西餐说明](docs/western-recipe-dataset.md)。该演示不需要 Food.com 大文件或检索索引；表单生成、换菜与采购计算不调用模型，也不需要 Google 凭证。自然语言对话另需 [Google Cloud 配置](docs/google-cloud-setup.md)，会调用模型并可能计费。
+已有输出时不要重复覆盖；更换配方后可用 `build_western_recipe_dataset.py --overwrite` 重新构建，再运行激活脚本。详细来源、许可证和重建步骤见 [英文西餐说明](docs/western-recipe-dataset.md)。该演示不需要 Food.com 大文件或检索索引；表单生成、换菜与采购计算不调用模型，也不需要 Google 凭证。自然语言对话使用 [本地模型服务](docs/self-hosted-model-m2.md)，无需 Google 凭证；先启动模型服务再启动网页。
 
 打开 `http://127.0.0.1:8501`，默认进入英文对话，可点击 **Try a three-lunch example** 免费测试。也可切换到 **Portions and nutrition**，点击 **Fill example**，选择蛋白质类别和配菜，然后点击 **Generate plan**。**Swap main dish and recalculate** 只替换指定天的主菜，并重新计算采购数量；保存的网址可恢复计划。每餐可展开方法、原食谱链接、项目改编说明和营养来源。源码仓库为私有时，项目配方链接需要仓库访问权限。
 
@@ -211,7 +213,7 @@ python scripts/evaluate_acceptance.py
                            用户修改后重新检查
 ```
 
-- **LLM**：通过 Google Cloud 的 `gemini-3.8-flash` 提取结构化意图；本地对话状态负责澄清、保留条件并调用规划或换菜工具。
+- **LLM**：通过自己运行的 Qwen3-8B/Ollama 提取结构化修改；本地对话状态负责澄清、保留条件并调用规划或换菜工具。
 - **检索**：已实现 SQLite 食材倒排检索与显式别名匹配，后续比较向量或混合检索；可选使用 Sentence Transformers 和 FAISS。
 - **Python 工具**：处理份量、营养估算、食材需求与约束，避免由模型直接编造数值。
 - **Streamlit**：提供本地网页、英文数量规划表单、每日菜单、换菜和购物清单导出。
@@ -243,8 +245,8 @@ python scripts/evaluate_acceptance.py
 ```bash
 git clone https://github.com/WestYu531/mealplan.git
 cd mealplan
-python3 -m venv .venv
-source .venv/bin/activate
+python3.12 -m venv .venv-langgraph
+source .venv-langgraph/bin/activate
 ```
 
 Windows PowerShell 使用 `py -3.12 -m venv .venv` 创建环境，再运行 `.venv\Scripts\Activate.ps1` 激活。
@@ -252,7 +254,7 @@ Windows PowerShell 使用 `py -3.12 -m venv .venv` 创建环境，再运行 `.ve
 ### 2. 安装依赖
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-langgraph-lock.txt
 ```
 
 需要向量检索时再安装可选依赖：
@@ -261,7 +263,7 @@ python -m pip install -r requirements.txt
 python -m pip install -r requirements-retrieval.txt
 ```
 
-当前依赖清单未固定版本，尚未完成安装兼容性验证；首次集成通过后再固定版本。
+当前 macOS/Python 3.12 图运行环境使用 `requirements-langgraph-lock.txt` 的已验证版本；其他平台需另行验证。模型运行时和权重另按固定摘要安装，见 M1/M2 说明。
 
 ### 3. 配置本地文件
 
@@ -269,14 +271,14 @@ python -m pip install -r requirements-retrieval.txt
 
 | 配置项 | 用途 |
 | --- | --- |
-| `LLM_PROVIDER` | 后续接入的模型服务商 |
-| `LLM_MODEL` | 模型名称 |
-| `LLM_API_KEY` | 模型调用凭证，留在本机 |
+| `LLM_PROVIDER` | 必须为 `ollama`；其他值明确报错，不回退到云端 |
+| `LLM_MODEL` | 固定本地别名 `mealplan-qwen3-8b-m1` |
+| `MEALPLAN_LOCAL_BASE_URL` | 可选本地回环地址；默认 `http://127.0.0.1:11435` |
 | `RECIPE_DATA_PATH` | 食谱 Parquet 文件位置 |
 | `USDA_DATA_PATH` | USDA 数据压缩包位置 |
 | `USDA_API_KEY` | 仅后续在线访问 USDA API 时需要；本地文件读取无需配置 |
 
-Google Cloud 本地开发使用 ADC 登录，无需填写 `LLM_API_KEY`；已有连接测试脚本及自然语言对话入口。详见 [Google Cloud 配置说明](docs/google-cloud-setup.md)。不要将 `.env`、真实 API Key 或 Google 登录凭证提交到仓库。
+当前模型推理无需 API Key、ADC 或 Google 登录。请按 [M2 启动说明](docs/self-hosted-model-m2.md) 运行本地服务。历史 Google 配置仅用于过去的离线实验记录，不是运行时备用接口；不要上传 `.env` 或登录凭证。
 
 ### 4. 下载数据并检查环境
 
@@ -379,9 +381,9 @@ mealplan/
 
 
 
-## Google Cloud 连接检查
+## 本地模型连接检查
 
-本机已使用 ADC 接通 Gemini。运行 `python scripts/check_google_model.py` 可发起一次真实连接测试，可能产生少量费用。完整步骤与组员配置说明见 [docs/google-cloud-setup.md](docs/google-cloud-setup.md)。
+先运行 `.venv-langgraph/bin/python scripts/serve_local_model.py`，再运行 `.venv-langgraph/bin/python scripts/check_local_model.py` 验证固定模型；加 `--generate` 可测试真实本地生成。`check_google_model.py` 和 Google 配置文档保留为历史实验资料，当前网页不使用该接口。
 
 ## 数据清洗（已实现）
 

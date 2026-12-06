@@ -63,12 +63,12 @@ def intent_context(catalog, text, state):
 
 
 def equal(actual, expected):
-    return sorted(actual) == sorted(expected) if isinstance(expected,list) else actual == expected
+    return isinstance(actual,list) and sorted(actual) == sorted(expected) if isinstance(expected,list) else actual == expected
 
 
 def check_intent(value, case):
     failures = []
-    quantity = value.get("quantity") or {}
+    quantity = {**empty_quantity(),**(value.get("quantity") or {})}
     for fields, values in [(value,case.get("checks",{})),(quantity,case.get("qchecks",{}))]:
         for key, expected in values.items():
             if not equal(fields.get(key),expected): failures.append(key)

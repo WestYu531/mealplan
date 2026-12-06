@@ -33,7 +33,7 @@ class RecipeFinderUITests(unittest.TestCase):
             json.loads((self.root / 'config/corpus_retrieval_policy.json').read_text()))
         self.environment = patch.dict(os.environ, {'MEALPLAN_PROJECT_ROOT': str(self.root), 'GOOGLE_CLOUD_PROJECT': 'offline-test'})
         self.environment.start()
-        self.parser = patch('meal_agent.intent.GeminiIntentParser.parse', side_effect=AssertionError('Unexpected paid model call'))
+        self.parser = patch('meal_agent.local_parsers.LocalIntentParser.parse', side_effect=AssertionError('Unexpected paid model call'))
         self.model = self.parser.start()
 
     def tearDown(self):

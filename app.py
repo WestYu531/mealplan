@@ -12,7 +12,8 @@ import streamlit as st
 
 SOURCE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(SOURCE_ROOT / "src"))
-from meal_agent.intent import GeminiIntentParser, empty_intent, IntentResponseError
+from meal_agent.intent import empty_intent, IntentResponseError
+from meal_agent.model_provider import intent_parser
 from meal_agent.conversation import unsupported_labels
 from meal_agent.planning import render_plan
 from meal_agent.retrieval import check_index, load_aliases, open_index
@@ -72,7 +73,7 @@ div[class*="st-key-western_chat_panel"], div[class*="_meal_card_"], div[class*="
 
 class LazyParser:
     def parse(self, text, state):
-        return GeminiIntentParser(ROOT).parse(text, state)
+        return intent_parser(ROOT).parse(text, state)
 
 
 def checkbox_key(name, ingredient):
@@ -113,7 +114,7 @@ def run_action(text, connection, aliases, name, direct_intent=None):
         return
     except Exception as exc:
         message = (f"Could not complete the action ({type(exc).__name__}). Your plan is saved. Try again." if direct_intent else
-                   f"Model request failed ({type(exc).__name__}). Check your Google sign-in and retry. Your plan is saved.")
+                   f"Local model request failed ({type(exc).__name__}). Start the local model service and retry. Your plan is saved.")
         feedback("error", message)
         return
     after = outcome["state"]
@@ -158,7 +159,7 @@ def render_sidebar(name, aliases):
         st.divider()
         st.markdown("**Planning options**")
         st.write("Lunches for one person\n\nMeal planner: 1–7 days. Portions: 1–3 days.\n\nSwap meals, check groceries and export your plan.")
-        st.caption("Draft recipes use unverified portions and nutrition. Chat sends your text to Google and may incur charges. Swaps, checklists and exports run locally.")
+        st.caption("Draft recipes use unverified portions and nutrition. Chat uses the self-hosted local model. Swaps, checklists and exports run locally.")
 
 
 CHAT_COPY = {

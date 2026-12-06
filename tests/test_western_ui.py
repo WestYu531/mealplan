@@ -33,7 +33,7 @@ class WesternUITests(unittest.TestCase):
             (self.root/'data/verified'/name).write_text(json.dumps(catalog))
         self.env=patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(self.root),'GOOGLE_CLOUD_PROJECT':'offline-test'})
         self.env.start()
-        self.model=patch('meal_agent.intent.GeminiIntentParser.parse',side_effect=AssertionError('No model call expected'))
+        self.model=patch('meal_agent.local_parsers.LocalIntentParser.parse',side_effect=AssertionError('No model call expected'))
         self.mock=self.model.start()
 
     def tearDown(self):

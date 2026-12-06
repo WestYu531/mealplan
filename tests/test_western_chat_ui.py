@@ -27,7 +27,7 @@ class WesternChatUITests(unittest.TestCase):
         (self.root/'data/verified/western_catalog.json').write_text(json.dumps(catalog_fixture()))
         self.environment=patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(self.root),'GOOGLE_CLOUD_PROJECT':'offline-test'})
         self.environment.start()
-        self.parser=patch('meal_agent.intent.GeminiIntentParser.parse',side_effect=AssertionError('Unexpected model call'))
+        self.parser=patch('meal_agent.local_parsers.LocalIntentParser.parse',side_effect=AssertionError('Unexpected model call'))
         self.model=self.parser.start()
     def tearDown(self): self.parser.stop();self.environment.stop();self.tmp.cleanup()
     def app(self,query=None):

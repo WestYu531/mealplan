@@ -4,7 +4,8 @@ import uuid
 import streamlit as st
 
 from .conversation import new_state
-from .intent import GeminiIntentParser, IntentResponseError, empty_intent, empty_quantity
+from .intent import IntentResponseError, empty_intent, empty_quantity
+from .model_provider import intent_parser
 from .quantified import load_active_catalog
 from .quantified_ui import render_quantified_result
 from .service import execute_turn
@@ -130,7 +131,7 @@ def render_western_chat(root):
                     except (OSError,ValueError,KeyError,TypeError): st.error('Could not open this saved conversation.')
         st.caption('Current conversation');st.code(name,language=None)
         st.write('Lunches for one person · Plan up to three lunches here, or choose Five-day meal prep for your work week.')
-        st.caption('Text requests use the Google model. Examples, swaps and downloads run locally. Nutrition estimates use ingredient input weights; cooking times are not verified.')
+        st.caption('Text requests use the self-hosted local model. Examples, swaps and downloads run locally. Nutrition estimates use ingredient input weights; cooking times are not verified.')
     from .recipe_finder_ui import preserve_search_form, render_recipe_finder
     preserve_search_form()
     requested_task = st.session_state.pop('next_planner_task', None)
@@ -171,7 +172,7 @@ def render_western_chat(root):
         st.session_state.pop('western_local_messages', None)
         st.session_state.pop('western_local_route', None)
         class Parser:
-            def parse(self,text,state): return GeminiIntentParser(root).parse(text,state)
+            def parse(self,text,state): return intent_parser(root).parse(text,state)
         try:
             with st.spinner('Updating your lunch plan…' if parsed else 'Understanding your request…'):
                 outcome=execute_turn(text,st.session_state['meal_state'],Parser(),None,{},root,path,direct_intent=parsed)
@@ -181,11 +182,11 @@ def render_western_chat(root):
             if outcome.get('quantity_changed'): st.query_params['qplan']=outcome['state']['quantity_plan_id']
             st.session_state['western_notice']=('success' if outcome['status'] in ['planned','replaced','shown','cancelled'] else 'warning',outcome['message'])
         except IntentResponseError:
-            st.session_state['western_notice']=('warning','The model reply was incomplete or invalid. Your previous plan and conditions are retained. Please retry this message.')
+            st.session_state['western_notice']=('warning','The local model reply was incomplete or invalid, or the service is unavailable. Your previous plan and conditions are retained. Start the local model service and retry this message.')
         except (OSError,ValueError,KeyError,TypeError):
             st.session_state['western_notice']=('error','This edit could not be applied. Check food names, gram units and nutrient bounds. Your saved plan and conditions are retained.')
         except Exception as exc:
-            st.session_state['western_notice']=('error',f'The model or local operation is unavailable ({type(exc).__name__}). Your saved plan is retained. Check Google sign-in/configuration and retry.')
+            st.session_state['western_notice']=('error',f'The local model or operation is unavailable ({type(exc).__name__}). Your saved plan is retained. Start the local model service and retry.')
     handoff = st.session_state.pop('finder_pending_plan_intent', None)
     if handoff is not None:
         action('Start a new measured plan from my explicitly listed pantry names; confirm all amounts and food forms.', handoff)

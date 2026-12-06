@@ -70,7 +70,7 @@ class PrepUITests(unittest.TestCase):
         shutil.copytree(ROOT/'config',self.root/'config')
         self.catalog,self.library,self.request=fixture();write_fixture(self.root,self.catalog,self.library)
         self.env=patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(self.root),'GOOGLE_CLOUD_PROJECT':'offline-test'});self.env.start()
-        self.model=patch('meal_agent.meal_prep_conversation.PrepIntentParser.parse',side_effect=AssertionError('No live call expected'));self.mock=self.model.start()
+        self.model=patch('meal_agent.local_parsers.LocalPrepParser.parse',side_effect=AssertionError('No live call expected'));self.mock=self.model.start()
     def tearDown(self):self.model.stop();self.env.stop();self.tmp.cleanup()
     def app(self,name=None):
         app=self.AppTest.from_file(str(ROOT/'app.py'),default_timeout=30);app.query_params['mode']='prep'

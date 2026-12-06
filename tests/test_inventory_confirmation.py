@@ -140,7 +140,7 @@ class InventoryConfirmationUITests(unittest.TestCase):
                 {'ingredient':'broccoli','quantity':'200.0','unit':'g','state':'raw','basis_confirmed':True}],
                 required_mentions=[],questions=['Can you confirm raw ground beef with 90% lean meat and 10% fat?'])
             state['quantity_pending']=pending;path=session_path(root,'beef-loop');save_session(path,state)
-            with patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(root),'GOOGLE_CLOUD_PROJECT':'offline-test','MEALPLAN_WORKFLOW':'langgraph'}),patch('meal_agent.intent.GeminiIntentParser.parse',side_effect=AssertionError('No model expected')) as model:
+            with patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(root),'GOOGLE_CLOUD_PROJECT':'offline-test','MEALPLAN_WORKFLOW':'langgraph'}),patch('meal_agent.local_parsers.LocalIntentParser.parse',side_effect=AssertionError('No model expected')) as model:
                 app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30)
                 app.query_params['session']='beef-loop';app.run();self.assertFalse(app.exception)
                 beef=next(w for w in app.selectbox if w.label=='Specific food for beef_ground')
@@ -166,7 +166,7 @@ class InventoryConfirmationUITests(unittest.TestCase):
             (root/'data/verified').mkdir(parents=True)
             catalog=expanded_catalog();(root/'data/verified/western_catalog.json').write_text(json.dumps(catalog))
             state=pending_state(catalog);path=session_path(root,'stock-form');save_session(path,state)
-            with patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(root),'GOOGLE_CLOUD_PROJECT':'offline-test','MEALPLAN_WORKFLOW':'langgraph'}),patch('meal_agent.intent.GeminiIntentParser.parse',side_effect=AssertionError('No model expected')) as model:
+            with patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(root),'GOOGLE_CLOUD_PROJECT':'offline-test','MEALPLAN_WORKFLOW':'langgraph'}),patch('meal_agent.local_parsers.LocalIntentParser.parse',side_effect=AssertionError('No model expected')) as model:
                 app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30)
                 app.query_params['session']='stock-form';app.run();self.assertFalse(app.exception)
                 food=next(w for w in app.selectbox if w.label=='Specific food for chicken')

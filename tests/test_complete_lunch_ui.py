@@ -59,7 +59,7 @@ class M3UITests(unittest.TestCase):
         (self.root/'data/verified/western_catalog.json').write_text(json.dumps(self.catalog))
         self.env=patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(self.root),'GOOGLE_CLOUD_PROJECT':'offline-test'})
         self.env.start()
-        self.model=patch('meal_agent.intent.GeminiIntentParser.parse',side_effect=AssertionError('No live call expected'))
+        self.model=patch('meal_agent.local_parsers.LocalIntentParser.parse',side_effect=AssertionError('No live call expected'))
         self.mock=self.model.start()
     def tearDown(self):
         self.model.stop();self.env.stop();self.tmp.cleanup()

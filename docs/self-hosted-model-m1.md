@@ -1,5 +1,8 @@
 # Self-hosted model migration — M1
 
+Historical checkpoint: the app/provider status below describes the M1 commit.
+The later [M2 migration](self-hosted-model-m2.md) selects the local model in the app.
+
 This is M1 of the new **self-hosted model migration** roadmap, not the earlier
 recipe-data M1. It validates a project-local inference service before production
 provider migration. The ordinary Streamlit application still uses its existing
