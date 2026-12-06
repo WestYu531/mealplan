@@ -255,8 +255,52 @@ def pills_html(items):
     return f'<div class="mp-pills">{spans}</div>'
 
 
+def emoji_label(catalog, key):
+    """Food name with an emoji before each food word (see food_display.emoji_name)."""
+    from .food_display import emoji_name
+    food = catalog.get("foods", {}).get(key, {})
+    return emoji_name(food_name(catalog, key), food.get("category") or food.get("group"))
+
+
+_CHIP_ORDER = {"stock": 0, "buy": 1, "neutral": 2}
+# One row of chips, estimated from text length (the chips are plain HTML, so the page cannot
+# measure them). Kept conservative so the first row never wraps and "+N more" stays exact.
+ROW_BUDGET_PX = 600
+_CHIP_BASE_PX = 48   # padding, emoji and gap
+_CHAR_PX = 8
+
+
+def ingredient_chips_html(meal, card, catalog, row_budget=ROW_BUDGET_PX):
+    """Day-card chips: emoji + full name, one row, then '+N more' on the next line.
+
+    Ingredients you already have come first, then those to buy.
+    """
+    items = []
+    for key, item in zip(meal.get("ingredients_g", {}), card["ingredients"]):
+        items.append((emoji_label(catalog, key), item["kind"]))
+    items.sort(key=lambda i: _CHIP_ORDER.get(i[1], 3))
+
+    def chip(label, kind):
+        return f'<span class="mp-pill mp-{kind}">{html.escape(label)}</span>'
+
+    used, count = 0, 0
+    for label, _ in items:
+        width = _CHIP_BASE_PX + _CHAR_PX * (len(label) + label.count(" ") // 4)
+        if count and used + width > row_budget:
+            break
+        used += width
+        count += 1
+    shown, hidden = items[:count], items[count:]
+    out = '<div class="mp-pills">' + "".join(chip(*i) for i in shown) + "</div>"
+    if hidden:
+        out += (f'<details class="mp-more"><summary><span class="mp-more-open">+{len(hidden)} more</span>'
+                '<span class="mp-more-close">Show less</span></summary><div class="mp-pills">'
+                + "".join(chip(*i) for i in hidden) + "</div></details>")
+    return out
+
+
 def render_western_result(root, catalog, plan, on_replace=None, key_prefix="q", replacement_paused=False, on_component=None):
-    lunch,shopping=st.tabs(['Lunches','Shopping list · '+str(len(plan['shopping_list']))])
+    lunch,shopping=st.tabs(['🍱 Lunches','🛒 Shopping list · '+str(len(plan['shopping_list']))])
     with lunch:
         render_western_meals(root,catalog,plan,on_replace,key_prefix,replacement_paused,on_component)
     with shopping:
@@ -266,8 +310,8 @@ def render_western_result(root, catalog, plan, on_replace=None, key_prefix="q", 
 def render_western_meals(root, catalog, plan, on_replace=None, key_prefix="q", replacement_paused=False, on_component=None):
     from .quantified_ui import _activate
     summary = week_summary(plan)
-    st.markdown(f'<div class="mp-week"><h3>This week</h3><span>{summary["lunches"]} lunches · avg {summary["avg_energy_kcal"]} kcal · '
-                f'{summary["avg_protein_g"]} g protein</span></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="mp-week"><h3>📅 This week</h3><span>🍱 {summary["lunches"]} lunches · 🔥 avg {summary["avg_energy_kcal"]} kcal · '
+                f'💪 {summary["avg_protein_g"]} g protein</span></div>', unsafe_allow_html=True)
     for meal in plan["meals"]:
         card = meal_card(meal, catalog)
         with st.container(key=f"{key_prefix}_meal_card_{meal['day']}"):
@@ -275,8 +319,8 @@ def render_western_meals(root, catalog, plan, on_replace=None, key_prefix="q", r
             head.markdown(f'<div class="mp-day">Day {card["day"]}</div><div class="mp-title">{html.escape(card["title"])}</div>'
                           f'<div class="mp-meta">{card["energy_kcal"]} kcal · P {card["protein_g"]} · C {card["carbohydrate_g"]} · '
                           f'F {card["fat_g"]} g · portion × {html.escape(str(card["portion_factor"]))}</div>', unsafe_allow_html=True)
-            head.markdown(pills_html([(i["name"], i["kind"]) for i in card["ingredients"]]), unsafe_allow_html=True)
-            if action.button("Swap main", key=f"{key_prefix}_replace_{meal['day']}", disabled=replacement_paused, width="stretch",
+            head.markdown(ingredient_chips_html(meal, card, catalog), unsafe_allow_html=True)
+            if action.button("🔄 Swap main", key=f"{key_prefix}_replace_{meal['day']}", disabled=replacement_paused, width="stretch",
                              help="Replace this day's main dish and recalculate stock and shopping."):
                 try:
                     if on_replace:
@@ -296,33 +340,40 @@ def render_western_meals(root, catalog, plan, on_replace=None, key_prefix="q", r
             if attempt and attempt["day"] == meal["day"]:
                 getattr(st, attempt["kind"])(attempt["message"])
             if plan['request'].get('complete_lunch'):
-                with st.expander("Swap the staple or vegetable side"):
+                with st.expander("🍝 Swap the staple or 🥦 vegetable side"):
                     render_component_swaps(root, catalog, plan, meal, key_prefix, replacement_paused, on_component)
-            with st.expander("Method, recipe references and adaptations"):
-                st.caption(f"Base dish portion × {meal['portion_factor']}. Input weights, not cooked portion weights.")
-                st.write(" · ".join(f"{food_name(catalog, key)} {value} g" for key, value in meal["ingredients_g"].items()))
-                if meal.get('component_presence'):
-                    traits=meal['component_presence']
-                    st.caption('Project component check: protein main · staple ('+', '.join(traits['staple_food_ids'])+') · vegetables '+traits['vegetable_input_g']+' g input. Not a dietary adequacy certification.')
-                    for component in meal['components']:
-                        st.write(component['role'].replace('_',' ').title()+': '+component['title'])
-                        st.caption(' · '.join(food_name(catalog, k)+' '+v+' g' for k,v in component['ingredients_g'].items()))
-                st.caption("Declared ingredient allergens: " + (", ".join(x.replace("_", " ") for x in meal.get("declared_allergens", [])) or "none listed; not an allergy certification"))
+            with st.expander("👩‍🍳 How to make it"):
+                from .provenance import component_sources
+                # Everyday view: one ingredient list, the steps, allergens and recipe links.
+                st.write("**Ingredients** · " + " · ".join(f"{emoji_label(catalog, key)} {value} g" for key, value in meal["ingredients_g"].items()))
                 for i, step in enumerate(meal["steps"], 1):
                     st.write(f"{i}. {step}")
+                st.caption("⚠️ Declared ingredient allergens: " + (", ".join(x.replace("_", " ") for x in meal.get("declared_allergens", [])) or "none listed; not an allergy certification"))
                 for component in meal.get("components", []):
-                    from .provenance import component_sources
-                    for line in component_sources(component):st.markdown(line)
-                    if component.get('source_normalization'):
-                        source=component['source_normalization']
-                        st.caption('Original source ingredients (before project portion scaling):')
-                        st.write(source.get('original_ingredients',[]))
-                        if source.get('runtime_reference_changes'):st.json(source['runtime_reference_changes'])
-                    if component['role']=='staple_component':st.caption('Project-authored formulation; nutrient references are linked below.')
-                st.markdown(f"[Cooking safety reference]({catalog['safety_source']})")
+                    lines = component_sources(component)
+                    if lines:
+                        st.markdown("🔗 " + lines[0])
+                    if component['role']=='staple_component':st.caption('Project-authored formulation; nutrient references are under Sources & details.')
+                st.markdown(f"[🧯 Cooking safety reference]({catalog['safety_source']})")
+                # Full provenance stays available, one switch away (expanders cannot nest).
+                if st.toggle("🔬 Show sources & details", key=f"{key_prefix}_details_{meal['day']}"):
+                    st.caption(f"Base dish portion × {meal['portion_factor']}. Input weights, not cooked portion weights.")
+                    if meal.get('component_presence'):
+                        traits=meal['component_presence']
+                        st.caption('Project component check: protein main · staple ('+', '.join(traits['staple_food_ids'])+') · vegetables '+traits['vegetable_input_g']+' g input. Not a dietary adequacy certification.')
+                        for component in meal['components']:
+                            st.write(component['role'].replace('_',' ').title()+': '+component['title'])
+                            st.caption(' · '.join(food_name(catalog, k)+' '+v+' g' for k,v in component['ingredients_g'].items()))
+                    for component in meal.get("components", []):
+                        for line in component_sources(component)[1:]:st.markdown(line)
+                        if component.get('source_normalization'):
+                            source=component['source_normalization']
+                            st.caption('Original source ingredients (before project portion scaling):')
+                            st.write(source.get('original_ingredients',[]))
+                            if source.get('runtime_reference_changes'):st.json(source['runtime_reference_changes'])
     if plan.get('inventory_feedback'):
         from .western_conversation import usage_reason
-        with st.expander('Which stock ingredients were used?'):
+        with st.expander('🧺 Which of your ingredients were used?'):
             st.dataframe([{'Food':catalog['foods'][r['ingredient']]['aliases'][0],
                 'Days':', '.join(map(str,r['scheduled_days'])) or 'none',
                 'Eligible mains in searched candidates' if catalog.get('runtime_repository') else 'Eligible mains':r['eligible_main_count'],'Required':r['required_by_user'],
@@ -339,7 +390,7 @@ def render_component_swaps(root, catalog, plan, meal, key_prefix, replacement_pa
         components=(catalog['lunch_composition']['staples'] if role=='staple' else [r for r in catalog['recipes'] if r['role']=='vegetable_side'])
         titles={c['id']:c['title'] for c in components if c['id']!=current}
         choice=st.selectbox('Replace '+label+' on day '+str(meal['day']),options=[None,*titles],format_func=lambda x,t=titles:t.get(x,'Choose an alternative automatically'),key=f"{key_prefix}_{role}_choice_{meal['day']}",disabled=replacement_paused)
-        if st.button('Swap '+label+' and recalculate',key=f"{key_prefix}_{role}_swap_{meal['day']}",disabled=replacement_paused):
+        if st.button('🔁 Swap '+label+' and recalculate',key=f"{key_prefix}_{role}_swap_{meal['day']}",disabled=replacement_paused):
             try:
                 if on_component:
                     on_component(meal['day'],role,choice)
@@ -357,16 +408,17 @@ def render_component_swaps(root, catalog, plan, meal, key_prefix, replacement_pa
 
 
 def render_western_shopping(catalog,plan):
-    st.markdown('<div class="mp-week"><h3>Shopping list</h3></div>', unsafe_allow_html=True)
+    st.markdown('<div class="mp-week"><h3>🛒 Shopping list</h3></div>', unsafe_allow_html=True)
     items = shopping_items(plan, catalog)
     if items:
-        st.markdown(pills_html([(f"{i['name']} {i['grams']} g", "buy") for i in items]), unsafe_allow_html=True)
+        keys = [item["ingredient"] for item in plan.get("shopping_list", [])]
+        st.markdown(pills_html([(f"{emoji_label(catalog, k)} {i['grams']} g", "buy") for k, i in zip(keys, items)]), unsafe_allow_html=True)
     else:
         st.caption("Nothing to buy: your stock covers every listed ingredient.")
     st.caption("Edible input grams; original stock is reserved once. Package sizes and bone/skin losses are not inferred.")
-    with st.expander("Full inventory balance"):
+    with st.expander("📊 Full inventory balance"):
         st.dataframe([{"Food": food_name(catalog,r["ingredient"]), "Required g": r["required_g"], "Available g": r["available_g"], "Reserved g": r["from_stock_g"], "Buy g": r["purchase_g"], "Remaining g": r["remaining_g"]} for r in plan["ingredient_balance"]], hide_index=True, width="stretch")
-    with st.expander("Food reference data and confirmed targets"):
+    with st.expander("🔬 Food reference data and confirmed targets"):
         st.write("Per-lunch targets:", plan["request"]["targets"] or "None; estimates only")
         for key in sorted({k for m in plan["meals"] for k in m["ingredients_g"]}):
             f = catalog["foods"][key]
