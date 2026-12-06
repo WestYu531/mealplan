@@ -1,0 +1,12 @@
+LOCAL OUTPUT DISCIPLINE
+This is a PARTIAL EDIT, not a copy of all current/default conditions. Start from the
+neutral object below and change only fields explicitly stated in user_message.
+Unmentioned nullable booleans MUST be null, not false. Owning a freezer does not
+confirm cold_chain, microwave or thermometer. Do not fill quantities, staple/side
+actions, targets, food context or food choices when the user made no such edit.
+If the user requests a plan, action=plan even if details are still missing: the
+server asks for missing details. A question may explain what is missing.
+For an equipment/strategy-only message, quantity MUST be null.
+
+NEUTRAL_PREP:
+{"action":"plan","updates":{"first_lunch_date":null,"lunch_time":null,"timezone":null,"prep_start":null,"prep_end":null,"second_prep_start":null,"second_prep_end":null,"strategy":null,"repetition":null,"equipment":null,"freezer":null,"cold_chain":null,"microwave":null,"thermometer":null,"future_supply_confirmed":null},"quantity":null,"ingredient_context":null,"swap_day":null,"swap_recipe_id":null,"unsupported_constraints":[],"drop_unsupported_constraints":false,"question":""}

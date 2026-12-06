@@ -11,6 +11,8 @@ from .quantified import render_quantified, validate_plan
 
 def save_quantified(root, plan, catalog):
     validate_plan(plan, catalog)
+    from .planning_repository import archive_catalog
+    archive_catalog(root,catalog)
     name = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     parent = Path(root) / "data/processed/quantified-plans"
     parent.mkdir(parents=True, exist_ok=True)

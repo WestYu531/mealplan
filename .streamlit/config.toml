@@ -1,15 +1,33 @@
 [theme]
 base = "light"
-primaryColor = "#24684e"
-backgroundColor = "#f6f9f7"
-secondaryBackgroundColor = "#edf3ef"
-textColor = "#18392d"
-font = "sans serif"
+primaryColor = "#557060"
+backgroundColor = "#E6EAE3"
+secondaryBackgroundColor = "#F4F6F2"
+textColor = "#333D36"
+linkColor = "#4B5D4E"
+borderColor = "#D3DBD1"
+baseRadius = "12px"
+buttonRadius = "12px"
+font = "Inter, sans-serif"
+# 16 px base text (Streamlit's default); set to 18 for larger text.
+baseFontSize = 16
+headingFont = "'Plus Jakarta Sans', Inter, sans-serif"
+chartCategoricalColors = ["#557060", "#8E9FAE", "#C9B48C", "#BF9690", "#8BA392"]
+greenBackgroundColor = "#DCE6D6"
+greenTextColor = "#3F5A45"
+blueBackgroundColor = "#DCE2E7"
+blueTextColor = "#46596A"
+yellowBackgroundColor = "#EEE6D4"
+yellowTextColor = "#6C5A35"
+redBackgroundColor = "#EBDCD8"
+redTextColor = "#7D4E48"
 
 [server]
 address = "127.0.0.1"
 port = 8501
 headless = true
+# Serves ./static at app/static/ (header banner image).
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false

@@ -1,0 +1,71 @@
+{
+  "schema_version": "m5-coverage-policy-1",
+  "scope": "Project coverage targets, not population frequency or nutritional recommendations",
+  "minimum_mains_per_protein_group": 2,
+  "minimum_mains_per_exact_protein_food": 2,
+  "minimum_prep_mains_per_protein_group": 2,
+  "protein_groups": [
+    "chicken",
+    "pork",
+    "beef",
+    "lamb",
+    "duck",
+    "fish",
+    "shrimp"
+  ],
+  "input_probes": [
+    "chicken",
+    "boneless skinless chicken breast",
+    "chicken legs",
+    "chicken wings",
+    "beef",
+    "ground beef",
+    "beef steak",
+    "pork chops",
+    "salmon",
+    "canned tuna",
+    "vegetables",
+    "broccoli",
+    "bell pepper",
+    "rice",
+    "cooked rice",
+    "tofu",
+    "lentils"
+  ],
+  "candidate_limit_per_bucket": 8,
+  "discovery_buckets": {
+    "chicken_thigh": [
+      "chicken thighs",
+      "chicken thigh"
+    ],
+    "beef_sirloin": [
+      "sirloin"
+    ],
+    "pork_ground": [
+      "ground pork",
+      "minced pork"
+    ],
+    "lamb_ground": [
+      "ground lamb",
+      "minced lamb"
+    ],
+    "cod": [
+      "cod"
+    ],
+    "salmon": [
+      "salmon"
+    ],
+    "duck_meat": [
+      "duck"
+    ],
+    "egg_main": [
+      "frittata",
+      "omelet",
+      "omelette"
+    ],
+    "chicken_breast": [
+      "chicken breast",
+      "chicken breasts"
+    ]
+  }
+}

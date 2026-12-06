@@ -1,0 +1,26 @@
+{
+  "version": "lunch-profile-estimate-1",
+  "checked_on": "2026-12-04",
+  "equation": "Mifflin-St Jeor simplified adult resting energy equation",
+  "activity_factor": "1.4",
+  "lunch_share": "0.3333333333333333333333333333",
+  "energy_range_fraction": "0.15",
+  "goal_factors": {"fat_loss": "0.90", "maintenance": "1", "muscle_gain": "1.05"},
+  "protein_g_per_kg": {"fat_loss": "1.2", "maintenance": "0.8", "muscle_gain": "1.6"},
+  "automatic_loss_daily_floor": {"female": "1200", "male": "1500"},
+  "sources": [
+    {"title": "Mifflin et al. original adult resting-energy equation", "url": "https://pubmed.ncbi.nlm.nih.gov/2305711/"},
+    {"title": "NIDDK Body Weight Planner: activity levels and adult scope", "url": "https://www.niddk.nih.gov/bwp"},
+    {"title": "NIH ODS: protein reference and exercise context", "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"},
+    {"title": "NHLBI adult BMI screening categories", "url": "https://www.nhlbi.nih.gov/calculate-your-bmi"},
+    {"title": "2013 expert-panel weight management guidance", "url": "https://onlinelibrary.wiley.com/doi/10.1002/oby.20660"},
+    {"title": "Energy-surplus experiment in trained adults", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10620361/"}
+  ],
+  "limitations": [
+    "The activity multiplier is assumed, not measured; activity is deliberately not a fifth input.",
+    "One-third lunch allocation, 10% reduction, 5% increase, 15% lunch tolerance and goal-specific protein coefficients are explicit project defaults, not a validated personal prescription or an endorsement of this combined policy by the cited sources.",
+    "Muscle-gain mode uses a protein-emphasis draft; training, body composition and actual energy expenditure are unknown, so muscle gain is not predicted.",
+    "Applies only to generally healthy, non-pregnant, non-breastfeeding adults. The prototype supports ages 18-78; the original equation sample began at 19, so age 18 is a small disclosed extrapolation.",
+    "The automatic deficit is disabled below the adult BMI screening threshold or the project daily-energy floor; this does not diagnose health or establish safe intake for other profiles."
+  ]
+}

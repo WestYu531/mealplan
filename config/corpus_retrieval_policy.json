@@ -1,0 +1,20 @@
+{
+  "schema_version": "mealplan-corpus-retrieval-1",
+  "fts_tokenizer": "porter unicode61 remove_diacritics 2",
+  "fts_columns": ["title", "ingredient_text", "tag_text", "description", "instruction_text"],
+  "bm25_weights": [6.0, 4.0, 1.0, 1.0, 0.5],
+  "max_results": 20,
+  "max_query_tokens": 24,
+  "stopwords": ["a", "an", "the", "i", "have", "some", "want", "would", "like", "please", "find", "recipe", "recipes", "meal", "meals", "lunch", "lunches", "for", "with", "and", "or", "to", "of", "my", "me", "can", "you", "make", "using"],
+  "capability_tier": "retrieval_only",
+  "source_links_verified": false,
+  "limits": [
+    "English lexical matching with Porter stemming and explicit ingredient aliases; no embedding model or semantic understanding is claimed.",
+    "Ingredient baseline and required ingredients use exact canonical ingredient names, not inferred food substitutions.",
+    "Excluded terms are conservative lexical source-text filters, not certified allergy or dietary safety.",
+    "Time filters use strictly positive reported source durations; unknown and zero times cannot establish a time limit.",
+    "Lunch flags are source-label heuristics; no Western-cuisine or complete-meal certification.",
+    "Source links are constructed and not individually checked.",
+    "Raw-corpus records cannot provide verified shopping grams, nutrient estimates or meal-prep suitability."
+  ]
+}

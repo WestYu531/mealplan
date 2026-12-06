@@ -12,7 +12,8 @@ import streamlit as st
 
 SOURCE_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(SOURCE_ROOT / "src"))
-from meal_agent.intent import GeminiIntentParser, empty_intent, IntentResponseError
+from meal_agent.intent import empty_intent, IntentResponseError
+from meal_agent.model_provider import intent_parser
 from meal_agent.conversation import unsupported_labels
 from meal_agent.planning import render_plan
 from meal_agent.retrieval import check_index, load_aliases, open_index
@@ -23,28 +24,95 @@ from meal_agent.quantified import load_active_catalog
 # The optional override lets UI tests use an isolated tiny dataset.
 ROOT = Path(os.environ.get("MEALPLAN_PROJECT_ROOT", SOURCE_ROOT))
 
+# Colours, radii and fonts come from .streamlit/config.toml; this only adds layout
+# and the small card/tag classes used by the plan views.
 CSS = """
 <style>
-.block-container {max-width: 1220px; padding: 2rem 2.5rem 3rem;}
-h1 {letter-spacing: -0.045em; font-weight: 700;}
-h2, h3 {letter-spacing: -0.02em;}
-[data-testid="stVerticalBlockBorderWrapper"] {background: white; border-radius: 16px;}
-[data-testid="stMetric"] {background: white; border: 1px solid #dce7df;
-    border-radius: 14px; padding: 1rem 1.15rem;}
-[data-testid="stMetricValue"] {font-size: 1.65rem;}
-[data-testid="stChatMessage"] {border-radius: 12px;}
-[data-testid="stCaptionContainer"] p, [data-testid="stWidgetLabel"] p {font-size: 1rem; line-height: 1.5;}
-[data-testid="stCaptionContainer"] p {color: #42594d;}
-[data-testid="stForm"] {background: white;}
-button {border-radius: 10px !important;}
-@media (max-width: 760px) {.block-container {padding: 1.5rem 1rem;}}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
+.block-container {max-width: 1360px; padding: 3.75rem 2rem 3rem;}
+h1 {font-size: 1.6rem !important; font-weight: 800 !important; letter-spacing: -0.02em; padding-bottom: 0.25rem !important;}
+h2 {font-size: 1.35rem !important; letter-spacing: -0.01em;}
+h3 {font-size: 1.15rem !important; letter-spacing: -0.01em;}
+[data-testid="stCaptionContainer"] p {color: #66706A; font-size: 0.875rem;}
+
+/* Mode switch as a pill track */
+[data-testid="stRadio"] [role="radiogroup"] {background: #DCE2DA; border-radius: 999px; padding: 4px; gap: 4px; width: fit-content;}
+[data-testid="stRadioOption"] {padding: 6px 16px; border-radius: 999px; margin: 0;}
+[data-testid="stRadioOption"] > div > div:not([data-testid="stMarkdownContainer"]) {display: none;}
+[data-testid="stRadioOption"][data-selected="true"] {background: #F4F6F2;}
+[data-testid="stRadioOption"][data-selected="true"] p {font-weight: 600;}
+[data-testid="stChatMessageAvatarUser"] {background-color: #8BA392 !important; color: #FFFFFF;}
+[data-testid="stChatMessageAvatarAssistant"] {background-color: #557060 !important; color: #FFFFFF;}
+
+/* Chat panel and lunch cards share one surface style */
+.st-key-health_selected_goal [data-testid="stWidgetLabel"] p {font-size: 1.15rem; font-weight: 700;}
+/* Welcome card on the empty planner (western_chat_ui.WELCOME_CARD). */
+.mp-welcome {background: #F4F6F2; border: 1px solid #D3DBD1; border-radius: 20px; padding: 24px 28px; margin-bottom: 14px;}
+.mp-welcome-title {font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 6px;}
+.mp-welcome-lead {color: #4B5D4E; margin: 0 0 18px;}
+.mp-steps {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;}
+@media (max-width: 1000px) {.mp-steps {grid-template-columns: minmax(0, 1fr);}}
+.mp-step {background: #FFFFFF; border: 1px solid #E1E6DF; border-radius: 16px; padding: 14px 16px;}
+/* Steps deepen from light to dark green, 1 -> 3. */
+.mp-step-1 {background: #F1F6EF; border-color: #DDE7D9;}
+.mp-step-2 {background: #DCE8D6; border-color: #C9DAC2;}
+.mp-step-3 {background: #C3D7BA; border-color: #ADC6A3;}
+.mp-step-3 .mp-step-num {color: #2E4434;}
+.mp-step-3 .mp-step-text {color: #3F4F43;}
+.mp-step-num {font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: #557060;}
+.mp-step-title {font-weight: 700; margin: 4px 0 4px; font-size: 0.97rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.mp-step-text {font-size: 0.875rem; color: #5B665E; line-height: 1.45;}
+.mp-facts {display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;}
+.mp-fact {font-size: 0.8125rem; padding: 3px 12px; border-radius: 999px; background: #DCE6D6; color: #3F5A45; font-weight: 600;}
+.mp-welcome-hint {margin: 14px 0 0; font-size: 0.875rem; font-style: italic; color: #66706A;}
+/* Page header banner (app.render_top_nav): food photo, title top left, mode buttons top right. */
+.st-key-mp_header {background: #2A5232 url('app/static/header-banner.jpg?v=10') center / cover no-repeat; border-radius: 22px; padding: 24px 32px; margin-bottom: 8px; aspect-ratio: 6 / 1; min-height: 160px; box-sizing: border-box;}
+@media (max-width: 900px) {.st-key-mp_header {aspect-ratio: auto; padding: 24px;}}
+.st-key-mp_header h1 {color: #FFFFFF !important; font-family: 'Fraunces', Georgia, serif !important; font-weight: 600 !important; letter-spacing: 0 !important; font-size: 2.6rem !important; padding: 0 !important; margin: 0 !important; line-height: 1.1; text-shadow: 0 2px 14px rgba(0,0,0,0.25);}
+.st-key-top_nav div:has(> button[data-variant="segmented_control"]) {background: rgba(28,52,34,0.62); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 6px 8px; backdrop-filter: blur(8px); width: fit-content; margin-left: auto;}
+.st-key-top_nav button {background: transparent !important; border: 0 !important; border-radius: 999px !important; color: #FFFFFF !important; padding: 0 13px !important; min-height: 40px;}
+.st-key-top_nav button + button {border-left: 1px solid rgba(255,255,255,0.4) !important; border-radius: 0 !important;}
+.st-key-top_nav button p {color: inherit !important; white-space: nowrap; font-weight: 600;}
+.st-key-top_nav button:hover {background: rgba(255,255,255,0.12) !important;}
+.st-key-top_nav button[aria-checked="true"] {background: rgba(255,255,255,0.92) !important; color: #24412C !important; border-radius: 999px !important;}
+/* Success notices read as a quiet italic line under the header, not a big green box. */
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) > div {background: transparent !important; border: 0 !important; padding: 0 0 0 4px !important;}
+[data-testid="stAlertContentSuccess"] p {font-style: italic; color: #4B5D4E; font-size: 0.95rem;}
+[data-testid="stAlertContentSuccess"] p::before {content: "✅ "; font-style: normal;}
+div[class*="st-key-western_chat_panel"], div[class*="_meal_card_"], div[class*="st-key-w_card_"], div[class*="st-key-p4_card_"] {background: #F4F6F2; border-radius: 20px; padding: 16px 20px;}
+[data-testid="stChatMessage"] {background: transparent; padding: 0.5rem 0;}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {background: #DCE6D6; border-radius: 16px; padding: 0.6rem 0.9rem;}
+[data-testid="stExpander"] details {border-color: #D3DBD1; background: transparent;}
+
+.mp-colhead {font-size: 0.8125rem; font-weight: 600; color: #66706A; margin-bottom: 2px;}
+.mp-badge {display: inline-block; margin-left: 6px; font-size: 0.75rem; font-weight: 600; padding: 1px 9px; border-radius: 999px; vertical-align: 1px;}
+.mp-chilled {background: #DCE6D6; color: #3F5A45;}
+.mp-frozen {background: #DCE2E7; color: #46596A;}
+.mp-section {font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 1.05rem; font-weight: 700; margin: 0 0 4px;}
+.mp-week {display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 0.25rem 0 0.25rem;}
+.mp-week h3 {margin: 0; padding: 0;}
+.mp-week span {color: #66706A; font-size: 0.875rem;}
+.mp-day {font-size: 0.8125rem; font-weight: 600; color: #66706A;}
+.mp-title {font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 1.125rem; font-weight: 700; line-height: 1.3; margin: 2px 0 4px;}
+.mp-meta {font-size: 0.8125rem; color: #66706A;}
+.mp-pills {display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px;}
+.mp-pill {font-size: 0.8125rem; padding: 1px 10px; border-radius: 999px;}
+.mp-stock {background: #DCE2DA; color: #44584A;}
+.mp-buy {background: #EBDCD8; color: #7D4E48;}
+.mp-more summary {list-style: none; display: inline-block; cursor: pointer; font-size: 0.8125rem; padding: 1px 10px; border-radius: 999px; border: 1px dashed #A9B5A8; color: #44584A; margin: 2px 0;}
+.mp-more summary::-webkit-details-marker {display: none;}
+.mp-more .mp-more-close, .mp-more[open] .mp-more-open {display: none;}
+.mp-more[open] .mp-more-close {display: inline;}
+.st-key-western_chat_panel [data-testid="stChatMessage"] p {font-size: 0.92rem;}
+.mp-neutral {background: #E6EAE3; color: #66706A;}
+@media (max-width: 760px) {.block-container {padding: 1rem;}}
 </style>
 """
 
 
 class LazyParser:
     def parse(self, text, state):
-        return GeminiIntentParser(ROOT).parse(text, state)
+        return intent_parser(ROOT).parse(text, state)
 
 
 def checkbox_key(name, ingredient):
@@ -85,7 +153,7 @@ def run_action(text, connection, aliases, name, direct_intent=None):
         return
     except Exception as exc:
         message = (f"Could not complete the action ({type(exc).__name__}). Your plan is saved. Try again." if direct_intent else
-                   f"Model request failed ({type(exc).__name__}). Check your Google sign-in and retry. Your plan is saved.")
+                   f"Local model request failed ({type(exc).__name__}). Start the local model service and retry. Your plan is saved.")
         feedback("error", message)
         return
     after = outcome["state"]
@@ -130,7 +198,7 @@ def render_sidebar(name, aliases):
         st.divider()
         st.markdown("**Planning options**")
         st.write("Lunches for one person\n\nMeal planner: 1–7 days. Portions: 1–3 days.\n\nSwap meals, check groceries and export your plan.")
-        st.caption("Draft recipes use unverified portions and nutrition. Chat sends your text to Google and may incur charges. Swaps, checklists and exports run locally.")
+        st.caption("Draft recipes use unverified portions and nutrition. Chat uses the self-hosted local model. Swaps, checklists and exports run locally.")
 
 
 CHAT_COPY = {
@@ -369,15 +437,89 @@ def render_shopping(plan, name):
                        mime="text/markdown", key="download_menu", width="stretch", on_click="ignore")
 
 
+# One navigation row replaces the separate "Planning mode" and "What would you like to do?"
+# choices. The existing session keys stay the source of truth, so routes that queue
+# next_workspace / next_planner_task keep working unchanged.
+TOP_NAV = {
+    "home": ("🏠 Home", "Plan my lunches"),
+    "plan": ("🍱 Plan lunches", "Plan my lunches"),
+    "ideas": ("🔍 Explore recipes", "Explore recipe ideas"),
+    "quantified": ("⚖️ Portions & nutrition", "Portions & nutrition"),
+    "prep": ("📅 Five-day prep", "Five-day meal prep"),
+}
+NAV_WORKSPACE = {"quantified": "份量与营养（试用）", "prep": "五天备餐"}
+
+
+def _apply_top_nav():
+    choice = st.session_state.get("top_nav")
+    st.session_state.pop("nav_home", None)
+    if choice == "home":
+        # Home = the welcome screen: a fresh, empty planner conversation. The previous
+        # conversation stays saved and can be reopened from the sidebar.
+        from meal_agent.western_chat_ui import start
+        st.session_state["planning_workspace"] = "对话规划"
+        start()
+        st.session_state["nav_home"] = True
+    elif choice in ("plan", "ideas"):
+        st.session_state["planning_workspace"] = "对话规划"
+        st.session_state["planner_task"] = choice
+    elif choice in NAV_WORKSPACE:
+        st.session_state["planning_workspace"] = NAV_WORKSPACE[choice]
+
+
+def render_top_nav(workspaces, initial):
+    if st.session_state.get("planning_workspace") not in workspaces:
+        st.session_state["planning_workspace"] = initial
+    requested_task = st.session_state.pop("next_planner_task", None)
+    if requested_task in ("plan", "ideas"):
+        st.session_state["planner_task"] = requested_task
+    if "planner_task" not in st.session_state:
+        st.session_state["planner_task"] = "ideas" if st.query_params.get("view") == "ideas" else "plan"
+    if "nav_started" not in st.session_state:
+        # A fresh visit (no conversation in the URL) opens on the welcome screen, i.e. Home.
+        st.session_state["nav_started"] = True
+        if not st.query_params.get("session") and not st.query_params.get("mode"):
+            st.session_state["nav_home"] = True
+    workspace = st.session_state["planning_workspace"]
+    current = next((k for k, v in NAV_WORKSPACE.items() if v == workspace), st.session_state["planner_task"])
+    if current == "plan" and st.session_state.get("nav_home"):
+        current = "home"  # stays highlighted until the first message, the example or another mode
+    st.session_state["top_nav"] = current
+    # Page header: a coloured banner with the page title and the mode buttons on one line.
+    with st.container(key="mp_header"):
+        heading, nav = st.columns([1, 2], vertical_alignment="top")
+        heading.title(TOP_NAV[current][1], anchor=False)
+        nav.segmented_control("Mode", list(TOP_NAV), format_func=lambda k: TOP_NAV[k][0], key="top_nav",
+                             required=True, on_change=_apply_top_nav, label_visibility="collapsed", width="stretch")
+    return workspace
+
+
 def main():
-    western_available = (ROOT / "data/verified/western_catalog.json").exists()
+    western_available =(ROOT / "data/verified/western_catalog.json").exists()
     st.set_page_config(page_title="MealPlan · Lunch planner" if western_available else "MealPlan · 午餐规划", page_icon="🥬", layout="wide", initial_sidebar_state="collapsed")
     st.markdown(CSS, unsafe_allow_html=True)  # Constant styling only; no user HTML.
-    st.title("MealPlan")
-    workspace = st.radio("Planning mode", ["对话规划", "份量与营养（试用）", "五天备餐"] if western_available else ["对话规划", "份量与营养（试用）"],
-                         index=2 if western_available and st.query_params.get("mode")=="prep" else 1 if st.query_params.get("mode") == "quantified" else 0,
-                         format_func=(lambda x: {"对话规划":"Meal planner", "份量与营养（试用）":"Portions & nutrition (beta)", "五天备餐":"Five-day meal prep"}[x]) if western_available else (lambda x: {"对话规划":"Meal planner", "份量与营养（试用）":"Portions & nutrition (beta)"}[x]),
-                         horizontal=True, key="planning_workspace")
+    workspaces =["对话规划", "份量与营养（试用）"] + (["五天备餐"] if western_available else []) + ([] if western_available else ["查找食谱"])
+    requested_workspace = st.session_state.pop('next_workspace', None)
+    # Old recipe-search links and queued routes enter the same Meal planner.
+    if western_available and (requested_workspace == '查找食谱' or st.query_params.get('mode') == 'recipes'):
+        requested_workspace = '对话规划'
+        st.session_state['next_planner_task'] = 'ideas'
+    if requested_workspace in workspaces:
+        st.session_state['planning_workspace'] = requested_workspace
+    requested_mode = st.query_params.get('mode')
+    initial = '查找食谱' if requested_mode == 'recipes' and not western_available else '五天备餐' if requested_mode == 'prep' and western_available else '份量与营养（试用）' if requested_mode == 'quantified' else '对话规划'
+    if western_available:
+        workspace = render_top_nav(workspaces, initial)
+    else:
+        st.title("MealPlan")
+        workspace = st.radio("Planning mode", workspaces, index=None if "planning_workspace" in st.session_state else workspaces.index(initial),
+            format_func=lambda value: {"对话规划": "Meal planner", "份量与营养（试用）": "Portions & nutrition (beta)", "五天备餐": "Five-day meal prep", "查找食谱": "Find recipes"}[value],
+            horizontal=True, key="planning_workspace", label_visibility="collapsed")
+    if workspace == "查找食谱":
+        st.query_params['mode'] = 'recipes'
+        from meal_agent.recipe_finder_ui import render_recipe_finder
+        render_recipe_finder(ROOT)
+        return
     if workspace == "五天备餐":
         st.query_params["mode"]="prep"
         from meal_agent.meal_prep_ui import render_meal_prep

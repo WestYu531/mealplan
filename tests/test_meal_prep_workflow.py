@@ -70,7 +70,7 @@ class PrepUITests(unittest.TestCase):
         shutil.copytree(ROOT/'config',self.root/'config')
         self.catalog,self.library,self.request=fixture();write_fixture(self.root,self.catalog,self.library)
         self.env=patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(self.root),'GOOGLE_CLOUD_PROJECT':'offline-test'});self.env.start()
-        self.model=patch('meal_agent.meal_prep_conversation.PrepIntentParser.parse',side_effect=AssertionError('No live call expected'));self.mock=self.model.start()
+        self.model=patch('meal_agent.local_parsers.LocalPrepParser.parse',side_effect=AssertionError('No live call expected'));self.mock=self.model.start()
     def tearDown(self):self.model.stop();self.env.stop();self.tmp.cleanup()
     def app(self,name=None):
         app=self.AppTest.from_file(str(ROOT/'app.py'),default_timeout=30);app.query_params['mode']='prep'
@@ -83,8 +83,11 @@ class PrepUITests(unittest.TestCase):
         name='m4-ui';save_session(prep_session_path(self.root,name),state);return name,state
     def test_five_day_workspace_generates_from_confirmed_form_and_restores(self):
         app=self.app()
-        for key in ['p4_freezer','p4_cold_chain','p4_microwave','p4_thermometer','p4_basis']:app.checkbox(key=key).check()
-        next(b for b in app.button if b.label=='Generate five-day prep plan').click().run()
+        self.assertTrue(app.button(key='p4_generate').disabled)
+        for key in ['p4_freezer','p4_safety']:app.checkbox(key=key).check()
+        app.run()
+        self.assertFalse(app.button(key='p4_generate').disabled)
+        app.button(key='p4_generate').click().run()
         self.assertFalse(app.exception)
         plan=app.session_state['prep_state']['plan'];self.assertEqual(len(plan['meals']),5)
         restored=self.app(app.query_params['prep_session'])
@@ -100,11 +103,28 @@ class PrepUITests(unittest.TestCase):
         self.assertEqual(len(app.get('download_button')),3);self.mock.assert_not_called()
     def test_unsafe_form_change_keeps_saved_plan_and_cancellation_recovers(self):
         name,state=self.seed();app=self.app(name);app.checkbox(key='p4_freezer').uncheck()
-        next(b for b in app.button if b.label=='Generate five-day prep plan').click().run()
+        app.button(key='p4_generate').click().run()
         self.assertFalse(app.exception);self.assertEqual(app.session_state['prep_state']['plan'],state['plan'])
         self.assertTrue(any('72-hour' in w.value or '72-hour' in w.value for w in app.warning))
         app.button(key='p4_cancel').click().run();self.assertFalse(app.exception)
         self.assertTrue(app.checkbox(key='p4_freezer').value)
+    def test_restored_form_shows_auto_components_and_combined_safety(self):
+        name,state=self.seed();app=self.app(name)
+        self.assertTrue(app.checkbox(key='p4_safety').value)
+        expected=state['plan']['request']['lunch']
+        self.assertEqual(app.selectbox(key='p4_staple').value,expected.get('staple_component_id') or 'auto')
+        self.assertEqual(app.selectbox(key='p4_side').value,expected.get('side_recipe_id') or 'auto')
+        self.assertEqual(app.button(key='p4_generate').label,'Update five-day prep plan')
+
+    def test_form_update_is_blocked_while_chat_foods_await_confirmation(self):
+        from meal_agent.storage import save_session
+        name,state=self.seed()
+        state['items'].append({'ingredient':'some chicken','quantity':None,'unit':None})
+        save_session(prep_session_path(self.root,name),state)
+        app=self.app(name)
+        self.assertTrue(app.button(key='p4_generate').disabled)
+        self.assertTrue(any('drop them' in w.value for w in app.warning))
+
     def test_new_prep_conversation_keeps_saved_files(self):
         name,state=self.seed();app=self.app(name)
         app.button(key='p4_new').click().run();self.assertFalse(app.exception)

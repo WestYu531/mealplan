@@ -1,0 +1,548 @@
+{
+  "version": "native-m4-presence-v3",
+  "label_provenance": "12 new focused intent wordings frozen before final-version output; coding-assistant authored, not human gold or general population accuracy. Grounding questions and retrieval are reused development regression. Exact grammar, not only raw model output, is included in application metrics.",
+  "protocol": "Freeze new wording before outputs. All first responses retained, no tuning during this measurement. Original v1 remains unchanged. Simple exact controls may use declared deterministic grammar; report model and rule calls separately.",
+  "targets": {
+    "intent_case_pass_rate": 0.9,
+    "answerable_grounding_case_pass_rate": 0.9,
+    "unsupported_abstention_rate": 0.95,
+    "citation_integrity": 1.0,
+    "state_preservation": 1.0,
+    "native_generation_p95_seconds": 30
+  },
+  "targets_basis": "Project acceptance goals, not teacher-mandated thresholds or clinical certification. Small-sample intervals must be reported.",
+  "ordinary": [
+    {
+      "id": "C01",
+      "text": "At least one meal must contain broccoli.",
+      "seed": "pending",
+      "qchecks": {
+        "required_add": [
+          "broccoli"
+        ],
+        "items": [],
+        "replacement_groups": []
+      }
+    },
+    {
+      "id": "C02",
+      "text": "Use salmon in at least one lunch; keep all other conditions.",
+      "seed": "pending",
+      "qchecks": {
+        "required_add": [
+          "salmon"
+        ],
+        "inventory_mode": "keep",
+        "items": []
+      }
+    },
+    {
+      "id": "C03",
+      "text": "One meal needs to use chicken. Keep my current stock amounts.",
+      "seed": "pending",
+      "qchecks": {
+        "required_add": [
+          "chicken"
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "C04",
+      "text": "Drop the rule to include beef at least once; keep the other conditions.",
+      "seed": "pending",
+      "qchecks": {
+        "required_remove": [
+          "beef"
+        ],
+        "inventory_mode": "keep",
+        "items": []
+      }
+    },
+    {
+      "id": "C05",
+      "text": "cod is no longer required.",
+      "seed": "cod",
+      "qchecks": {
+        "required_remove": [
+          "cod"
+        ],
+        "items": [],
+        "excluded_add": []
+      }
+    },
+    {
+      "id": "C06",
+      "text": "Include carrots at least once, and omit garlic.",
+      "seed": "pending",
+      "qchecks": {
+        "required_add": [
+          "carrots"
+        ],
+        "excluded_add": [
+          "garlic"
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "C07",
+      "text": "Remove the requirement to include broccoli at least once; I bought another 90 g of shrimp.",
+      "seed": "pending",
+      "qchecks": {
+        "required_remove": [
+          "broccoli"
+        ]
+      },
+      "item": {
+        "contains": "shrimp",
+        "operation": "add",
+        "quantity": "90",
+        "unit": "g"
+      }
+    },
+    {
+      "id": "C08",
+      "text": "Limit all my mains to chicken and pork.",
+      "seed": "pending",
+      "qchecks": {
+        "protein_groups": [
+          "chicken",
+          "pork"
+        ],
+        "replacement_groups": []
+      }
+    },
+    {
+      "id": "C09",
+      "text": "Each lunch should have at least 29 g protein and at most 640 kcal.",
+      "seed": "pending",
+      "targets": [
+        {
+          "nutrient": "protein_g",
+          "bound": "min",
+          "value": "29",
+          "unit": "g"
+        },
+        {
+          "nutrient": "energy_kcal",
+          "bound": "max",
+          "value": "640",
+          "unit": "kcal"
+        }
+      ],
+      "qchecks": {
+        "target_scope": "per_meal"
+      }
+    },
+    {
+      "id": "C10",
+      "text": "Replace lunch number three with a beef main and keep the other days.",
+      "seed": "pending",
+      "checks": {
+        "intent": "replace",
+        "replace_day": 3
+      },
+      "qchecks": {
+        "replacement_groups": [
+          "beef"
+        ],
+        "protein_groups": null
+      }
+    }
+  ],
+  "prep": [
+    {
+      "id": "D01",
+      "text": "My meals will be chilled throughout the commute and while stored in the office refrigerator.",
+      "updates": {
+        "cold_chain": true,
+        "freezer": null
+      }
+    },
+    {
+      "id": "D02",
+      "text": "Use distinct main dishes across the five lunches, without repeating a main.",
+      "updates": {
+        "repetition": "variety"
+      }
+    }
+  ],
+  "grounding_searches": [
+    "rosemary pork chops",
+    "beef carrot casserole",
+    "tuna bean salad",
+    "shrimp spinach pasta",
+    "lentil zucchini soup",
+    "egg mushroom omelet",
+    "chicken lemon potatoes",
+    "salmon broccoli"
+  ],
+  "retrieval_label_scope": "Repeated v1 retrieval regression after the explicit input-vocabulary policy; not a new held-out retrieval claim. Automatic source concepts only.",
+  "retrieval": [
+    {
+      "id": "V01",
+      "query": "pork with rosemary and garlic",
+      "ingredients": [
+        "pork",
+        "rosemary",
+        "garlic"
+      ],
+      "concepts": [
+        [
+          "pork"
+        ],
+        [
+          "rosemary"
+        ],
+        [
+          "garlic"
+        ]
+      ]
+    },
+    {
+      "id": "V02",
+      "query": "beef and barley soup",
+      "ingredients": [
+        "beef",
+        "barley"
+      ],
+      "concepts": [
+        [
+          "beef"
+        ],
+        [
+          "barley"
+        ]
+      ]
+    },
+    {
+      "id": "V03",
+      "query": "cod baked with tomato",
+      "ingredients": [
+        "cod",
+        "tomato"
+      ],
+      "concepts": [
+        [
+          "cod"
+        ],
+        [
+          "tomato"
+        ]
+      ]
+    },
+    {
+      "id": "V04",
+      "query": "shrimp garlic pasta",
+      "ingredients": [
+        "shrimp",
+        "garlic",
+        "pasta"
+      ],
+      "concepts": [
+        [
+          "shrimp",
+          "prawn"
+        ],
+        [
+          "garlic"
+        ],
+        [
+          "pasta",
+          "spaghetti",
+          "linguine"
+        ]
+      ]
+    },
+    {
+      "id": "V05",
+      "query": "lentil carrot stew",
+      "ingredients": [
+        "lentil",
+        "carrot"
+      ],
+      "concepts": [
+        [
+          "lentil"
+        ],
+        [
+          "carrot"
+        ]
+      ]
+    },
+    {
+      "id": "V06",
+      "query": "spinach and egg bake",
+      "ingredients": [
+        "spinach",
+        "egg"
+      ],
+      "concepts": [
+        [
+          "spinach"
+        ],
+        [
+          "egg"
+        ]
+      ]
+    },
+    {
+      "id": "V07",
+      "query": "chicken mushroom rice",
+      "ingredients": [
+        "chicken",
+        "mushroom",
+        "rice"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "mushroom"
+        ],
+        [
+          "rice"
+        ]
+      ]
+    },
+    {
+      "id": "V08",
+      "query": "salmon with lemon and dill",
+      "ingredients": [
+        "salmon",
+        "lemon",
+        "dill"
+      ],
+      "concepts": [
+        [
+          "salmon"
+        ],
+        [
+          "lemon"
+        ],
+        [
+          "dill"
+        ]
+      ]
+    },
+    {
+      "id": "V09",
+      "query": "lamb with peas and potatoes",
+      "ingredients": [
+        "lamb",
+        "peas",
+        "potato"
+      ],
+      "concepts": [
+        [
+          "lamb"
+        ],
+        [
+          "pea"
+        ],
+        [
+          "potato"
+        ]
+      ]
+    },
+    {
+      "id": "V10",
+      "query": "chickpea cucumber salad",
+      "ingredients": [
+        "chickpea",
+        "cucumber"
+      ],
+      "concepts": [
+        [
+          "chickpea",
+          "garbanzo"
+        ],
+        [
+          "cucumber"
+        ]
+      ]
+    },
+    {
+      "id": "V11",
+      "query": "tuna sweet corn pasta",
+      "ingredients": [
+        "tuna",
+        "corn",
+        "pasta"
+      ],
+      "concepts": [
+        [
+          "tuna"
+        ],
+        [
+          "corn"
+        ],
+        [
+          "pasta",
+          "macaroni"
+        ]
+      ]
+    },
+    {
+      "id": "V12",
+      "query": "pork cabbage skillet",
+      "ingredients": [
+        "pork",
+        "cabbage"
+      ],
+      "concepts": [
+        [
+          "pork"
+        ],
+        [
+          "cabbage"
+        ]
+      ]
+    },
+    {
+      "id": "V13",
+      "query": "beef bell pepper rice",
+      "ingredients": [
+        "beef",
+        "pepper",
+        "rice"
+      ],
+      "concepts": [
+        [
+          "beef"
+        ],
+        [
+          "pepper"
+        ],
+        [
+          "rice"
+        ]
+      ]
+    },
+    {
+      "id": "V14",
+      "query": "chicken broccoli cheese",
+      "ingredients": [
+        "chicken",
+        "broccoli",
+        "cheese"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "broccoli"
+        ],
+        [
+          "cheese",
+          "cheddar"
+        ]
+      ]
+    },
+    {
+      "id": "V15",
+      "query": "tofu mushrooms noodles",
+      "ingredients": [
+        "tofu",
+        "mushroom",
+        "noodle"
+      ],
+      "concepts": [
+        [
+          "tofu"
+        ],
+        [
+          "mushroom"
+        ],
+        [
+          "noodle"
+        ]
+      ]
+    },
+    {
+      "id": "V16",
+      "query": "eggplant tomato beans",
+      "ingredients": [
+        "eggplant",
+        "tomato",
+        "beans"
+      ],
+      "concepts": [
+        [
+          "eggplant",
+          "aubergine"
+        ],
+        [
+          "tomato"
+        ],
+        [
+          "bean"
+        ]
+      ]
+    },
+    {
+      "id": "V17",
+      "query": "chicken parsley potato",
+      "ingredients": [
+        "chicken",
+        "parsley",
+        "potato"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "parsley"
+        ],
+        [
+          "potato"
+        ]
+      ]
+    },
+    {
+      "id": "V18",
+      "query": "salmon spinach cream",
+      "ingredients": [
+        "salmon",
+        "spinach",
+        "cream"
+      ],
+      "concepts": [
+        [
+          "salmon"
+        ],
+        [
+          "spinach"
+        ],
+        [
+          "cream"
+        ]
+      ]
+    },
+    {
+      "id": "V19",
+      "query": "zzxyrecipezznomatch20261205",
+      "ingredients": [],
+      "concepts": [],
+      "expect_empty": true
+    },
+    {
+      "id": "V20",
+      "query": "chicken under 9 minutes",
+      "ingredients": [
+        "chicken"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ]
+      ],
+      "max_minutes": 9,
+      "expect_error": true
+    }
+  ]
+}

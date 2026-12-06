@@ -1,0 +1,230 @@
+{
+  "schema_version": "m5-data-release-1",
+  "release_id": "m5-coverage-v1",
+  "base_catalog_sha256": "c328be38ee45d372a5a932a2b970b4773b9f02b547a9952c6b90cecd15a41968",
+  "base_library_sha256": "01e80a3259a38be77dde25d75db9f21a65a8c39da930e72416f79b83f3551ada",
+  "reviewed_on": "2026-12-01",
+  "expected_counts": {
+    "base_recipes": 48,
+    "base_mains": 34,
+    "added_mains": 2,
+    "foods": 60,
+    "staples": 7,
+    "prep_mains_before": 15,
+    "prep_mains_after": 22
+  },
+  "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+  "license_scope": "Only newly authored project formulation text is CC BY-SA 4.0; original Food.com instructions remain in ignored local evidence.",
+  "sources": [
+    {
+      "key": "M5FC424214",
+      "source_recipe_id": 424214,
+      "title": "Tasty Ground Lamb Burgers",
+      "url": "https://www.food.com/recipe/tasty-ground-lamb-burgers-424214",
+      "local_file": "424214.json",
+      "evidence_sha256": "ed5db1585c21ec94d50e25b7af09679202287af4c522e905dde43a635d48dcf5",
+      "verified_on": "2026-12-01",
+      "source_license": "not_verified_source_text_not_redistributed"
+    },
+    {
+      "key": "M5FC177118",
+      "source_recipe_id": 177118,
+      "title": "Roasted Cod",
+      "url": "https://www.food.com/recipe/roasted-cod-177118",
+      "local_file": "177118.json",
+      "evidence_sha256": "1f56fb92664c2074b2cbce82b4828ec4d4c86c3210ca87a66b0c615baf2479e4",
+      "verified_on": "2026-12-01",
+      "source_license": "not_verified_source_text_not_redistributed"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "western:M501",
+      "title": "Garlic and Parsley Lamb Patties",
+      "group": "lamb",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "ingredients": {
+        "lamb_ground": "150",
+        "onion": "40",
+        "garlic": "5",
+        "parsley": "5",
+        "olive_oil": "3",
+        "salt": "0.8",
+        "black_pepper": "0.5"
+      },
+      "steps": [
+        "Weigh the listed ingredients in their declared raw or as-sold edible forms; all gram amounts are project-authored. Keep raw meat and ready-to-eat foods and utensils separate.",
+        "Finely chop the measured onion, garlic and parsley. Mix with the raw ground lamb, salt and black pepper, then shape two small patties.",
+        "Heat the measured oil in a frying pan and cook the patties, turning and covering as needed, until a food thermometer reads at least 74 C at the centre. Do not infer doneness from a fixed cooking time.",
+        "Serve the patties with their edible pan juices; no rendered-fat deduction or cooked yield is assumed in the ingredient-input nutrition estimate. Choose staple and vegetable components separately."
+      ],
+      "adaptation_notes": [
+        "One project-authored test serving; no source spoon, pound or unspecified onion quantity was converted to these grams.",
+        "The source specifies lean lamb without a measured fat ratio; this project explicitly uses the existing USDA raw ground-lamb profile, not a claim to reproduce that lean mixture.",
+        "Fresh weighed garlic replaces garlic powder; regular weighed onion and salt replace unspecified Spanish onion and sea salt. Optional egg and bun are omitted.",
+        "Pan cooking with 3 g measured oil replaces broiling. The project uses a conservative 74 C endpoint; the official ground-meat minimum is 71 C. Kitchen performance, elapsed time and fat retention are unmeasured."
+      ],
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "source_key": "M5FC424214",
+      "kitchen_tested": false,
+      "safety": {
+        "source_url": "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
+        "official_minimum_celsius": 71,
+        "project_target_celsius": 74,
+        "instruction": "Check the centre of the ground-lamb patties with a thermometer; the project endpoint is at least 74 C, above the official 71 C ground-meat minimum."
+      }
+    },
+    {
+      "id": "western:M502",
+      "title": "Olive Oil and Black Pepper Baked Cod",
+      "group": "fish",
+      "role": "protein_dish",
+      "base_servings": 1,
+      "ingredients": {
+        "cod": "180",
+        "olive_oil": "5",
+        "black_pepper": "0.5"
+      },
+      "steps": [
+        "Weigh the listed ingredients in their specified raw or as-sold edible forms. The cod is the supported raw Atlantic cod profile; use separate utensils for raw fish and ready-to-eat foods.",
+        "Heat the oven to 230 C. Put the cod in an oven-safe dish and coat it with all the measured olive oil and black pepper.",
+        "Bake until a food thermometer reads at least 63 C at the centre; thickness affects cooking and no fixed duration is promised. Serve with the edible dish juices.",
+        "Choose staple and vegetable components separately. All amounts are project test inputs; cooking yield and cooked-food nutrient retention are not measured."
+      ],
+      "adaptation_notes": [
+        "One project-authored test serving. The 180 g fish, 5 g oil and 0.5 g pepper are authored inputs, not conversions of the source serving or teaspoons.",
+        "Atlantic cod is explicitly selected from the existing USDA profile; the original unspecified cod is not claimed to identify this species.",
+        "The oven setting is rounded to a project 230 C and an oven-safe dish replaces the foil-lined tray. Temperature measurement replaces the original timed doneness guidance.",
+        "No optional tapenade, lemon, salt, coating or side is included implicitly. Kitchen results and frozen texture remain untested."
+      ],
+      "process_water_g": "0",
+      "quantity_origin": "project_authored_test_formulation_not_recovered_source_amounts",
+      "source_key": "M5FC177118",
+      "kitchen_tested": false,
+      "safety": {
+        "source_url": "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
+        "official_minimum_celsius": 63,
+        "project_target_celsius": 63,
+        "instruction": "Check the centre of the fish with a food thermometer; reach at least 63 C."
+      }
+    }
+  ],
+  "existing_prep_reviews": [
+    {
+      "id": "western:C01",
+      "formulation_sha256": "b98fc923b22d11525c7123fc84a67aec9aa251c63a49d11a1f06d955afc4f03c",
+      "source_key": "WB01",
+      "source_snapshot_sha256": "a79ba7c33ba629946a4980c74ffc47ebab73f21b84929733275b48a02eed5bad",
+      "decision": "enable_document_screened_candidate",
+      "required_equipment": [
+        "oven"
+      ],
+      "method_assessment": "Oven tray method uses weighed boneless chicken breast, vegetables, lemon and oil; no dairy sauce or crumb topping. Recipe method already specifies poultry thermometer checks.",
+      "quality_limitations": "Roasted potatoes can become soft or mealy after freezing; garlic/herb flavours can change. No frozen-texture or cooking-time claim is made.",
+      "assessment_origin": "assistant_project_document_review_not_kitchen_trial",
+      "reviewed_on": "2026-12-01",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:B02",
+      "formulation_sha256": "42c610b8808da25ac74f0edf672ea46af1076503b9ca87006790358ddd224cad",
+      "source_key": "WB14",
+      "source_snapshot_sha256": "51da39f17dd0514cc17af161514629eb249fcc091ea3f92819aac234a4e9ffd6",
+      "decision": "enable_document_screened_candidate",
+      "required_equipment": [
+        "hob"
+      ],
+      "method_assessment": "Covered stew method, explicit water and oil, no flour/dairy sauce; use individual-portion runs and small shallow containers, with soup/stew reheating guidance.",
+      "quality_limitations": "Potato pieces may become soft or mealy; the selected lean sirloin may have an untested texture after stewing. No tenderness or duration guarantee.",
+      "assessment_origin": "assistant_project_document_review_not_kitchen_trial",
+      "reviewed_on": "2026-12-01",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:L02",
+      "formulation_sha256": "3340fec49ec4acf75b7356007f3ed0700f09793c6b34bf9ba977bd9fec39ccb1",
+      "source_key": "WB20",
+      "source_snapshot_sha256": "ac67bed586fbab0aa208ce1b986cc47f5c46562179703aafa1bb040cc1551763",
+      "decision": "enable_document_screened_candidate",
+      "required_equipment": [
+        "hob"
+      ],
+      "method_assessment": "Covered lamb/vegetable stew with explicit water; individual-portion runs, prompt shallow-container chilling and soup/stew reheating route.",
+      "quality_limitations": "Potato texture may deteriorate after freezing; herb/garlic flavour and lamb tenderness remain untested.",
+      "assessment_origin": "assistant_project_document_review_not_kitchen_trial",
+      "reviewed_on": "2026-12-01",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:S02",
+      "formulation_sha256": "28e7c3c7d659dcc7c2dabaebaa97b76514feaf4dae8fa7c0cbd947bd8b463de3",
+      "source_key": "WB32",
+      "source_snapshot_sha256": "32950edf771104b9c303eb788a87058e28cc319ee39155ad765b3e11270378b9",
+      "decision": "enable_document_screened_candidate",
+      "required_equipment": [
+        "hob"
+      ],
+      "method_assessment": "Pan-cooked peeled shrimp with measured butter/lemon and no milk-thickened sauce. All edible butter sauce is counted; general sauce reheating guidance remains attached.",
+      "quality_limitations": "This is not a milk sauce, but butter/lemon can separate and shrimp can toughen on reheating. Recipe-specific texture has not been tested.",
+      "assessment_origin": "assistant_project_document_review_not_kitchen_trial",
+      "reviewed_on": "2026-12-01",
+      "kitchen_tested": false
+    },
+    {
+      "id": "western:S04",
+      "formulation_sha256": "772f73b6e0f0a93a681b6b2f508ce4b7428f2f1e567b1552b29db11c9d113624",
+      "source_key": "WB34",
+      "source_snapshot_sha256": "2e534a624f86d0a2fb75eee5791a0bc8fe9d3111200f6834e0a14975983dd59a",
+      "decision": "enable_document_screened_candidate",
+      "required_equipment": [
+        "hob",
+        "grill_pan"
+      ],
+      "method_assessment": "Grill-pan/skewer method with explicit paprika-lemon oil mixture; raw-shrimp marinade cooks with the food. Requires both hob and grill pan; no outdoor grill assumption.",
+      "quality_limitations": "Shrimp can toughen and pepper/onion texture or paprika flavour may change after freezing; no recipe-specific sensory claim.",
+      "assessment_origin": "assistant_project_document_review_not_kitchen_trial",
+      "reviewed_on": "2026-12-01",
+      "kitchen_tested": false
+    }
+  ],
+  "new_prep_reviews": [
+    {
+      "id": "western:M501",
+      "required_equipment": [
+        "hob"
+      ],
+      "method_assessment": "Small pan-cooked patties; explicit raw lamb food identity, input weights and thermometer endpoint; no unstated binder or bun.",
+      "quality_limitations": "Rendered-fat retention and patty texture after reheating/freezing are unmeasured; onion, garlic and parsley flavours can change.",
+      "formulation_sha256": "2986ac9cb61ada459ffabd0e384030e10e1892d6d3e28fd79d42c137b2245ff4"
+    },
+    {
+      "id": "western:M502",
+      "required_equipment": [
+        "oven"
+      ],
+      "method_assessment": "Uncoated oven-baked fish with explicit oil, no dairy sauce, no crumbs and no implicit tapenade; thermometer endpoint retained.",
+      "quality_limitations": "Cod may dry or flake after freezing/reheating; no sensory validation or duration claim.",
+      "formulation_sha256": "cb00c83a4cbd7cb0e6c118c84b41e1e35f4b24e3461fe342185353e0dac6065d"
+    }
+  ],
+  "deferred": [
+    {
+      "id": "western:F06",
+      "reason": "Coating and potato texture need specific trials; existing source method was changed from frying to baking. Remains ordinary-planning only."
+    }
+  ],
+  "guidance_review": {
+    "reviewed_on": "2026-12-01",
+    "method": "Article text inspected via web access; these links support general conditions, not validation of a particular recipe.",
+    "urls": [
+      "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
+      "https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety",
+      "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "https://www.foodsafety.gov/blog/thanksgiving-leftovers-safe-keeping-weekend-grazing",
+      "https://nchfp.uga.edu/how/freeze/freezing-basics/foods-that-do-not-freeze-well/"
+    ],
+    "policy_changed": false
+  }
+}

@@ -10,6 +10,7 @@ from .quantified import (MACROS, FACTORS, number, text_number, catalog_digest,
                         scale_recipe, meets_targets, make_plan, with_inventory_feedback)
 
 from .inventory_priority import inventory_priority
+from .meal_preferences import menu_preference_score
 
 BEAM_WIDTH = 96
 
@@ -134,6 +135,24 @@ def meal_options(recipe, factor, catalog, request):
     sides=([request['side_recipe_id']] if request.get('side_recipe_id') else
         [None] if traits['has_vegetables'] else
         [s['id'] for s in catalog['recipes'] if s['role']=='vegetable_side'])
+    if catalog.get('catalog_family')=='source_runtime_en_v1':
+        # Keep user-selected components exact. Automatic additions get a small,
+        # inventory-aware pool before the existing deterministic beam search.
+        stock={x['ingredient'] for x in request['inventory'] if number(x['quantity'])>0}
+        needed=set(request.get('required_ingredients',[]))-set(base['ingredients_g'])
+        def bounded(options,kind):
+            def ingredients(identifier):
+                if identifier is None:return set()
+                if kind=='staple':return set(next(x['ingredients_g'] for x in catalog['lunch_composition']['staples'] if x['id']==identifier))
+                return set(next(x['ingredients'] for x in catalog['recipes'] if x['id']==identifier))
+            ranked=sorted(options,key=lambda x:(-len(needed&ingredients(x)),-len(stock&ingredients(x)),str(x)))
+            chosen=ranked[:2]
+            for food in sorted(needed):
+                hit=next((x for x in ranked if food in ingredients(x)),None)
+                if hit is not None and hit not in chosen:chosen.append(hit)
+            return chosen
+        if not request.get('staple_component_id'):staples=bounded(staples,'staple')
+        if not request.get('side_recipe_id'):sides=bounded(sides,'side')
     for staple in staples:
         for side in sides:
             try:
@@ -188,7 +207,7 @@ def select_menu(groups, request, catalog):
                 cover=covered | (required & set(amounts))
                 if depth==request['days']-1 and cover!=required: continue
                 shortages=[max(v-stock.get(k,Decimal(0)),Decimal(0)) for k,v in merged.items()]
-                score=(len(required-cover),distance+delta,*stock_priority(merged),sum(v>0 for v in shortages),sum(shortages),menu_key)
+                score=(len(required-cover),distance+delta,*stock_priority(merged),*menu_preference_score(chosen,request),sum(v>0 for v in shortages),sum(shortages),menu_key)
                 next_states.append((score,(chosen,merged,distance+delta,cover)))
         next_states.sort(key=lambda x:x[0])
         pruned |= len(next_states)>BEAM_WIDTH
@@ -228,7 +247,13 @@ def replace_component(catalog, plan, day, role, identifier=None):
         meals=[{**meal,'day':day} if m['day']==day else copy.deepcopy(m) for m in plan['meals']]
         if not set(request.get('required_ingredients',[])) <= {k for m in meals for k in m['ingredients_g']}: continue
         revised=with_inventory_feedback(make_plan(meals,request,catalog),catalog)
-        score=(len(revised['shopping_list']),sum(number(i['purchase_g']) for i in revised['shopping_list']),choice)
+        stock_score=()
+        if request.get('prefer_simple'):
+            need={}
+            for m in revised['meals']:
+                for k,v in m['ingredients_g'].items():need[k]=need.get(k,Decimal(0))+number(v)
+            stock_score=inventory_priority(catalog,request['inventory'])(need)
+        score=(*stock_score,*menu_preference_score([meal],request),len(revised['shopping_list']),sum(number(i['purchase_g']) for i in revised['shopping_list']),choice)
         candidates.append((score,revised))
     if not candidates:
         return {'status':'no_alternative','plan':copy.deepcopy(plan),'message':'No replacement component satisfies the saved side/staple selection, exclusions, required foods and whole-lunch nutrient bounds. Your menu is retained.'}

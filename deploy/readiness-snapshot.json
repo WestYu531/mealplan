@@ -1,0 +1,47 @@
+{
+  "checked_at_utc": "2026-12-06T07:59:49.944005+00:00",
+  "project": "cs6120-fall-2026",
+  "region": "us-west1",
+  "global_quotas": [
+    {
+      "limit": 1.0,
+      "metric": "GPUS_ALL_REGIONS",
+      "usage": 0.0
+    }
+  ],
+  "regional_quotas": [
+    {
+      "limit": 100.0,
+      "metric": "CPUS",
+      "usage": 0.0
+    },
+    {
+      "limit": 1.0,
+      "metric": "NVIDIA_L4_GPUS",
+      "usage": 0.0
+    }
+  ],
+  "cloud_mutations": 0,
+  "instances": [
+    {
+      "name": "cs6120-lab1",
+      "status": "TERMINATED",
+      "zone": "us-central1-a",
+      "machine": "e2-micro",
+      "gpus": []
+    },
+    {
+      "name": "cs6120-lab71",
+      "status": "TERMINATED",
+      "zone": "us-west1-b",
+      "machine": "g2-standard-4",
+      "gpus": [
+        {
+          "type": "nvidia-l4",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "caveat": "Quota is not a capacity reservation. Driver, Linux packages and live inference remain untested."
+}

@@ -1,0 +1,298 @@
+{
+  "version": "two-packages-frozen-24",
+  "scope": "24 fresh assistant-authored stratified questions frozen before fixes/results. Same-assistant source review is AI-assisted, not independent human gold. Earlier 72 questions are development only.",
+  "k": 5,
+  "methods": [
+    "bm25"
+  ],
+  "strata": {
+    "meat": 8,
+    "fish_seafood": 5,
+    "plant_egg": 5,
+    "staple_vegetable": 6
+  },
+  "scoring": "Full-query source relevance 0/1/2; short/empty results retain five-position denominator; all cases retained. No repeated fresh cohorts to select a winning score.",
+  "queries": [
+    {
+      "id": "T01",
+      "query": "Chicken breast baked with tomatoes and mozzarella",
+      "ingredients": [
+        "chicken",
+        "tomato",
+        "mozzarella"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T02",
+      "query": "Chicken thigh casserole with mushrooms",
+      "ingredients": [
+        "chicken",
+        "mushroom"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T03",
+      "query": "Ground beef and black bean chili without bacon",
+      "ingredients": [
+        "beef",
+        "black beans"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": [
+        "bacon"
+      ]
+    },
+    {
+      "id": "T04",
+      "query": "Beef strips stir fried with onions",
+      "ingredients": [
+        "beef",
+        "onion"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T05",
+      "query": "Pork tenderloin with garlic and thyme",
+      "ingredients": [
+        "pork",
+        "garlic",
+        "thyme"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T06",
+      "query": "Pork chop casserole with potatoes",
+      "ingredients": [
+        "pork",
+        "potato"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T07",
+      "query": "Lamb stew with onions and carrots",
+      "ingredients": [
+        "lamb",
+        "onion",
+        "carrot"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T08",
+      "query": "Duck with honey and soy sauce",
+      "ingredients": [
+        "duck",
+        "honey",
+        "soy sauce"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T09",
+      "query": "Baked salmon with dill and lemon",
+      "ingredients": [
+        "salmon",
+        "dill",
+        "lemon"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T10",
+      "query": "Salmon with maple syrup and mustard",
+      "ingredients": [
+        "salmon",
+        "maple syrup",
+        "mustard"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T11",
+      "query": "Cod baked with garlic and butter",
+      "ingredients": [
+        "cod",
+        "garlic",
+        "butter"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T12",
+      "query": "Shrimp pasta with tomatoes and basil",
+      "ingredients": [
+        "shrimp",
+        "pasta",
+        "tomato",
+        "basil"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T13",
+      "query": "Tuna salad with cucumber and mayonnaise",
+      "ingredients": [
+        "tuna",
+        "cucumber",
+        "mayonnaise"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T14",
+      "query": "Tofu curry with spinach",
+      "ingredients": [
+        "tofu",
+        "spinach"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T15",
+      "query": "Chickpea curry with tomatoes",
+      "ingredients": [
+        "chickpea",
+        "tomato"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T16",
+      "query": "Lentil stew with carrots and celery",
+      "ingredients": [
+        "lentil",
+        "carrot",
+        "celery"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T17",
+      "query": "Black bean and corn salad",
+      "ingredients": [
+        "black beans",
+        "corn"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T18",
+      "query": "An omelet with broccoli and cheddar",
+      "ingredients": [
+        "egg",
+        "broccoli",
+        "cheddar"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T19",
+      "query": "Brown rice with carrots and onions",
+      "ingredients": [
+        "brown rice",
+        "carrot",
+        "onion"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T20",
+      "query": "Quinoa salad with cucumber and lemon",
+      "ingredients": [
+        "quinoa",
+        "cucumber",
+        "lemon"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T21",
+      "query": "Roasted cauliflower with paprika",
+      "ingredients": [
+        "cauliflower",
+        "paprika"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T22",
+      "query": "Baked zucchini with mozzarella",
+      "ingredients": [
+        "zucchini",
+        "mozzarella"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T23",
+      "query": "Green beans with mushrooms and butter",
+      "ingredients": [
+        "green beans",
+        "mushroom",
+        "butter"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "T24",
+      "query": "Sweet potato casserole with cinnamon",
+      "ingredients": [
+        "sweet potato",
+        "cinnamon"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    }
+  ]
+}

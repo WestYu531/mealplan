@@ -1,0 +1,14 @@
+{
+  "project": "cs6120-fall-2026",
+  "zone": "us-west1-b",
+  "instance": "cs6120-lab71",
+  "expected_machine": "g2-standard-4",
+  "expected_gpu": "nvidia-l4",
+  "python_version": "3.12.4",
+  "uv_url": "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-gnu.tar.gz",
+  "uv_sha256": "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9",
+  "ollama_url": "https://github.com/ollama/ollama/releases/download/v0.40.21/ollama-linux-amd64.tar.zst",
+  "ollama_sha256": "cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b",
+  "ollama_bytes": 1678084821,
+  "cloud_creation_allowed_by_preparation": false
+}

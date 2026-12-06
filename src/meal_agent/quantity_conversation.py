@@ -41,7 +41,7 @@ def _slots(state, catalog):
             "target_units":{macro:{bound:"kcal" if macro=="energy_kcal" else "g" for bound in bounds} for macro,bounds in request.get("targets",{}).items()},
             "require_meat":request.get("require_meat",False),"excluded":request.get("excluded",[])[:],
             "allow_portion_adjustment":request.get("allow_portion_adjustment",False),
-            "catalog_options":{k:copy.deepcopy(request[k]) for k in ["protein_groups","side_recipe_id","required_ingredients","complete_lunch","staple_component_id"] if k in request},
+            "catalog_options":{k:copy.deepcopy(request[k]) for k in ["protein_groups","side_recipe_id","required_ingredients","complete_lunch","staple_component_id","prefer_simple"] if k in request},
             "unsupported_constraints":[] if plan else copy.deepcopy((state.get("pending") or {}).get("unsupported_constraints",[])),
             "people":1,"meal_type":"lunch","max_minutes":legacy.get("max_minutes") if legacy and not plan else None,
             "awaiting_basis":[],"questions":[]}
@@ -60,7 +60,7 @@ def handle_quantity_intent(state, intent, catalog):
         from .western_conversation import handle_western_intent
         return handle_western_intent(state,intent,catalog)
     qnew = intent['quantity']
-    if qnew and (qnew['protein_groups'] is not None or qnew['side_action']!='keep' or qnew['required_add'] or qnew['required_remove'] or qnew['addition_use'] is not None or qnew['replacement_groups'] or qnew['replacement_ingredients'] or qnew['cancel_pending'] or qnew['complete_lunch'] is not None or qnew['staple_action']!='keep' or qnew['replacement_component'] is not None):
+    if qnew and (qnew.get('prefer_simple') is not None or qnew['protein_groups'] is not None or qnew['side_action']!='keep' or qnew['required_add'] or qnew['required_remove'] or qnew['addition_use'] is not None or qnew['replacement_groups'] or qnew['replacement_ingredients'] or qnew['cancel_pending'] or qnew['complete_lunch'] is not None or qnew['staple_action']!='keep' or qnew['replacement_component'] is not None):
         raise ValueError('These chat controls require the Western catalog. Start a Western conversation; the original plan is retained.')
     updated = copy.deepcopy(state)
     updated["active_mode"] = "quantified"

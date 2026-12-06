@@ -1,0 +1,542 @@
+{
+  "schema_version": "volume-nutrition-standards-1",
+  "source_archive": "data/raw/diet-data-check/usda_sr_legacy_2018_04.zip",
+  "source_sha256": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef",
+  "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip",
+  "food_count_expected": 7793,
+  "volume_ml": {
+    "cup": "240",
+    "tablespoon": "15",
+    "teaspoon": "5",
+    "fluid_ounce": "30",
+    "pint": "480",
+    "quart": "960",
+    "gallon": "3840",
+    "milliliter": "1",
+    "liter": "1000"
+  },
+  "volume_policy": "Project nutrition household convention, 240 ml/cup and 15 ml/tablespoon, not a claim of exact US customary SI conversion. Prefer same-unit USDA portions, otherwise scale within the same food/form. Direct USDA measures can differ slightly through source rounding.",
+  "input_dataset": "data/processed/m5-data/nutrition-expanded-20261203T035932443554Z/source-recipe-batches-nutrition-expanded.jsonl.gz",
+  "expected_before_complete": 3118,
+  "rules": [
+    {
+      "id": "tomato_soup_default_condensed",
+      "fdc_id": 172882,
+      "expected_description": "Soup, tomato, canned, condensed",
+      "aliases": [
+        "tomato soup",
+        "condensed tomato soup",
+        "tomato soup undiluted",
+        "canned tomato soup",
+        "canned condensed tomato soup"
+      ],
+      "portions": {},
+      "assumption": "Bare tomato soup defaults to canned condensed soup. Bare can uses the USDA 294 g can reference, not an observed package size. Ready-to-serve/diluted variants are excluded.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "portion_id": 91629,
+        "reference_fdc_id": null
+      }
+    },
+    {
+      "id": "cream_mushroom_can",
+      "fdc_id": 171155,
+      "expected_description": "Soup, cream of mushroom, canned, condensed",
+      "aliases": [
+        "cream of mushroom soup",
+        "condensed cream of mushroom soup",
+        "cream of mushroom soup undiluted",
+        "canned condensed cream of mushroom soup"
+      ],
+      "portions": {
+        "cup": 88082
+      },
+      "assumption": "Bare cream of mushroom soup defaults to undiluted condensed soup. Unspecified can uses a PROJECT 305 g condensed-soup package convention borrowed from a USDA cream-of-chicken can; this is not a USDA mushroom-can portion.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "grams_rational": "305",
+        "reason": "Project condensed-soup can size, anchored to USDA cream-of-chicken 305 g can; source recipe can size is unknown.",
+        "reference_portion_id": 88065,
+        "reference_fdc_id": 171146
+      }
+    },
+    {
+      "id": "campbells_cream_mushroom",
+      "fdc_id": 172901,
+      "expected_description": "CAMPBELL'S, Cream of Mushroom Soup, condensed",
+      "aliases": [
+        "campbell's cream of mushroom soup",
+        "campbells cream of mushroom soup",
+        "campbell's condensed cream of mushroom soup"
+      ],
+      "portions": {
+        "cup": 91657
+      },
+      "assumption": "Named Campbell cream-of-mushroom reference; unspecified can still uses the separately labeled PROJECT 305 g condensed-soup convention.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "grams_rational": "305",
+        "reason": "Project condensed-soup package convention; source actual can size is not known.",
+        "reference_portion_id": 88065,
+        "reference_fdc_id": 171146
+      }
+    },
+    {
+      "id": "cream_chicken_can",
+      "fdc_id": 171146,
+      "expected_description": "Soup, cream of chicken, canned, condensed",
+      "aliases": [
+        "cream of chicken soup",
+        "condensed cream of chicken soup",
+        "cream of chicken soup undiluted",
+        "canned condensed cream of chicken soup"
+      ],
+      "portions": {
+        "cup": 88064
+      },
+      "assumption": "Unspecified can defaults to the USDA 305 g condensed cream-of-chicken can; not measured source content.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "portion_id": 88065,
+        "reference_fdc_id": null
+      }
+    },
+    {
+      "id": "cream_celery_can",
+      "fdc_id": 171540,
+      "expected_description": "Soup, cream of celery, canned, condensed",
+      "aliases": [
+        "cream of celery soup",
+        "condensed cream of celery soup",
+        "cream of celery soup undiluted",
+        "canned condensed cream of celery soup"
+      ],
+      "portions": {
+        "cup": 88955
+      },
+      "assumption": "Undiluted condensed celery soup; unspecified can uses USDA 305 g can reference.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "portion_id": 88956,
+        "reference_fdc_id": null
+      }
+    },
+    {
+      "id": "onion_soup_condensed",
+      "fdc_id": 171551,
+      "expected_description": "Soup, onion, canned, condensed",
+      "aliases": [
+        "condensed onion soup",
+        "canned condensed onion soup"
+      ],
+      "portions": {
+        "cup": 88973
+      },
+      "assumption": "Undiluted canned onion soup; unspecified can uses USDA 298 g reference. Bare onion soup and French onion soup remain unresolved.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "portion_id": 88974,
+        "reference_fdc_id": null
+      }
+    },
+    {
+      "id": "cream_onion_can",
+      "fdc_id": 171552,
+      "expected_description": "Soup, cream of onion, canned, condensed",
+      "aliases": [
+        "cream of onion soup",
+        "condensed cream of onion soup"
+      ],
+      "portions": {
+        "cup": 88975
+      },
+      "assumption": "Bare cream of onion soup defaults to condensed; unspecified can uses USDA 305 g reference.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "can",
+        "portion_id": 88976,
+        "reference_fdc_id": null
+      }
+    },
+    {
+      "id": "dry_onion_mix_packet",
+      "fdc_id": 171165,
+      "expected_description": "Soup, onion, dry, mix",
+      "aliases": [
+        "onion soup mix",
+        "dry onion soup mix",
+        "envelope onion soup mix",
+        "envelope dry onion soup mix"
+      ],
+      "portions": {
+        "tablespoon": 88100
+      },
+      "assumption": "Dry mix only. An explicitly named packet/envelope defaults to USDA 39 g packet; a generic package or box without size is not treated as one packet.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "packet",
+        "portion_id": 88101,
+        "reference_fdc_id": null
+      }
+    },
+    {
+      "id": "breadcrumbs_default_dry",
+      "fdc_id": 174928,
+      "expected_description": "Bread, crumbs, dry, grated, plain",
+      "aliases": [
+        "bread crumbs",
+        "breadcrumbs",
+        "dry bread crumbs",
+        "dry breadcrumbs",
+        "plain bread crumbs",
+        "unseasoned bread crumbs"
+      ],
+      "portions": {
+        "cup": 95194
+      },
+      "assumption": "Unspecified bread crumbs default to dry plain crumbs; soft/seasoned/panko forms are not substituted.",
+      "package_as_sold": true
+    },
+    {
+      "id": "breadcrumbs_soft",
+      "fdc_id": 174924,
+      "expected_description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+      "aliases": [
+        "soft bread crumbs",
+        "soft breadcrumbs",
+        "fresh bread crumbs",
+        "soft white bread crumbs"
+      ],
+      "portions": {
+        "cup": 95171
+      },
+      "assumption": "Soft commercial white-bread crumbs reference; 45 g/cup, not dry crumbs.",
+      "package_as_sold": true
+    },
+    {
+      "id": "breadcrumbs_seasoned",
+      "fdc_id": 172806,
+      "expected_description": "Bread, crumbs, dry, grated, seasoned",
+      "aliases": [
+        "seasoned bread crumbs",
+        "seasoned breadcrumbs",
+        "dry seasoned bread crumbs"
+      ],
+      "portions": {
+        "cup": 91444
+      },
+      "assumption": "USDA dry seasoned crumbs reference; not a claim of source seasoning composition.",
+      "package_as_sold": true
+    },
+    {
+      "id": "parmesan_default_grated",
+      "fdc_id": 171247,
+      "expected_description": "Cheese, parmesan, grated",
+      "aliases": [
+        "parmesan cheese",
+        "parmesan"
+      ],
+      "portions": {
+        "cup": 88261,
+        "tablespoon": 88262
+      },
+      "assumption": "Unspecified Parmesan defaults to grated for household volume; shredded/hard-piece forms retain distinct identities.",
+      "package_as_sold": true
+    },
+    {
+      "id": "parmesan_shredded",
+      "fdc_id": 173431,
+      "expected_description": "Cheese, parmesan, shredded",
+      "aliases": [
+        "shredded parmesan cheese",
+        "shredded parmesan",
+        "parmesan cheese shredded"
+      ],
+      "portions": {
+        "tablespoon": 92515
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": true
+    },
+    {
+      "id": "celery_seed",
+      "fdc_id": 170920,
+      "expected_description": "Spices, celery seed",
+      "aliases": [
+        "celery seed",
+        "celery seeds"
+      ],
+      "portions": {
+        "teaspoon": 87538,
+        "tablespoon": 87539
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false
+    },
+    {
+      "id": "poultry_seasoning",
+      "fdc_id": 171331,
+      "expected_description": "Spices, poultry seasoning",
+      "aliases": [
+        "poultry seasoning"
+      ],
+      "portions": {
+        "teaspoon": 88451,
+        "tablespoon": 88452
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false
+    },
+    {
+      "id": "garlic_powder",
+      "fdc_id": 171325,
+      "expected_description": "Spices, garlic powder",
+      "aliases": [
+        "garlic powder"
+      ],
+      "portions": {
+        "teaspoon": 88439,
+        "tablespoon": 88440
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false
+    },
+    {
+      "id": "onion_powder",
+      "fdc_id": 171327,
+      "expected_description": "Spices, onion powder",
+      "aliases": [
+        "onion powder"
+      ],
+      "portions": {
+        "teaspoon": 88443,
+        "tablespoon": 88444
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false
+    },
+    {
+      "id": "paprika",
+      "fdc_id": 171329,
+      "expected_description": "Spices, paprika",
+      "aliases": [
+        "paprika"
+      ],
+      "portions": {
+        "teaspoon": 88447,
+        "tablespoon": 88448
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false
+    },
+    {
+      "id": "vanilla_extract",
+      "fdc_id": 173471,
+      "expected_description": "Vanilla extract",
+      "aliases": [
+        "vanilla",
+        "vanilla extract",
+        "pure vanilla extract"
+      ],
+      "portions": {
+        "cup": 92605,
+        "teaspoon": 92603,
+        "tablespoon": 92604
+      },
+      "assumption": "Bare vanilla defaults to vanilla extract, not vanilla bean, powder or artificial extract.",
+      "package_as_sold": true
+    },
+    {
+      "id": "baking_soda",
+      "fdc_id": 175040,
+      "expected_description": "Leavening agents, baking soda",
+      "aliases": [
+        "baking soda",
+        "bicarbonate of soda"
+      ],
+      "portions": {
+        "teaspoon": 95484
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": false
+    },
+    {
+      "id": "raisins_loose",
+      "fdc_id": 168165,
+      "expected_description": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "raisins",
+        "seedless raisins",
+        "dark raisins",
+        "unpacked raisins"
+      ],
+      "portions": {
+        "cup": 82588
+      },
+      "assumption": "Bare raisins default to dark seedless loose/unpacked; packed and golden remain separate.",
+      "package_as_sold": true
+    },
+    {
+      "id": "raisins_packed",
+      "fdc_id": 168165,
+      "expected_description": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "packed raisins",
+        "raisins packed"
+      ],
+      "portions": {
+        "cup": 82587
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": true
+    },
+    {
+      "id": "raisins_golden",
+      "fdc_id": 168164,
+      "expected_description": "Raisins, golden, seedless",
+      "aliases": [
+        "golden raisins",
+        "sultanas"
+      ],
+      "portions": {
+        "cup": 82586
+      },
+      "assumption": "Golden seedless unpacked reference; explicit packed variants remain separate.",
+      "package_as_sold": true
+    },
+    {
+      "id": "pork_beans",
+      "fdc_id": 173733,
+      "expected_description": "Beans, baked, canned, with pork and tomato sauce",
+      "aliases": [
+        "pork and beans",
+        "pork and beans in tomato sauce",
+        "canned pork and beans"
+      ],
+      "portions": {
+        "cup": 93197
+      },
+      "assumption": "Pork-and-beans uses canned beans with pork and tomato sauce. Explicit package weights may be used as sold; an unspecified can size remains unresolved.",
+      "package_as_sold": true
+    },
+    {
+      "id": "tomato_juice",
+      "fdc_id": 170458,
+      "expected_description": "Tomato juice, canned, with salt added",
+      "aliases": [
+        "tomato juice",
+        "canned tomato juice"
+      ],
+      "portions": {
+        "cup": 86694
+      },
+      "assumption": "Salted canned tomato juice reference; low-sodium/unsalted variants not substituted.",
+      "package_as_sold": true
+    },
+    {
+      "id": "tomato_juice_unsalted",
+      "fdc_id": 170545,
+      "expected_description": "Tomato juice, canned, without salt added",
+      "aliases": [
+        "unsalted tomato juice",
+        "tomato juice without salt"
+      ],
+      "portions": {
+        "cup": 86828
+      },
+      "assumption": "Food-specific USDA reference; no incompatible preparation state is removed.",
+      "package_as_sold": true
+    },
+    {
+      "id": "orange_juice",
+      "fdc_id": 169098,
+      "expected_description": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "orange juice",
+        "fresh orange juice"
+      ],
+      "portions": {
+        "cup": 84231,
+        "fluid_ounce": 84232
+      },
+      "assumption": "Ready-to-drink raw orange juice reference; frozen/concentrated forms are excluded.",
+      "package_as_sold": true
+    },
+    {
+      "id": "shortening",
+      "fdc_id": 171011,
+      "expected_description": "Shortening, household, soybean (partially hydrogenated)-cottonseed (partially hydrogenated)",
+      "aliases": [
+        "shortening",
+        "vegetable shortening"
+      ],
+      "portions": {
+        "cup": 87764,
+        "tablespoon": 87763
+      },
+      "assumption": "Household soybean/cottonseed shortening reference; not lard or butter.",
+      "package_as_sold": true
+    },
+    {
+      "id": "butter_stick",
+      "fdc_id": 173410,
+      "expected_description": "Butter, salted",
+      "aliases": [
+        "butter",
+        "salted butter"
+      ],
+      "portions": {},
+      "assumption": "Raw recipe stick means a standard US USDA 113 g salted-butter stick. Explicit source weights take priority; tablespoon/cup butter estimates from previous releases remain untouched.",
+      "package_as_sold": false,
+      "count_default": {
+        "unit": "stick",
+        "portion_id": 92459,
+        "reference_fdc_id": null
+      }
+    },
+    {
+      "id": "margarine_stick",
+      "fdc_id": 171018,
+      "expected_description": "Margarine, regular, hard, soybean (hydrogenated)",
+      "aliases": [
+        "margarine",
+        "regular margarine"
+      ],
+      "portions": {},
+      "assumption": "Standard USDA 113 g hard soybean-margarine stick reference, not a reduced-fat spread. Earlier margarine volume estimates remain unchanged.",
+      "package_as_sold": false,
+      "count_default": {
+        "unit": "stick",
+        "portion_id": 87784,
+        "reference_fdc_id": null
+      }
+    },
+    {
+      "id": "chicken_bouillon_cube",
+      "fdc_id": 171563,
+      "expected_description": "Soup, chicken broth cubes, dry",
+      "aliases": [
+        "chicken bouillon cubes",
+        "chicken bouillon cube",
+        "chicken broth cubes",
+        "chicken broth cube"
+      ],
+      "portions": {},
+      "assumption": "Dry chicken broth cube default 4.8 g per USDA cube; brands/sizes may differ. No generic cube or beef/vegetable cube substitution.",
+      "package_as_sold": true,
+      "count_default": {
+        "unit": "cube",
+        "portion_id": 88994,
+        "reference_fdc_id": null
+      }
+    }
+  ],
+  "scope": "Food/form-specific ingredient and package defaults. Original facts, previous estimates and qualification flags are immutable. Reference counts are estimates, not source-author sizes.",
+  "expected_input_sha256": "9b497de3819a7462c20af90ba815e6d70cf70906a344657f37f233461fe515f0"
+}

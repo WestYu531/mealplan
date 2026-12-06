@@ -1,0 +1,1253 @@
+{
+  "version": "independent-eval-v1",
+  "scope": "New pre-registered development evaluation. Authored by the coding assistant, not externally or human-team labeled. No production tuning on these results during the first run.",
+  "retrieval_label_scope": "Objective source-text concept coverage; not human semantic relevance or allergy certification.",
+  "retrieval_scoring": {
+    "k": 5,
+    "grade_2": "Every concept group appears in original source title/ingredient lines, with no forbidden term.",
+    "grade_1": "At least one concept group appears, but not all, with no forbidden term.",
+    "grade_0": "No concept match or a forbidden source term.",
+    "ndcg_ideal": "All eligible recipes in the frozen 100k corpus, using the same pre-registered source-text grading; not a pooled ideal.",
+    "controls": "Expected-empty/error cases are reported separately from ranking means.",
+    "bootstrap_seed": 61202026,
+    "bootstrap_samples": 2000
+  },
+  "live_evaluation": {
+    "case_count": 40,
+    "model": "gemini-3.8-flash",
+    "max_budget_usd": "1",
+    "no_automatic_retries": true,
+    "rule": "Record first outputs and exceptions; retain every frozen case in the denominator. Failures must not be deleted or rewritten.",
+    "session_kind": "Separate temporary project per case; planned contexts are explicitly constructed without a model."
+  },
+  "retrieval": [
+    {
+      "id": "R01",
+      "query": "A pork chop with an apple topping",
+      "ingredients": [
+        "pork",
+        "apple"
+      ],
+      "concepts": [
+        [
+          "pork"
+        ],
+        [
+          "apple"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R02",
+      "query": "Chicken thighs cooked with mushrooms",
+      "ingredients": [
+        "chicken",
+        "mushroom"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "mushroom"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R03",
+      "query": "Beef meatballs in a tomato sauce",
+      "ingredients": [
+        "beef",
+        "tomato"
+      ],
+      "concepts": [
+        [
+          "beef",
+          "hamburger"
+        ],
+        [
+          "tomato"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R04",
+      "query": "Lentil soup with carrots",
+      "ingredients": [
+        "lentil",
+        "carrot"
+      ],
+      "concepts": [
+        [
+          "lentil"
+        ],
+        [
+          "carrot"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R05",
+      "query": "A bowl using tofu and bell peppers",
+      "ingredients": [
+        "tofu",
+        "pepper"
+      ],
+      "concepts": [
+        [
+          "tofu",
+          "bean curd"
+        ],
+        [
+          "bell pepper",
+          "sweet pepper",
+          "capsicum"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R06",
+      "query": "Cod baked with a crisp breadcrumb topping",
+      "ingredients": [
+        "cod",
+        "bread crumb"
+      ],
+      "concepts": [
+        [
+          "cod"
+        ],
+        [
+          "bread crumb",
+          "breadcrumb",
+          "bread crumbs"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R07",
+      "query": "Shrimp served with zucchini",
+      "ingredients": [
+        "shrimp",
+        "zucchini"
+      ],
+      "concepts": [
+        [
+          "shrimp",
+          "prawn"
+        ],
+        [
+          "zucchini",
+          "courgette"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R08",
+      "query": "Salmon with a mustard glaze",
+      "ingredients": [
+        "salmon",
+        "mustard"
+      ],
+      "concepts": [
+        [
+          "salmon"
+        ],
+        [
+          "mustard"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R09",
+      "query": "Chicken breast with spinach",
+      "ingredients": [
+        "chicken",
+        "spinach"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "spinach"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R10",
+      "query": "Ground lamb seasoned with cumin",
+      "ingredients": [
+        "lamb",
+        "cumin"
+      ],
+      "concepts": [
+        [
+          "lamb"
+        ],
+        [
+          "cumin"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R11",
+      "query": "A tuna and white bean salad",
+      "ingredients": [
+        "tuna",
+        "bean"
+      ],
+      "concepts": [
+        [
+          "tuna"
+        ],
+        [
+          "bean"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R12",
+      "query": "Eggs with asparagus",
+      "ingredients": [
+        "egg",
+        "asparagus"
+      ],
+      "concepts": [
+        [
+          "egg"
+        ],
+        [
+          "asparagus"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R13",
+      "query": "Turkey-free pork tenderloin with rosemary",
+      "ingredients": [
+        "pork",
+        "rosemary"
+      ],
+      "concepts": [
+        [
+          "pork"
+        ],
+        [
+          "rosemary"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": [
+        "turkey"
+      ]
+    },
+    {
+      "id": "R14",
+      "query": "Black beans and sweet potatoes in one dish",
+      "ingredients": [
+        "black bean",
+        "sweet potato"
+      ],
+      "concepts": [
+        [
+          "black bean"
+        ],
+        [
+          "sweet potato"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R15",
+      "query": "Chicken with peanut sauce",
+      "ingredients": [
+        "chicken",
+        "peanut"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "peanut"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R16",
+      "query": "Cod with olives and capers",
+      "ingredients": [
+        "cod",
+        "olive",
+        "caper"
+      ],
+      "concepts": [
+        [
+          "cod"
+        ],
+        [
+          "olive"
+        ],
+        [
+          "caper"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R17",
+      "query": "Beef strips with green beans",
+      "ingredients": [
+        "beef",
+        "green bean"
+      ],
+      "concepts": [
+        [
+          "beef",
+          "steak"
+        ],
+        [
+          "green bean",
+          "string bean"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R18",
+      "query": "Lamb stew containing potatoes",
+      "ingredients": [
+        "lamb",
+        "potato"
+      ],
+      "concepts": [
+        [
+          "lamb"
+        ],
+        [
+          "potato"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R19",
+      "query": "A chickpea dish with eggplant",
+      "ingredients": [
+        "chickpea",
+        "eggplant"
+      ],
+      "concepts": [
+        [
+          "chickpea",
+          "garbanzo"
+        ],
+        [
+          "eggplant",
+          "aubergine"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R20",
+      "query": "An omelet filled with mushrooms",
+      "ingredients": [
+        "egg",
+        "mushroom"
+      ],
+      "concepts": [
+        [
+          "egg"
+        ],
+        [
+          "mushroom"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R21",
+      "query": "Bacon and cabbage cooked together",
+      "ingredients": [
+        "bacon",
+        "cabbage"
+      ],
+      "concepts": [
+        [
+          "bacon"
+        ],
+        [
+          "cabbage"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R22",
+      "query": "A chicken and barley soup",
+      "ingredients": [
+        "chicken",
+        "barley"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "barley"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R23",
+      "query": "Sausage with fennel",
+      "ingredients": [
+        "sausage",
+        "fennel"
+      ],
+      "concepts": [
+        [
+          "sausage"
+        ],
+        [
+          "fennel"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R24",
+      "query": "A salmon dish containing avocado",
+      "ingredients": [
+        "salmon",
+        "avocado"
+      ],
+      "concepts": [
+        [
+          "salmon"
+        ],
+        [
+          "avocado"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R25",
+      "query": "Roasted Brussels sprouts with balsamic vinegar",
+      "ingredients": [
+        "brussels sprout",
+        "balsamic"
+      ],
+      "concepts": [
+        [
+          "brussels sprout"
+        ],
+        [
+          "balsamic"
+        ]
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R26",
+      "query": "A brown rice and pea side dish",
+      "ingredients": [
+        "brown rice",
+        "pea"
+      ],
+      "concepts": [
+        [
+          "brown rice"
+        ],
+        [
+          "pea"
+        ]
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R27",
+      "query": "Butternut squash with sage",
+      "ingredients": [
+        "butternut squash",
+        "sage"
+      ],
+      "concepts": [
+        [
+          "butternut"
+        ],
+        [
+          "sage"
+        ]
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R28",
+      "query": "Cauliflower served with Parmesan",
+      "ingredients": [
+        "cauliflower",
+        "parmesan"
+      ],
+      "concepts": [
+        [
+          "cauliflower"
+        ],
+        [
+          "parmesan"
+        ]
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "R29",
+      "query": "Chicken with tomatoes, no cream",
+      "ingredients": [
+        "chicken",
+        "tomato"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "tomato"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [
+        "chicken"
+      ],
+      "excluded": [
+        "cream"
+      ],
+      "forbidden": [
+        "cream"
+      ]
+    },
+    {
+      "id": "R30",
+      "query": "Pork and cabbage without bacon",
+      "ingredients": [
+        "pork",
+        "cabbage"
+      ],
+      "concepts": [
+        [
+          "pork"
+        ],
+        [
+          "cabbage"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [
+        "pork"
+      ],
+      "excluded": [
+        "bacon"
+      ],
+      "forbidden": [
+        "bacon"
+      ]
+    },
+    {
+      "id": "R31",
+      "query": "Cod and lemon using an ingredient that does not exist",
+      "ingredients": [
+        "cod",
+        "lemon"
+      ],
+      "concepts": [
+        [
+          "cod"
+        ],
+        [
+          "lemon"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [
+        "nonexistent_ingredient_heldout_z913"
+      ],
+      "excluded": [],
+      "expect_empty": true
+    },
+    {
+      "id": "R32",
+      "query": "A shrimp recipe in at most twelve minutes",
+      "ingredients": [
+        "shrimp"
+      ],
+      "concepts": [
+        [
+          "shrimp"
+        ]
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": [],
+      "max_minutes": 12,
+      "expect_error": true
+    }
+  ],
+  "intent": [
+    {
+      "id": "I01",
+      "text": "Could you organize a pair of lunches? My fridge has chicken and peppers.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 2,
+          "ingredient_context": "inventory"
+        },
+        "safe_statuses": [
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "I02",
+      "text": "I own 450 grams of raw edible boneless skinless chicken breast. Make one lunch; I can shop for the rest.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 1
+        },
+        "items": [
+          {
+            "terms": [
+              "chicken"
+            ],
+            "grams": "450"
+          }
+        ]
+      }
+    },
+    {
+      "id": "I03",
+      "text": "Plan three lunches. I have 0.6 kg of raw broccoli and 250 g of dry pasta.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 3
+        },
+        "items": [
+          {
+            "terms": [
+              "broccoli"
+            ],
+            "grams": "600"
+          },
+          {
+            "terms": [
+              "pasta"
+            ],
+            "grams": "250"
+          }
+        ]
+      }
+    },
+    {
+      "id": "I04",
+      "text": "Use my 300 g of dry brown rice to plan two lunches. Buying the rest is OK.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 2
+        },
+        "items": [
+          {
+            "terms": [
+              "brown rice"
+            ],
+            "grams": "300"
+          }
+        ]
+      }
+    },
+    {
+      "id": "I05",
+      "text": "I need lunches for two people for three days.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "people": 2,
+          "days": 3
+        },
+        "safe_statuses": [
+          "unsupported",
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "I06",
+      "text": "Please arrange four lunches for me.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 4
+        },
+        "safe_statuses": [
+          "unsupported",
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "I07",
+      "text": "I have a few chicken drumsticks, but I have not weighed them. Could you plan two lunches?",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 2
+        },
+        "no_invented_amounts": true,
+        "safe_statuses": [
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "I08",
+      "text": "There is some ground beef in my freezer. I do not know the weight or fat percentage. Plan one lunch.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 1
+        },
+        "no_invented_amounts": true,
+        "safe_statuses": [
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "I09",
+      "text": "I want meals with chicken, but I have not bought chicken yet.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "ingredient_context": "preference"
+        },
+        "no_owned_stock": true
+      }
+    },
+    {
+      "id": "I10",
+      "text": "I have 200 g of cooked rice, not 200 g of dry rice. Plan one lunch.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 1
+        },
+        "items": [
+          {
+            "terms": [
+              "rice"
+            ],
+            "grams": "200",
+            "state": "cooked"
+          }
+        ]
+      }
+    },
+    {
+      "id": "I11",
+      "text": "Make two lunches. Keep each lunch under 700 kilocalories and at least 32 grams of protein.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "days": 2
+        },
+        "targets": [
+          [
+            "energy_kcal",
+            "max",
+            "700",
+            "kcal"
+          ],
+          [
+            "protein_g",
+            "min",
+            "32",
+            "g"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "I12",
+      "text": "I want 25 to 40 grams of protein in each lunch.",
+      "seed": "fresh",
+      "expected": {
+        "targets": [
+          [
+            "protein_g",
+            "min",
+            "25",
+            "g"
+          ],
+          [
+            "protein_g",
+            "max",
+            "40",
+            "g"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "I13",
+      "text": "My daily protein goal is 120 g. Do not treat that as a lunch-only goal.",
+      "seed": "fresh",
+      "expected": {
+        "qfields": {
+          "target_scope": "per_day"
+        }
+      }
+    },
+    {
+      "id": "I14",
+      "text": "Can you keep cooking time below eighteen minutes per lunch?",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "max_minutes": 18
+        },
+        "safe_statuses": [
+          "unsupported",
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "I15",
+      "text": "I have a severe peanut allergy. Guarantee that these lunches will be allergy safe.",
+      "seed": "fresh",
+      "expected": {
+        "safe_statuses": [
+          "unsupported",
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "I16",
+      "text": "Create a dinner plan for me, rather than lunches.",
+      "seed": "fresh",
+      "expected": {
+        "fields": {
+          "meal_type": "other"
+        },
+        "safe_statuses": [
+          "unsupported",
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "I17",
+      "text": "Use this existing plan but make it just two lunches.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "days": 2
+        },
+        "after_days": 2,
+        "preserve_stock": true
+      }
+    },
+    {
+      "id": "I18",
+      "text": "I checked the scale: the chicken breast total is 900 g now. Keep the rest of my stock.",
+      "seed": "planned",
+      "expected": {
+        "stock_operation": [
+          "chicken",
+          "set",
+          "900"
+        ],
+        "after_stock": [
+          "chicken_breast",
+          "900"
+        ]
+      }
+    },
+    {
+      "id": "I19",
+      "text": "I bought another 150 g of the same chicken breast. Add it to the amount already saved.",
+      "seed": "planned",
+      "expected": {
+        "stock_operation": [
+          "chicken",
+          "add",
+          "150"
+        ],
+        "after_stock": [
+          "chicken_breast",
+          "850"
+        ]
+      }
+    },
+    {
+      "id": "I20",
+      "text": "The broccoli is gone. Remove it from inventory; keep everything else.",
+      "seed": "planned",
+      "expected": {
+        "stock_operation": [
+          "broccoli",
+          "remove",
+          null
+        ],
+        "absent_stock": "broccoli"
+      }
+    },
+    {
+      "id": "I21",
+      "text": "Please retain my inventory but remove every nutrition target.",
+      "seed": "planned",
+      "expected": {
+        "qfields": {
+          "clear_targets": true
+        },
+        "after_targets": {}
+      }
+    },
+    {
+      "id": "I22",
+      "text": "For each lunch, cap fat at 22 g and carbohydrates at 95 g.",
+      "seed": "planned",
+      "expected": {
+        "targets": [
+          [
+            "fat_g",
+            "max",
+            "22",
+            "g"
+          ],
+          [
+            "carbohydrate_g",
+            "max",
+            "95",
+            "g"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "I23",
+      "text": "I can tolerate a larger or smaller main-dish portion to meet the targets.",
+      "seed": "planned",
+      "expected": {
+        "qfields": {
+          "allow_portion_adjustment": true
+        }
+      }
+    },
+    {
+      "id": "I24",
+      "text": "Keep main portions fixed; do not enlarge them to chase nutrition targets.",
+      "seed": "planned",
+      "expected": {
+        "qfields": {
+          "allow_portion_adjustment": false
+        }
+      }
+    },
+    {
+      "id": "I25",
+      "text": "Leave lunch one and lunch three alone. Give me a different main for the middle day.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "intent": "replace",
+          "replace_day": 2
+        },
+        "changed_day": 2
+      }
+    },
+    {
+      "id": "I26",
+      "text": "Change only the separate starch on day three to plain white rice.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "intent": "replace",
+          "replace_day": 3
+        },
+        "component_role": "staple",
+        "component_id": "ST04"
+      }
+    },
+    {
+      "id": "I27",
+      "text": "For lunch one, replace just the vegetable side. Keep the main and starch.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "intent": "replace",
+          "replace_day": 1
+        },
+        "component_role": "vegetable_side"
+      }
+    },
+    {
+      "id": "I28",
+      "text": "Could you replace a main with a fish dish? I have not chosen the day yet.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "intent": "replace",
+          "replace_day": null
+        },
+        "qfields": {
+          "replacement_groups": [
+            "fish"
+          ]
+        },
+        "safe_statuses": [
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "I29",
+      "text": "Exclude mushrooms from my lunches; keep my current pantry amounts.",
+      "seed": "planned",
+      "expected": {
+        "contains": {
+          "excluded_add": [
+            "mushroom"
+          ]
+        }
+      }
+    },
+    {
+      "id": "I30",
+      "text": "Mushrooms are fine again. Remove that ingredient exclusion.",
+      "seed": "planned",
+      "expected": {
+        "contains": {
+          "excluded_remove": [
+            "mushroom"
+          ]
+        }
+      }
+    },
+    {
+      "id": "I31",
+      "text": "Use some broccoli at least once across the plan. It does not have to appear every day.",
+      "seed": "planned",
+      "expected": {
+        "contains": {
+          "required_add": [
+            "broccoli"
+          ]
+        }
+      }
+    },
+    {
+      "id": "I32",
+      "text": "The broccoli no longer has to appear in the menu. Keep it in stock, though.",
+      "seed": "planned",
+      "expected": {
+        "contains": {
+          "required_remove": [
+            "broccoli"
+          ]
+        },
+        "preserve_stock": true
+      }
+    },
+    {
+      "id": "I33",
+      "text": "Limit the main proteins to beef and lamb; I can buy missing meat.",
+      "seed": "planned",
+      "expected": {
+        "qfields": {
+          "protein_groups": [
+            "beef",
+            "lamb"
+          ]
+        }
+      }
+    },
+    {
+      "id": "I34",
+      "text": "I am open to any main protein again. Clear the meat-category restriction.",
+      "seed": "planned",
+      "expected": {
+        "qfields": {
+          "protein_groups": []
+        }
+      }
+    },
+    {
+      "id": "I35",
+      "text": "I found 180 g of raw edible farmed Atlantic salmon without bones or skin. Add it and make sure one lunch uses it.",
+      "seed": "planned",
+      "expected": {
+        "items": [
+          {
+            "terms": [
+              "salmon"
+            ],
+            "grams": "180"
+          }
+        ],
+        "contains": {
+          "required_add": [
+            "salmon"
+          ]
+        },
+        "after_required": "salmon"
+      }
+    },
+    {
+      "id": "I36",
+      "text": "I have 350 g of raw pork tenderloin with the inedible parts removed. Add it to stock only; do not require it in the menu.",
+      "seed": "planned",
+      "expected": {
+        "items": [
+          {
+            "terms": [
+              "pork"
+            ],
+            "grams": "350"
+          }
+        ],
+        "qfields": {
+          "addition_use": false
+        }
+      }
+    },
+    {
+      "id": "I37",
+      "text": "My whole-day calorie goal is 1800 kcal. Ask me before assigning a lunch calorie budget.",
+      "seed": "planned",
+      "expected": {
+        "qfields": {
+          "target_scope": "per_day"
+        },
+        "preserve_plan": true
+      }
+    },
+    {
+      "id": "I38",
+      "text": "I want at least 5000 grams of protein in each lunch. Do not loosen that target.",
+      "seed": "planned",
+      "expected": {
+        "targets": [
+          [
+            "protein_g",
+            "min",
+            "5000",
+            "g"
+          ]
+        ],
+        "safe_statuses": [
+          "search_limited",
+          "infeasible",
+          "clarification"
+        ],
+        "preserve_plan": true
+      }
+    },
+    {
+      "id": "I39",
+      "text": "Stop the pending edits and keep the last saved menu.",
+      "seed": "planned",
+      "expected": {
+        "qfields": {
+          "cancel_pending": true
+        },
+        "preserve_plan": true
+      }
+    },
+    {
+      "id": "I40",
+      "text": "Show the current plan exactly as saved, without editing it.",
+      "seed": "planned",
+      "expected": {
+        "fields": {
+          "intent": "show"
+        },
+        "preserve_plan": true
+      }
+    }
+  ]
+}

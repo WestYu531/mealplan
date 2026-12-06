@@ -1,0 +1,106 @@
+{
+  "version": "relevance-v5-final-focused-8",
+  "scope": "Eight fresh assistant-authored focused cases after v4 pantry-concept gaps; small sample, not representative population accuracy. All earlier failed experiments retained.",
+  "k": 5,
+  "methods": [
+    "bm25"
+  ],
+  "queries": [
+    {
+      "id": "Z01",
+      "query": "Baked chicken breast with basil and tomatoes",
+      "ingredients": [
+        "chicken",
+        "basil",
+        "tomato"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "Z02",
+      "query": "Salmon with a maple and soy glaze",
+      "ingredients": [
+        "salmon",
+        "maple",
+        "soy sauce"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "Z03",
+      "query": "Pork tenderloin with balsamic vinegar and rosemary",
+      "ingredients": [
+        "pork",
+        "balsamic",
+        "rosemary"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "Z04",
+      "query": "Ground beef and cabbage casserole without bacon",
+      "ingredients": [
+        "beef",
+        "cabbage"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": [
+        "bacon"
+      ]
+    },
+    {
+      "id": "Z05",
+      "query": "Shrimp rice with bell peppers",
+      "ingredients": [
+        "shrimp",
+        "rice",
+        "bell pepper"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "Z06",
+      "query": "Chickpea and spinach curry",
+      "ingredients": [
+        "chickpea",
+        "spinach"
+      ],
+      "lunch_only": true,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "Z07",
+      "query": "Brown rice with mushrooms and peas",
+      "ingredients": [
+        "brown rice",
+        "mushroom",
+        "pea"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    },
+    {
+      "id": "Z08",
+      "query": "Roasted cauliflower with garlic and lemon",
+      "ingredients": [
+        "cauliflower",
+        "garlic",
+        "lemon"
+      ],
+      "lunch_only": false,
+      "required": [],
+      "excluded": []
+    }
+  ]
+}

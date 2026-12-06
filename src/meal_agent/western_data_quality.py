@@ -34,6 +34,18 @@ def classify_ingredient(name, lexicon, foods=None):
     if not key:
         return {'status': 'unknown', 'candidate_food_ids': []}
     tokens=_identity_tokens(key)
+    if lexicon.get('supports_explicit_prepared_profiles'):
+        is_category=any(key in map(normalize_name,c['aliases']) for c in lexicon['categories'])
+        if not is_category:
+            for identifier,entry in lexicon['foods'].items():
+                if key in map(normalize_name,[identifier,*entry['aliases'],*(([(foods or {}).get(identifier,{}).get('label')] if (foods or {}).get(identifier,{}).get('label') else []))]):
+                    return {'status':'exact','food_id':identifier,'state':entry['state'],'weight_basis':entry['weight_basis'],'basis_confirmation_required':True}
+            meaningful=set(tokens)-{'some','a','an','the','i','have','of'}
+            if meaningful and foods:
+                from .food_lookup import lookup_foods
+                candidates=lookup_foods(name,foods)
+                if candidates:
+                    return {'status':'clarification_required','candidate_food_ids':candidates,'question':'Choose the exact food and weighing form you have; no raw/cooked or bone-weight conversion is inferred.'}
     if any(term in tokens if term.isascii() else term in key
            for term in lexicon['unsupported_form_terms']):
         return {'status': 'unsupported_form', 'candidate_food_ids': [],
@@ -41,8 +53,14 @@ def classify_ingredient(name, lexicon, foods=None):
     for category in lexicon['categories']:
         if (key in map(normalize_name, category['aliases'])
                 or sorted(tokens) in [sorted(_identity_tokens(a)) for a in category['aliases']]):
+            candidates=category['candidate_food_ids'][:]
+            question=category['question']
+            if foods and lexicon.get('supports_explicit_prepared_profiles'):
+                from .food_lookup import lookup_foods
+                candidates=list(dict.fromkeys([*candidates,*lookup_foods(name,foods)]))[:max(16,len(candidates))]
+                question='Which exact '+category['id'].replace('_',' ')+' profile and weighing form do you have? Choose a matching version; no food substitution or weight conversion is inferred.'
             return {'status': 'clarification_required', 'category': category['id'],
-                    'candidate_food_ids': category['candidate_food_ids'][:], 'question': category['question']}
+                    'candidate_food_ids': candidates, 'question': question}
     for identifier, food in lexicon['foods'].items():
         if key in map(normalize_name, [identifier, *food['aliases']]):
             return {'status': 'exact', 'food_id': identifier, 'state': food['state'],

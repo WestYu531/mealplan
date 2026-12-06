@@ -16,6 +16,7 @@ from .intent import empty_intent, validate_intent
 from .quantified import load_active_catalog, validate_plan
 from .quantified_storage import save_quantified
 from .quantity_conversation import handle_quantity_intent
+from .health_guidance import local_goal_intent, update_goal
 from .replacement import validate_saved_plan
 from .storage import save_plan, save_session
 
@@ -59,7 +60,21 @@ def _parse(state: TurnState, runtime):
         intent = copy.deepcopy(ctx['direct_intent'])
     elif state['text'].strip() == '/show':
         intent = empty_intent('show')
+    elif (goal_intent := local_goal_intent(state['text'],state['previous'])) is not None:
+        intent=goal_intent
     else:
+        # Literal food lists are local registry queries, not model assertions
+        # about which ingredients exist. No ownership or quantity is inferred.
+        from .food_lookup import bare_food_list
+        previous=state['previous']
+        western=(previous.get('conversation_family')=='western_en_v2' or not previous.get('legacy_requested') and not previous.get('plan') and not previous.get('pending'))
+        local=None
+        if western and (ctx['root']/'data/verified/western_catalog.json').exists():
+            catalog=load_active_catalog(ctx['root'],previous.get('quantity_plan'))
+            if catalog.get('language')=='en':local=bare_food_list(state['text'],previous,catalog)
+        if local is not None:
+            validate_intent(local)
+            return {'intent':local,'usage':None,'trace':_trace(state,'parse_intent')}
         # Give the model adapter a copy too: a failing adapter cannot mutate
         # the caller's previous in-memory state before a turn is committed.
         intent, usage = ctx['parser'].parse(state['text'], copy.deepcopy(state['previous']))
@@ -84,8 +99,12 @@ def _route(state: TurnState, runtime):
 
 def _quantified(state: TurnState, runtime):
     catalog = load_active_catalog(runtime.context['root'], state['previous'].get('quantity_plan'))
-    outcome = handle_quantity_intent(state['previous'], state['intent'], catalog)
+    from .dialogue_policy import apply_western_turn
+    outcome = (apply_western_turn(state['previous'],state['intent'],catalog,handler=handle_quantity_intent) if catalog.get('language')=='en'
+               else handle_quantity_intent(state['previous'], state['intent'], catalog))
     if catalog.get('language') == 'en':
+        from .dialogue_policy import presentation
+        outcome=presentation(state['text'],state['previous'],state['intent'],outcome)
         outcome['state'].update(conversation_family='western_en_v2', language='en')
         outcome['state'].pop('legacy_requested', None)
     return {'catalog': catalog, 'outcome': outcome, 'trace': _trace(state, 'apply_quantified_edit')}
@@ -137,6 +156,7 @@ def _commit(state: TurnState, runtime):
     """
     ctx = runtime.context
     outcome = copy.deepcopy(state['outcome'])
+    update_goal(state['previous'],outcome,state['text'],state['intent'])
     next_state = outcome['state']
     published = None
     try:

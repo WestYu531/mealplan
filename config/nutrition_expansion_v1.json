@@ -1,0 +1,1381 @@
+{
+  "source_archive": "data/raw/diet-data-check/usda_sr_legacy_2018_04.zip",
+  "source_sha256": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef",
+  "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip",
+  "food_count_expected": 7793,
+  "volume_ml": {
+    "cup": "240",
+    "tablespoon": "15",
+    "teaspoon": "5",
+    "fluid_ounce": "30",
+    "pint": "480",
+    "quart": "960",
+    "gallon": "3840",
+    "milliliter": "1",
+    "liter": "1000"
+  },
+  "volume_policy": "Project nutrition household convention, 240 ml/cup and 15 ml/tablespoon, not a claim of exact US customary SI conversion. Prefer same-unit USDA portions, otherwise scale within the same food/form. Direct USDA measures can differ slightly through source rounding.",
+  "schema_version": "volume-nutrition-standards-1",
+  "input_dataset": "data/processed/m5-data/volume-standardized-20261203T030704670431Z/source-recipe-batches-volume-standardized.jsonl.gz",
+  "baseline_table": "config/volume_weight_standards.json",
+  "rules": [
+    {
+      "id": "ground_beef_default_85_15",
+      "fdc_id": 171796,
+      "expected_description": "Beef, ground, 85% lean meat / 15% fat, raw (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "ground beef",
+        "raw ground beef",
+        "ground chuck",
+        "hamburger meat"
+      ],
+      "portions": {},
+      "assumption": "Unspecified raw ground beef uses 85% lean/15% fat reference. This is a project default, not observed source fat content.",
+      "package_as_sold": false
+    },
+    {
+      "id": "ground_beef_90_10",
+      "fdc_id": 174030,
+      "expected_description": "Beef, ground, 90% lean meat / 10% fat, raw",
+      "aliases": [
+        "90% lean ground beef",
+        "90% lean beef",
+        "90/10 ground beef",
+        "ground beef 90% lean",
+        "lean ground beef"
+      ],
+      "portions": {},
+      "assumption": "Bare lean ground beef defaults to raw 90% lean/10% fat; exact other fat percentages must use their own reference.",
+      "package_as_sold": false
+    },
+    {
+      "id": "ground_beef_95_5",
+      "fdc_id": 171790,
+      "expected_description": "Beef, ground, 95% lean meat / 5% fat, raw",
+      "aliases": [
+        "95% lean ground beef",
+        "95/5 ground beef",
+        "extra lean ground beef"
+      ],
+      "portions": {},
+      "assumption": "Extra lean defaults to raw 95% lean/5% fat.",
+      "package_as_sold": false
+    },
+    {
+      "id": "vinegar_default",
+      "fdc_id": 172237,
+      "expected_description": "Vinegar, distilled",
+      "aliases": [
+        "vinegar"
+      ],
+      "portions": {
+        "cup": 90137,
+        "tablespoon": 90136,
+        "teaspoon": 90138
+      },
+      "assumption": "Bare vinegar uses distilled vinegar reference; named wine/cider/balsamic vinegars are not substituted.",
+      "package_as_sold": false
+    },
+    {
+      "id": "oil_default",
+      "fdc_id": 171411,
+      "expected_description": "Oil, soybean, salad or cooking",
+      "aliases": [
+        "oil",
+        "salad oil",
+        "vegetable oil",
+        "cooking oil"
+      ],
+      "portions": {
+        "cup": 88662,
+        "tablespoon": 88661,
+        "teaspoon": 88663
+      },
+      "assumption": "Unspecified cooking/vegetable/salad oil uses soybean oil reference; recorded project default, not an identified oil species.",
+      "package_as_sold": false
+    },
+    {
+      "id": "canola_oil",
+      "fdc_id": 172336,
+      "expected_description": "Oil, canola",
+      "aliases": [
+        "canola oil"
+      ],
+      "portions": {
+        "cup": 90375,
+        "tablespoon": 90374,
+        "teaspoon": 90376
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "sesame_oil",
+      "fdc_id": 171016,
+      "expected_description": "Oil, sesame, salad or cooking",
+      "aliases": [
+        "sesame oil"
+      ],
+      "portions": {
+        "cup": 87778,
+        "tablespoon": 87777,
+        "teaspoon": 87779
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "vinegar_redwine",
+      "fdc_id": 172240,
+      "expected_description": "Vinegar, red wine",
+      "aliases": [
+        "red wine vinegar",
+        "wine vinegar"
+      ],
+      "portions": {
+        "cup": 90143,
+        "tablespoon": 90142,
+        "teaspoon": 90144
+      },
+      "assumption": "Unspecified wine vinegar uses red wine vinegar reference.",
+      "package_as_sold": false
+    },
+    {
+      "id": "vinegar_balsamic",
+      "fdc_id": 172241,
+      "expected_description": "Vinegar, balsamic",
+      "aliases": [
+        "balsamic vinegar"
+      ],
+      "portions": {
+        "cup": 90146,
+        "tablespoon": 90145,
+        "teaspoon": 90147
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "brown_sugar_default_packed",
+      "fdc_id": 168833,
+      "expected_description": "Sugars, brown",
+      "aliases": [
+        "brown sugar",
+        "light brown sugar",
+        "dark brown sugar"
+      ],
+      "portions": {
+        "cup": 83855,
+        "teaspoon": 83857
+      },
+      "assumption": "Unspecified brown sugar defaults to packed, not source-confirmed packing. Explicit unpacked uses original v1 rule.",
+      "package_as_sold": false
+    },
+    {
+      "id": "margarine_default",
+      "fdc_id": 171435,
+      "expected_description": "Margarine, regular, 80% fat, composite, stick, with salt, with added vitamin D",
+      "aliases": [
+        "margarine",
+        "regular margarine",
+        "melted margarine",
+        "margarine melted"
+      ],
+      "portions": {
+        "cup": 88719,
+        "tablespoon": 88718,
+        "teaspoon": 88720
+      },
+      "assumption": "Bare margarine defaults to regular 80% fat salted stick composite. Reduced-fat spreads need separate profiles.",
+      "package_as_sold": false
+    },
+    {
+      "id": "green_beans_mass",
+      "fdc_id": 169961,
+      "expected_description": "Beans, snap, green, raw",
+      "aliases": [
+        "green beans",
+        "fresh green beans",
+        "trimmed green beans",
+        "green beans trimmed",
+        "green beans trimmed and halved"
+      ],
+      "portions": {},
+      "assumption": "Raw trimmed edible green beans. Whole-bean cup density is not inferred.",
+      "package_as_sold": false
+    },
+    {
+      "id": "green_beans_pieces",
+      "fdc_id": 169961,
+      "expected_description": "Beans, snap, green, raw",
+      "aliases": [
+        "green beans cut into 1/2 inch pieces",
+        "chopped green beans"
+      ],
+      "portions": {
+        "cup": 85758
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "green_beans_cooked",
+      "fdc_id": 169141,
+      "expected_description": "Beans, snap, green, cooked, boiled, drained, without salt",
+      "aliases": [
+        "cooked green beans",
+        "boiled drained green beans"
+      ],
+      "portions": {
+        "cup": 84317
+      },
+      "assumption": "Boiled/drained without salt reference; not canned or raw.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mustard_yellow",
+      "fdc_id": 172234,
+      "expected_description": "Mustard, prepared, yellow",
+      "aliases": [
+        "mustard",
+        "prepared mustard",
+        "yellow mustard"
+      ],
+      "portions": {
+        "cup": 90131,
+        "teaspoon": 90130
+      },
+      "assumption": "Bare prepared mustard defaults to yellow mustard; Dijon remains unmapped, not equated to yellow mustard.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mustard_dry",
+      "fdc_id": 170929,
+      "expected_description": "Spices, mustard seed, ground",
+      "aliases": [
+        "dry mustard",
+        "mustard powder",
+        "ground mustard",
+        "ground mustard seed"
+      ],
+      "portions": {
+        "tablespoon": 87557,
+        "teaspoon": 87556
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "baking_powder",
+      "fdc_id": 172803,
+      "expected_description": "Leavening agents, baking powder, double-acting, sodium aluminum sulfate",
+      "aliases": [
+        "baking powder",
+        "double acting baking powder"
+      ],
+      "portions": {
+        "teaspoon": 91437
+      },
+      "assumption": "Unspecified baking powder defaults to double-acting sodium aluminum sulfate reference.",
+      "package_as_sold": false
+    },
+    {
+      "id": "ketchup",
+      "fdc_id": 168556,
+      "expected_description": "Catsup",
+      "aliases": [
+        "ketchup",
+        "catsup",
+        "tomato ketchup"
+      ],
+      "portions": {
+        "cup": 83303,
+        "tablespoon": 83301
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": true
+    },
+    {
+      "id": "heavy_cream",
+      "fdc_id": 170859,
+      "expected_description": "Cream, fluid, heavy whipping",
+      "aliases": [
+        "heavy cream",
+        "heavy whipping cream"
+      ],
+      "portions": {
+        "cup": 87433,
+        "tablespoon": 87434,
+        "fluid_ounce": 87435
+      },
+      "assumption": "Fluid heavy whipping cream reference, not whipped volume.",
+      "package_as_sold": true
+    },
+    {
+      "id": "cream_cheese",
+      "fdc_id": 173418,
+      "expected_description": "Cheese, cream",
+      "aliases": [
+        "cream cheese",
+        "softened cream cheese",
+        "cream cheese softened"
+      ],
+      "portions": {
+        "cup": 92482,
+        "tablespoon": 92481
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": true
+    },
+    {
+      "id": "cottage_cheese",
+      "fdc_id": 172179,
+      "expected_description": "Cheese, cottage, creamed, large or small curd",
+      "aliases": [
+        "cottage cheese",
+        "small curd cottage cheese"
+      ],
+      "portions": {
+        "cup": 90036
+      },
+      "assumption": "Bare cottage cheese uses creamed small-curd unpacked cup reference.",
+      "package_as_sold": true
+    },
+    {
+      "id": "tomato_paste",
+      "fdc_id": 170459,
+      "expected_description": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "tomato paste",
+        "canned tomato paste"
+      ],
+      "portions": {
+        "cup": 86697,
+        "tablespoon": 86698
+      },
+      "assumption": "No-salt-added tomato paste reference; source brand/sodium may differ.",
+      "package_as_sold": true
+    },
+    {
+      "id": "tomato_sauce",
+      "fdc_id": 170054,
+      "expected_description": "Tomato products, canned, sauce",
+      "aliases": [
+        "tomato sauce",
+        "canned tomato sauce"
+      ],
+      "portions": {
+        "cup": 85971
+      },
+      "assumption": "Plain canned tomato sauce reference, not pasta sauce or ketchup.",
+      "package_as_sold": true
+    },
+    {
+      "id": "mushroom_soup_condensed",
+      "fdc_id": 171155,
+      "expected_description": "Soup, cream of mushroom, canned, condensed",
+      "aliases": [
+        "condensed cream of mushroom soup",
+        "canned condensed cream of mushroom soup",
+        "cream of mushroom soup"
+      ],
+      "portions": {
+        "cup": 88082
+      },
+      "assumption": "Bare cream of mushroom soup defaults to canned condensed soup, not diluted ready-to-serve soup.",
+      "package_as_sold": true
+    },
+    {
+      "id": "chicken_soup_condensed",
+      "fdc_id": 171146,
+      "expected_description": "Soup, cream of chicken, canned, condensed",
+      "aliases": [
+        "condensed cream of chicken soup",
+        "canned condensed cream of chicken soup",
+        "cream of chicken soup"
+      ],
+      "portions": {
+        "cup": 88064
+      },
+      "assumption": "Bare cream of chicken soup defaults to canned condensed soup, not diluted ready-to-serve soup.",
+      "package_as_sold": true
+    },
+    {
+      "id": "tomato_soup_condensed",
+      "fdc_id": 172882,
+      "expected_description": "Soup, tomato, canned, condensed",
+      "aliases": [
+        "condensed tomato soup",
+        "canned condensed tomato soup"
+      ],
+      "portions": {
+        "cup": 91628
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": true
+    },
+    {
+      "id": "pecans_chopped",
+      "fdc_id": 170182,
+      "expected_description": "Nuts, pecans",
+      "aliases": [
+        "chopped pecans",
+        "pecans chopped"
+      ],
+      "portions": {
+        "cup": 86188
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "pecans_halves",
+      "fdc_id": 170182,
+      "expected_description": "Nuts, pecans",
+      "aliases": [
+        "pecan halves"
+      ],
+      "portions": {
+        "cup": 86189
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "salmon_raw_mass",
+      "fdc_id": 175167,
+      "expected_description": "Fish, salmon, Atlantic, farmed, raw",
+      "aliases": [
+        "salmon",
+        "salmon fillet",
+        "salmon fillets",
+        "raw salmon",
+        "boneless salmon fillets"
+      ],
+      "portions": {},
+      "assumption": "Edible raw Atlantic farmed salmon reference; unspecified species uses this project default. Bone-in/whole fish are not matched.",
+      "package_as_sold": false
+    },
+    {
+      "id": "dry_lentils",
+      "fdc_id": 172420,
+      "expected_description": "Lentils, raw",
+      "aliases": [
+        "dry lentils",
+        "dried lentils",
+        "raw lentils",
+        "uncooked lentils"
+      ],
+      "portions": {
+        "cup": 90594,
+        "tablespoon": 90595
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "dry_chickpeas",
+      "fdc_id": 173756,
+      "expected_description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+      "aliases": [
+        "dry chickpeas",
+        "dried chickpeas",
+        "uncooked chickpeas",
+        "raw chickpeas",
+        "dried garbanzo beans"
+      ],
+      "portions": {
+        "cup": 93224,
+        "tablespoon": 93225
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "dry_kidney_beans",
+      "fdc_id": 173744,
+      "expected_description": "Beans, kidney, red, mature seeds, raw",
+      "aliases": [
+        "dry red kidney beans",
+        "dried red kidney beans",
+        "raw kidney beans"
+      ],
+      "portions": {
+        "cup": 93210,
+        "tablespoon": 93211
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "dry_quinoa",
+      "fdc_id": 168874,
+      "expected_description": "Quinoa, uncooked",
+      "aliases": [
+        "quinoa",
+        "uncooked quinoa",
+        "dry quinoa"
+      ],
+      "portions": {
+        "cup": 83924
+      },
+      "assumption": "Bare quinoa defaults to dry/uncooked; explicitly cooked quinoa needs separate profile.",
+      "package_as_sold": false
+    },
+    {
+      "id": "pasta_dry_mass",
+      "fdc_id": 169736,
+      "expected_description": "Pasta, dry, enriched",
+      "aliases": [
+        "dry pasta",
+        "uncooked pasta",
+        "pasta",
+        "dry spaghetti",
+        "uncooked spaghetti",
+        "spaghetti"
+      ],
+      "portions": {},
+      "assumption": "Bare pasta/spaghetti defaults to dry enriched pasta for explicit mass only; no generic pasta cup density.",
+      "package_as_sold": false
+    },
+    {
+      "id": "dry_elbows",
+      "fdc_id": 169736,
+      "expected_description": "Pasta, dry, enriched",
+      "aliases": [
+        "dry elbow macaroni",
+        "uncooked elbow macaroni",
+        "elbow macaroni"
+      ],
+      "portions": {
+        "cup": 85414
+      },
+      "assumption": "Shape-specific dry pasta household reference.",
+      "package_as_sold": true
+    },
+    {
+      "id": "dry_penne",
+      "fdc_id": 169736,
+      "expected_description": "Pasta, dry, enriched",
+      "aliases": [
+        "dry penne",
+        "uncooked penne",
+        "penne pasta"
+      ],
+      "portions": {
+        "cup": 85415
+      },
+      "assumption": "Shape-specific dry pasta household reference.",
+      "package_as_sold": true
+    },
+    {
+      "id": "dry_rotini",
+      "fdc_id": 169736,
+      "expected_description": "Pasta, dry, enriched",
+      "aliases": [
+        "dry rotini",
+        "uncooked rotini",
+        "rotini pasta"
+      ],
+      "portions": {
+        "cup": 85417
+      },
+      "assumption": "Shape-specific dry pasta household reference.",
+      "package_as_sold": true
+    },
+    {
+      "id": "dry_shells",
+      "fdc_id": 169736,
+      "expected_description": "Pasta, dry, enriched",
+      "aliases": [
+        "dry pasta shells",
+        "uncooked pasta shells"
+      ],
+      "portions": {
+        "cup": 85418
+      },
+      "assumption": "Shape-specific dry pasta household reference.",
+      "package_as_sold": true
+    },
+    {
+      "id": "peas_raw",
+      "fdc_id": 170419,
+      "expected_description": "Peas, green, raw",
+      "aliases": [
+        "raw green peas",
+        "fresh green peas"
+      ],
+      "portions": {
+        "cup": 86613
+      },
+      "assumption": "Food-specific USDA reference; explicit form qualifiers are retained.",
+      "package_as_sold": false
+    },
+    {
+      "id": "rice_longgrain_default_raw",
+      "fdc_id": 168877,
+      "expected_description": "Rice, white, long-grain, regular, raw, enriched",
+      "aliases": [
+        "long grain rice",
+        "long grain white rice"
+      ],
+      "portions": {
+        "cup": 83927
+      },
+      "assumption": "Bare long-grain rice defaults to raw white long-grain; bare rice remains unresolved.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_egg",
+      "fdc_id": 171287,
+      "expected_description": "Egg, whole, raw, fresh",
+      "aliases": [
+        "egg",
+        "raw egg",
+        "eggs",
+        "raw eggs",
+        "whole egg",
+        "raw whole egg",
+        "whole eggs",
+        "raw whole eggs",
+        "chicken egg",
+        "raw chicken egg",
+        "chicken eggs",
+        "raw chicken eggs"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Egg, whole, raw, fresh. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_egg_white",
+      "fdc_id": 172183,
+      "expected_description": "Egg, white, raw, fresh",
+      "aliases": [
+        "egg white",
+        "raw egg white",
+        "egg whites",
+        "raw egg whites"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Egg, white, raw, fresh. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_egg_yolk",
+      "fdc_id": 172184,
+      "expected_description": "Egg, yolk, raw, fresh",
+      "aliases": [
+        "egg yolk",
+        "raw egg yolk",
+        "egg yolks",
+        "raw egg yolks"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Egg, yolk, raw, fresh. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_quail_egg",
+      "fdc_id": 172191,
+      "expected_description": "Egg, quail, whole, fresh, raw",
+      "aliases": [
+        "quail egg",
+        "raw quail egg",
+        "quail eggs",
+        "raw quail eggs"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Egg, quail, whole, fresh, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_onion",
+      "fdc_id": 170000,
+      "expected_description": "Onions, raw",
+      "aliases": [
+        "onion",
+        "raw onion",
+        "onions",
+        "raw onions",
+        "yellow onion",
+        "raw yellow onion",
+        "yellow onions",
+        "raw yellow onions",
+        "white onion",
+        "raw white onion",
+        "white onions",
+        "raw white onions",
+        "red onion",
+        "raw red onion",
+        "red onions",
+        "raw red onions"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Onions, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_potato",
+      "fdc_id": 170026,
+      "expected_description": "Potatoes, flesh and skin, raw",
+      "aliases": [
+        "potato",
+        "raw potato",
+        "potatoes",
+        "raw potatoes",
+        "baking potato",
+        "raw baking potato",
+        "baking potatoes",
+        "raw baking potatoes"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Potatoes, flesh and skin, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_potato_russet",
+      "fdc_id": 170027,
+      "expected_description": "Potatoes, russet, flesh and skin, raw (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "russet potato",
+        "raw russet potato",
+        "russet potatoes",
+        "raw russet potatoes"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Potatoes, russet, flesh and skin, raw (Includes foods for USDA's Food Distribution Program). Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_potato_white",
+      "fdc_id": 170028,
+      "expected_description": "Potatoes, white, flesh and skin, raw",
+      "aliases": [
+        "white potato",
+        "raw white potato",
+        "white potatoes",
+        "raw white potatoes"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Potatoes, white, flesh and skin, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_potato_red",
+      "fdc_id": 170029,
+      "expected_description": "Potatoes, red, flesh and skin, raw",
+      "aliases": [
+        "red potato",
+        "raw red potato",
+        "red potatoes",
+        "raw red potatoes"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Potatoes, red, flesh and skin, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_sweet_potato",
+      "fdc_id": 168482,
+      "expected_description": "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "sweet potato",
+        "raw sweet potato",
+        "sweet potatoes",
+        "raw sweet potatoes"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program). Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_tomato",
+      "fdc_id": 170457,
+      "expected_description": "Tomatoes, red, ripe, raw, year round average",
+      "aliases": [
+        "tomato",
+        "raw tomato",
+        "tomatoes",
+        "raw tomatoes",
+        "red tomato",
+        "raw red tomato",
+        "red tomatoes",
+        "raw red tomatoes"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Tomatoes, red, ripe, raw, year round average. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_cherry_tomato",
+      "fdc_id": 170457,
+      "expected_description": "Tomatoes, red, ripe, raw, year round average",
+      "aliases": [
+        "cherry tomato",
+        "raw cherry tomato",
+        "cherry tomatoes",
+        "raw cherry tomatoes"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Tomatoes, red, ripe, raw, year round average. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_plum_tomato",
+      "fdc_id": 170457,
+      "expected_description": "Tomatoes, red, ripe, raw, year round average",
+      "aliases": [
+        "plum tomato",
+        "raw plum tomato",
+        "plum tomatoes",
+        "raw plum tomatoes",
+        "roma tomato",
+        "raw roma tomato",
+        "roma tomatoes",
+        "raw roma tomatoes",
+        "italian tomato",
+        "raw italian tomato",
+        "italian tomatoes",
+        "raw italian tomatoes"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Tomatoes, red, ripe, raw, year round average. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_carrot",
+      "fdc_id": 170393,
+      "expected_description": "Carrots, raw",
+      "aliases": [
+        "carrot",
+        "raw carrot",
+        "carrots",
+        "raw carrots"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Carrots, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_bell_pepper",
+      "fdc_id": 170427,
+      "expected_description": "Peppers, sweet, green, raw",
+      "aliases": [
+        "bell pepper",
+        "raw bell pepper",
+        "bell peppers",
+        "raw bell peppers",
+        "green bell pepper",
+        "raw green bell pepper",
+        "green bell peppers",
+        "raw green bell peppers",
+        "green pepper",
+        "raw green pepper",
+        "green peppers",
+        "raw green peppers",
+        "sweet pepper",
+        "raw sweet pepper",
+        "sweet peppers",
+        "raw sweet peppers"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Peppers, sweet, green, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_red_bell_pepper",
+      "fdc_id": 170108,
+      "expected_description": "Peppers, sweet, red, raw",
+      "aliases": [
+        "red bell pepper",
+        "raw red bell pepper",
+        "red bell peppers",
+        "raw red bell peppers",
+        "red pepper",
+        "raw red pepper",
+        "red peppers",
+        "raw red peppers"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Peppers, sweet, red, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_jalapeno",
+      "fdc_id": 168576,
+      "expected_description": "Peppers, jalapeno, raw",
+      "aliases": [
+        "jalapeno",
+        "raw jalapeno",
+        "jalapenos",
+        "raw jalapenos",
+        "jalapeno pepper",
+        "raw jalapeno pepper",
+        "jalapeno peppers",
+        "raw jalapeno peppers"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Peppers, jalapeno, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_zucchini",
+      "fdc_id": 169291,
+      "expected_description": "Squash, summer, zucchini, includes skin, raw",
+      "aliases": [
+        "zucchini",
+        "raw zucchini",
+        "zucchinis",
+        "raw zucchinis",
+        "courgette",
+        "raw courgette",
+        "courgettes",
+        "raw courgettes"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Squash, summer, zucchini, includes skin, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_cucumber",
+      "fdc_id": 168409,
+      "expected_description": "Cucumber, with peel, raw",
+      "aliases": [
+        "cucumber",
+        "raw cucumber",
+        "cucumbers",
+        "raw cucumbers"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Cucumber, with peel, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_garlic",
+      "fdc_id": 169230,
+      "expected_description": "Garlic, raw",
+      "aliases": [
+        "garlic",
+        "raw garlic",
+        "garlic clove",
+        "raw garlic clove",
+        "garlic cloves",
+        "raw garlic cloves"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Garlic, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_celery",
+      "fdc_id": 169988,
+      "expected_description": "Celery, raw",
+      "aliases": [
+        "celery",
+        "raw celery",
+        "celery stalk",
+        "raw celery stalk",
+        "celery stalks",
+        "raw celery stalks"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Celery, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_scallion",
+      "fdc_id": 170005,
+      "expected_description": "Onions, spring or scallions (includes tops and bulb), raw",
+      "aliases": [
+        "scallion",
+        "raw scallion",
+        "scallions",
+        "raw scallions",
+        "green onion",
+        "raw green onion",
+        "green onions",
+        "raw green onions",
+        "spring onion",
+        "raw spring onion",
+        "spring onions",
+        "raw spring onions"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Onions, spring or scallions (includes tops and bulb), raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_broccoli",
+      "fdc_id": 170379,
+      "expected_description": "Broccoli, raw",
+      "aliases": [
+        "broccoli",
+        "raw broccoli"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Broccoli, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_cauliflower",
+      "fdc_id": 169986,
+      "expected_description": "Cauliflower, raw",
+      "aliases": [
+        "cauliflower",
+        "raw cauliflower",
+        "cauliflowers",
+        "raw cauliflowers"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Cauliflower, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_cabbage",
+      "fdc_id": 169975,
+      "expected_description": "Cabbage, raw",
+      "aliases": [
+        "cabbage",
+        "raw cabbage",
+        "cabbages",
+        "raw cabbages",
+        "green cabbage",
+        "raw green cabbage"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Cabbage, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_romaine",
+      "fdc_id": 169247,
+      "expected_description": "Lettuce, cos or romaine, raw",
+      "aliases": [
+        "romaine",
+        "raw romaine",
+        "romaine lettuce",
+        "raw romaine lettuce",
+        "cos lettuce",
+        "raw cos lettuce"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Lettuce, cos or romaine, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_asparagus",
+      "fdc_id": 168389,
+      "expected_description": "Asparagus, raw",
+      "aliases": [
+        "asparagus",
+        "raw asparagus"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Asparagus, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_mushroom",
+      "fdc_id": 169251,
+      "expected_description": "Mushrooms, white, raw",
+      "aliases": [
+        "mushroom",
+        "raw mushroom",
+        "mushrooms",
+        "raw mushrooms",
+        "white mushroom",
+        "raw white mushroom",
+        "white mushrooms",
+        "raw white mushrooms",
+        "button mushroom",
+        "raw button mushroom",
+        "button mushrooms",
+        "raw button mushrooms"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Mushrooms, white, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_parsley",
+      "fdc_id": 170416,
+      "expected_description": "Parsley, fresh",
+      "aliases": [
+        "parsley",
+        "raw parsley",
+        "flat leaf parsley",
+        "raw flat leaf parsley",
+        "italian parsley",
+        "raw italian parsley"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Parsley, fresh. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_cilantro",
+      "fdc_id": 169997,
+      "expected_description": "Coriander (cilantro) leaves, raw",
+      "aliases": [
+        "cilantro",
+        "raw cilantro",
+        "coriander leaves",
+        "raw coriander leaves",
+        "fresh coriander",
+        "raw fresh coriander"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Coriander (cilantro) leaves, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_lemon",
+      "fdc_id": 167746,
+      "expected_description": "Lemons, raw, without peel",
+      "aliases": [
+        "lemon",
+        "raw lemon",
+        "lemons",
+        "raw lemons"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Lemons, raw, without peel. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_lime",
+      "fdc_id": 168155,
+      "expected_description": "Limes, raw",
+      "aliases": [
+        "lime",
+        "raw lime",
+        "limes",
+        "raw limes"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Limes, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_avocado",
+      "fdc_id": 171705,
+      "expected_description": "Avocados, raw, all commercial varieties",
+      "aliases": [
+        "avocado",
+        "raw avocado",
+        "avocados",
+        "raw avocados"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Avocados, raw, all commercial varieties. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_banana",
+      "fdc_id": 173944,
+      "expected_description": "Bananas, raw",
+      "aliases": [
+        "banana",
+        "raw banana",
+        "bananas",
+        "raw bananas"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Bananas, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_apple",
+      "fdc_id": 171688,
+      "expected_description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "apple",
+        "raw apple",
+        "apples",
+        "raw apples"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Apples, raw, with skin (Includes foods for USDA's Food Distribution Program). Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_orange",
+      "fdc_id": 169097,
+      "expected_description": "Oranges, raw, all commercial varieties",
+      "aliases": [
+        "orange",
+        "raw orange",
+        "oranges",
+        "raw oranges"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Oranges, raw, all commercial varieties. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_pear",
+      "fdc_id": 169118,
+      "expected_description": "Pears, raw",
+      "aliases": [
+        "pear",
+        "raw pear",
+        "pears",
+        "raw pears"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Pears, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_strawberry",
+      "fdc_id": 167762,
+      "expected_description": "Strawberries, raw",
+      "aliases": [
+        "strawberry",
+        "raw strawberry",
+        "strawberries",
+        "raw strawberries"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Strawberries, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_kiwi",
+      "fdc_id": 168153,
+      "expected_description": "Kiwifruit, green, raw",
+      "aliases": [
+        "kiwi",
+        "raw kiwi",
+        "kiwis",
+        "raw kiwis",
+        "kiwifruit",
+        "raw kiwifruit"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Kiwifruit, green, raw. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_chicken_breast",
+      "fdc_id": 171077,
+      "expected_description": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+      "aliases": [
+        "chicken breast",
+        "raw chicken breast",
+        "chicken breasts",
+        "raw chicken breasts",
+        "chicken breast fillet",
+        "raw chicken breast fillet",
+        "chicken breast fillets",
+        "raw chicken breast fillets",
+        "boneless skinless chicken breasts",
+        "boneless skinless chicken breast",
+        "skinless boneless chicken breast halves",
+        "boneless skinless chicken breast halves"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw. Project default: raw boneless skinless edible breast piece.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_chicken_thigh",
+      "fdc_id": 173627,
+      "expected_description": "Chicken, broilers or fryers, dark meat, thigh, meat only, raw",
+      "aliases": [
+        "boneless skinless chicken thigh",
+        "boneless skinless chicken thighs",
+        "chicken thigh meat",
+        "raw chicken thigh meat"
+      ],
+      "portions": {},
+      "assumption": "Explicitly boneless skinless thigh meat mass only. Bare thigh weight may include bones and is not mapped.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_chicken_drumstick",
+      "fdc_id": 173614,
+      "expected_description": "Chicken, broilers or fryers, dark meat, drumstick, meat only, raw",
+      "aliases": [
+        "skinless chicken drumstick meat",
+        "raw chicken drumstick meat",
+        "boneless skinless chicken drumstick meat"
+      ],
+      "portions": {},
+      "assumption": "Explicitly boneless skinless drumstick meat mass only; never whole drumstick gross weight.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_bacon",
+      "fdc_id": 168277,
+      "expected_description": "Pork, cured, bacon, unprepared",
+      "aliases": [
+        "bacon",
+        "raw bacon",
+        "bacon slice",
+        "raw bacon slice",
+        "bacon slices",
+        "raw bacon slices"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Pork, cured, bacon, unprepared. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_cheddar",
+      "fdc_id": 173414,
+      "expected_description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+      "aliases": [
+        "cheddar cheese",
+        "raw cheddar cheese",
+        "cheddar",
+        "raw cheddar"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Cheese, cheddar (Includes foods for USDA's Food Distribution Program). Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_swiss_cheese",
+      "fdc_id": 171251,
+      "expected_description": "Cheese, swiss",
+      "aliases": [
+        "swiss cheese",
+        "raw swiss cheese"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Cheese, swiss. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_white_bread",
+      "fdc_id": 174924,
+      "expected_description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+      "aliases": [
+        "white bread",
+        "raw white bread",
+        "bread",
+        "raw bread"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Bread, white, commercially prepared (includes soft bread crumbs). Source raw edible-food basis must match.",
+      "package_as_sold": false
+    },
+    {
+      "id": "mass_whole_wheat_bread",
+      "fdc_id": 172688,
+      "expected_description": "Bread, whole-wheat, commercially prepared",
+      "aliases": [
+        "whole wheat bread",
+        "raw whole wheat bread",
+        "wholemeal bread",
+        "raw wholemeal bread"
+      ],
+      "portions": {},
+      "assumption": "Direct mass only; reference food/form: Bread, whole-wheat, commercially prepared. Source raw edible-food basis must match.",
+      "package_as_sold": false
+    }
+  ],
+  "scope": "Incremental reference estimates. New project defaults are labeled; old facts and estimates remain immutable. Explicit weights do not automatically establish edible yield. Package nominal weights are used only for flagged as-sold food rules, never drained/bone-in variants."
+}

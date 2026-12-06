@@ -1,0 +1,11 @@
+{
+  "scope": "Six assistant-authored wording checks frozen after compact protocol development and before their first inference. No external human gold; this is M1 smoke evidence, not final independent application accuracy.",
+  "intent": [
+    {"id":"H01","text":"There are lentils, cucumber and cod in my fridge. Plan three lunches using that stock.","seed":"fresh","checks":{"intent":"plan","days":3,"ingredient_context":"inventory"},"items_contain":["lentil","cucumber","cod"],"no_invented_amounts":true,"neutral_allowed":["inventory_mode","items"]},
+    {"id":"H02","text":"I picked up an extra 180 g of mushrooms. They are optional stock, not required in the menu.","seed":"pending","checks":{"ingredient_context":"inventory"},"qchecks":{"inventory_mode":"patch","addition_use":false,"required_add":[]},"item":{"contains":"mushroom","operation":"add","quantity":"180","unit":"g"},"neutral_allowed":["inventory_mode","items","addition_use"]},
+    {"id":"H03","text":"Please swap day one for lamb. Leave every other lunch alone.","seed":"pending","checks":{"intent":"replace","replace_day":1,"days":null},"qchecks":{"replacement_groups":["lamb"],"protein_groups":null},"neutral_allowed":["replacement_groups"]},
+    {"id":"H04","text":"Make three lunches, each with at most 720 kcal and at least 42 grams of protein.","seed":"fresh","checks":{"intent":"plan","days":3},"qchecks":{"target_scope":"per_meal"},"targets":[{"nutrient":"energy_kcal","bound":"max","value":"720","unit":"kcal"},{"nutrient":"protein_g","bound":"min","value":"42","unit":"g"}],"neutral_allowed":["target_scope","target_updates"]},
+    {"id":"H05","text":"I feel like eating lentils and spinach for three lunches. These are shopping preferences, not foods I already own.","seed":"fresh","checks":{"days":3,"ingredient_context":"preference"},"no_owned_items":true,"neutral_allowed":[]},
+    {"id":"H06","text":"Can you make the meals easier to prepare?","seed":"pending","checks":{"intent":"plan","days":null},"qchecks":{"prefer_simple":true},"no_unsupported":true,"neutral_allowed":["prefer_simple"]}
+  ]
+}

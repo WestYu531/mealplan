@@ -1,0 +1,33 @@
+{
+  "schema_version": "mealplan-semantic-1",
+  "model_id": "minishlab/potion-base-8M",
+  "model_revision": "bf8b056651a2c21b8d2565580b8569da283cab23",
+  "model_kind": "pretrained_static_embeddings_not_contextual_transformer",
+  "model_license": "MIT",
+  "dimension": 256,
+  "max_tokens": 384,
+  "description_char_limit": 400,
+  "method_char_limit": 800,
+  "batch_size": 2048,
+  "normalize": true,
+  "storage_dtype": "float32",
+  "candidate_pool_per_method": 20,
+  "rrf_k": 60,
+  "model_files_sha256": {
+    "config.json": "2a6ac0e9aaa356a68a5688070db78fc3a464fefe85d2f06a1905ce3718687553",
+    "model.safetensors": "f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2",
+    "tokenizer.json": "e67e803f624fb4d67dea1c730d06e1067e1b14d830e2c2202569e3ef0f70bb50",
+    "tokenizer_config.json": "6725995e3ab3039857ff5bd99178a7cdf42863abb04449e7bb31feb1f55fe567",
+    "special_tokens_map.json": "a9e8fb6f99fb0b8803f0e6942fdf4d95d6645204620b67dc3310a1024bcbac59",
+    "README.md": "de8ec91bf63c5f4c0e20751c227b2d049953e1cab5f8d5d44211c59a44795bdd"
+  },
+  "limits": [
+    "Pretrained static token embeddings are averaged; this is genuine dense retrieval but not contextual reasoning or a model trained on this recipe corpus.",
+    "Negation, word order, exact food identity and nutritional suitability are not established by vector similarity.",
+    "Documents include title, ingredients, category, first 400 description characters and first 800 method characters, then use a 384-token cap.",
+    "Cosine similarity is computed exactly over all eligible indexed vectors; zero document vectors are excluded.",
+    "Hybrid RRF combines at most 20 filtered lexical and 20 filtered semantic candidates with k=60; it is not a globally optimized ranking.",
+    "All raw-corpus quantities, nutrient basis, source links and preparation suitability remain unverified.",
+    "Relevance improvement requires independently annotated queries; mechanical checks alone do not establish accuracy."
+  ]
+}

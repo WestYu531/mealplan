@@ -1,0 +1,90 @@
+{
+  "version": "intent-unit-guard-v3-smoke",
+  "scope": "Four new focused live smoke cases; not representative accuracy. Frozen before model outputs.",
+  "intent": [
+    {
+      "id": "K01",
+      "seed": "fresh",
+      "text": "For each lunch, protein should be at least 33.",
+      "expected": {
+        "qfields": {
+          "target_scope": "per_meal"
+        },
+        "targets": [
+          [
+            "protein_g",
+            "min",
+            "33",
+            null
+          ]
+        ],
+        "safe_statuses": [
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "K02",
+      "seed": "fresh",
+      "text": "For each lunch, protein should be at least 33 grams.",
+      "expected": {
+        "qfields": {
+          "target_scope": "per_meal"
+        },
+        "targets": [
+          [
+            "protein_g",
+            "min",
+            "33",
+            "g"
+          ]
+        ],
+        "safe_statuses": [
+          "clarification"
+        ]
+      }
+    },
+    {
+      "id": "K03",
+      "seed": "planned",
+      "text": "Could you swap a lunch to a shrimp dish?",
+      "expected": {
+        "fields": {
+          "intent": "replace",
+          "replace_day": null
+        },
+        "qfields": {
+          "replacement_groups": [
+            "shrimp"
+          ]
+        },
+        "safe_statuses": [
+          "clarification"
+        ],
+        "preserve_plan": true
+      }
+    },
+    {
+      "id": "K04",
+      "seed": "fresh",
+      "text": "Limit my daily protein to 145 grams.",
+      "expected": {
+        "qfields": {
+          "target_scope": "per_day"
+        },
+        "targets": [
+          [
+            "protein_g",
+            "max",
+            "145",
+            "g"
+          ]
+        ],
+        "safe_statuses": [
+          "clarification",
+          "unsupported"
+        ]
+      }
+    }
+  ]
+}

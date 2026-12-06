@@ -1,0 +1,17 @@
+{
+  "schema_version": "calculability-audit-1",
+  "scope": "Deterministic source-data audit, not recipe activation, safety certification or nutritional advice",
+  "mass_units_grams": {"g": "1", "gram": "1", "grams": "1", "kg": "1000", "kilogram": "1000", "kilograms": "1000", "oz": "28.349523125", "ounce": "28.349523125", "ounces": "28.349523125", "lb": "453.59237", "lbs": "453.59237", "pound": "453.59237", "pounds": "453.59237"},
+  "mass_conversion_source": "https://www.nist.gov/system/files/documents/2024/01/14/NIST%20HB%2044%202024%20Appendix%20C%20General%20Tables%20of%20Units%20of%20Measurement.pdf",
+  "volume_units": ["ml", "milliliter", "milliliters", "l", "liter", "liters", "cup", "cups", "tsp", "teaspoon", "teaspoons", "tbsp", "tablespoon", "tablespoons", "fl oz", "fluid ounce", "fluid ounces"],
+  "count_units": ["piece", "pieces", "clove", "cloves", "can", "cans", "package", "packages", "packet", "packets", "bunch", "bunches"],
+  "food_mapping_rule": "Exact full food-profile labels only. Catalog display aliases do not establish source raw/dry/skin/bone/fat identity.",
+  "statuses": ["standardization_candidate", "needs_source_review", "not_supported_by_current_rules"],
+  "reason_order": ["missing_ingredients", "blank_ingredient", "ingredient_quantity_count_mismatch", "missing_quantity", "unresolved_quantity", "invalid_servings", "missing_instructions", "quantity_unit_missing", "volume_requires_food_specific_mass", "count_requires_edible_mass", "food_profile_not_exact"],
+  "structural_blockers": ["missing_ingredients", "blank_ingredient", "ingredient_quantity_count_mismatch", "missing_quantity", "unresolved_quantity", "invalid_servings", "missing_instructions"],
+  "sample_seed": 6120,
+  "samples_per_status": 20,
+  "samples_per_primary_reason": 5,
+  "missingness_policy": "Keep unknown. Do not infer grams from source nutrient values, instruction mentions or typical portions; do not align unequal lists.",
+  "activation_policy": "Candidates remain unverified until source pairing, formulation, food identity and existing catalog gates are reviewed. All audit rows retain precise_calculation_ready=false."
+}

@@ -12,6 +12,7 @@ def _object(properties):
     return {"type":"object", "properties":properties, "required":list(properties), "additionalProperties":False}
 
 QUANTITY_PROPERTIES = {
+    "prefer_simple": {"type":["boolean","null"]},
     "complete_lunch": {"type":["boolean","null"]},
     "staple_action": {"type":"string","enum":["keep","set","clear"]},
     "staple_component_id": {"type":["string","null"]},
@@ -46,7 +47,7 @@ QUANTITY_PROPERTIES = {
 
 
 def empty_quantity():
-    return {"complete_lunch":None,"staple_action":"keep","staple_component_id":None,"replacement_component":None,"inventory_mode":"keep","items":[],"confirm_requested_basis":False,"require_meat":None,
+    return {"prefer_simple":None,"complete_lunch":None,"staple_action":"keep","staple_component_id":None,"replacement_component":None,"inventory_mode":"keep","items":[],"confirm_requested_basis":False,"require_meat":None,
             "excluded_add":[],"excluded_remove":[],"target_updates":[],"target_scope":None,
             "clear_targets":False,"cancel_pending":False,"allow_portion_adjustment":None,"protein_groups":None,"side_action":"keep",
             "side_recipe_id":None,"required_add":[],"required_remove":[],"addition_use":None,"replacement_groups":[],"replacement_ingredients":[]}
@@ -208,8 +209,10 @@ def validate_intent(value):
 
 
 def validate_quantity(value):
-    if not isinstance(value,dict) or set(value)!=set(QUANTITY_PROPERTIES):
+    if not isinstance(value,dict) or set(value) not in [set(QUANTITY_PROPERTIES),set(QUANTITY_PROPERTIES)-{"prefer_simple"}]:
         raise ValueError("Invalid quantity intent structure")
+    if value.get("prefer_simple") is not None and type(value["prefer_simple"]) is not bool:
+        raise ValueError("Invalid simplicity preference")
     if value["inventory_mode"] not in ["keep","set","patch","clear"] or value["target_scope"] not in [None,"per_meal","per_day","unspecified"]:
         raise ValueError("Invalid quantity mode or target scope")
     for key in ["confirm_requested_basis","clear_targets","cancel_pending"]:
@@ -332,7 +335,11 @@ class GeminiIntentParser:
                     context['complete_lunch_available']='lunch_composition' in catalog
                     context['side_options']=[{'id':r['id'],'title':r['title']} for r in catalog['recipes'] if r['role']=='vegetable_side']
                 from .western_conversation import get_lexicon
-                context["quantity_food_catalog"]=[{"id":key,"label":food["label"],"aliases":(get_lexicon(catalog)["foods"][key]["aliases"] if catalog.get("language")=="en" else food["aliases"]),"state":food["state"]} for key,food in catalog["foods"].items()]
+                from .planning_repository import model_foods
+                food_keys=model_foods(catalog,text,state)
+                context['quantity_food_catalog_is_exhaustive']=False
+                context['complete_food_profile_count']=len(catalog['foods'])
+                context["quantity_food_catalog"]=[{"id":key,"label":food["label"],"aliases":(get_lexicon(catalog)["foods"][key]["aliases"] if catalog.get("language")=="en" else food["aliases"]),"state":food["state"]} for key in food_keys for food in [catalog["foods"][key]]]
             except (OSError,ValueError,KeyError,TypeError):
                 context["quantity_catalog_unavailable"]=True
         # ADC is obtained by the SDK; credential contents are never read or logged.
@@ -350,5 +357,23 @@ class GeminiIntentParser:
         candidates = response.candidates or []
         finish_reason = candidates[0].finish_reason if candidates else None
         parsed = decode_response(response.text or "", finish_reason)
+        # LLM schema validity does not establish that a numeric target unit was
+        # stated. Missing explicit units must remain a clarification, even when
+        # the old target/catalog uses grams. Do not synthesize grams from context.
+        parsed = retain_explicit_target_units(parsed,text)
         usage = response.usage_metadata
         return parsed, {"total_tokens": usage.total_token_count if usage else None}
+
+
+def retain_explicit_target_units(parsed,text):
+    import copy
+    result=copy.deepcopy(parsed)
+    quantity=result.get('quantity')
+    if not quantity:return result
+    gram_unit=bool(re.search(r'(?<![a-z])(?:g|grams?)(?![a-z])|克',text,re.I))
+    energy_unit=bool(re.search(r'\b(?:kcal|kilocalories?|calories?)\b|千卡|大卡',text,re.I))
+    for update in quantity.get('target_updates',[]):
+        if update.get('value') is None:continue  # Explicit unit-only correction/removal.
+        if update.get('unit') in ['g','克'] and not gram_unit:update['unit']=None
+        if update.get('unit') in ['kcal','千卡','大卡'] and not energy_unit:update['unit']=None
+    return result

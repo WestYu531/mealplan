@@ -74,6 +74,9 @@ def validate_catalog(catalog):
 def load_active_catalog(root, plan=None):
     """New requests use Western; saved plans retain their original catalog."""
     root = Path(root)
+    from .planning_repository import available, load_runtime_catalog, runtime, bind
+    if plan is None and available(root):
+        return load_runtime_catalog(root)
     candidates = [root / "data/verified/western_catalog.json", root / "data/verified/quantified_catalog.json"]
     if plan is not None:
         digest = plan.get("catalog_sha256", "")
@@ -94,7 +97,8 @@ def load_active_catalog(root, plan=None):
                 continue
             raise ValueError("Invalid recipe catalog object.")
         if plan is None or plan.get("catalog_sha256") == catalog["catalog_sha256"]:
-            return validate_catalog(catalog)
+            validated=validate_catalog(catalog)
+            return bind(validated,root) if runtime(validated) else validated
     raise ValueError("No matching recipe catalog. Build the Western catalog, or retain the original catalog for saved plans.")
 
 
@@ -134,7 +138,7 @@ def parse_inventory_lines(text, catalog):
 
 
 def validate_request(request, catalog):
-    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment", "protein_groups", "side_recipe_id", "required_ingredients", "complete_lunch", "staple_component_id"}:
+    if not isinstance(request, dict) or set(request) - {"days", "inventory", "targets", "require_meat", "excluded", "allow_portion_adjustment", "protein_groups", "side_recipe_id", "required_ingredients", "complete_lunch", "staple_component_id", "prefer_simple"}:
         raise ValueError("包含未知规划条件，不能静默忽略。")
     days = request.get("days", 3)
     if type(days) is not int or not 1 <= days <= 3:
@@ -167,9 +171,14 @@ def validate_request(request, catalog):
                   for identifier, amount in sorted(inventory.items())], "targets": targets,
                   "require_meat": request.get("require_meat", False), "excluded": sorted({food_id(x, catalog) for x in excluded}),
                   "allow_portion_adjustment": request.get("allow_portion_adjustment", False)}
+    if 'prefer_simple' in request:
+        if type(request['prefer_simple']) is not bool:
+            raise ValueError('Simplicity must be an explicit boolean preference.')
+        normalized['prefer_simple']=request['prefer_simple']
     if "protein_groups" in request:
         groups = request["protein_groups"]
         allowed = {r.get("group") for r in catalog["recipes"] if r.get("role") == "protein_dish"}
+        if catalog.get("catalog_family")=="source_runtime_en_v1":allowed |= MEAT_GROUPS | {"egg","legume"}
         if not isinstance(groups, list) or any(not isinstance(g, str) or g not in allowed for g in groups):
             raise ValueError("Select protein groups available in this catalog.")
         normalized["protein_groups"] = sorted(set(groups))
@@ -207,12 +216,16 @@ def scale_recipe(recipe, portion_factor, catalog):
             "ingredients_g": {key: text_number(value) for key, value in quantities.items()},
             "nutrition": {key: text_number(value) for key, value in nutrition.items()},
             "steps": recipe["steps"][:], "contains_meat": any(catalog["foods"][key]["group"] in MEAT_GROUPS for key in quantities)}
+    if recipe.get("source_dataset"):
+        result["steps"]=["Use the scaled ingredient table for this project portion. Original source methods below refer to the original batch; times and yields are not scaled.",*result["steps"]]
     if catalog.get("language") == "en":
         from .western_catalog import scale_english_steps
-        result["steps"] = scale_english_steps(result["steps"], per_person)
+        if not recipe.get("source_dataset"):result["steps"] = scale_english_steps(result["steps"], per_person)
         result["components"] = [{"recipe_id": recipe["id"], "title": recipe["title"], "role": recipe["role"],
                                  "reference": copy.deepcopy(recipe["reference"]), "adaptation_notes": recipe["adaptation_notes"][:]}]
         result["declared_allergens"] = recipe["declared_allergens"][:]
+        if recipe.get("source_dataset"):
+            result["components"][0]["source_normalization"]={k:copy.deepcopy(recipe.get(k)) for k in ["source_dataset","source_annotation_sha256","source_original_servings","runtime_portion_basis","runtime_reference_changes","source_batch_nutrients","original_ingredients"]}
     return result
 
 
@@ -247,6 +260,9 @@ def meets_targets(meal, targets):
 def variants(catalog, request):
     output = {}
     for recipe in catalog["recipes"]:
+        from .source_quality import planning_source_check
+        if not planning_source_check(recipe,request,catalog):
+            continue
         if catalog.get("supports_dish_roles") and recipe.get("role") != "protein_dish":
             continue
         if request.get("protein_groups") and recipe.get("group") not in request["protein_groups"]:
@@ -290,6 +306,14 @@ def make_plan(meals, request, catalog):
               "request": copy.deepcopy(request), "meals": copy.deepcopy(meals),
               "review_status": catalog["review_status"], "calculation_basis": catalog["calculation_basis"],
               "safety_source": catalog["safety_source"], "inventory_effect": "reservation_only_not_physical_stock_deduction"}
+    if catalog.get("runtime_repository"):
+        from .source_quality import VERSION, planning_source_check
+        by_id={r['id']:r for r in catalog['recipes']}
+        if any(not planning_source_check(by_id[m['recipe_id']],request,catalog) for m in meals):
+            raise ValueError('Selected source recipe fails the quality/exclusion checks; saved menu is retained.')
+        result['source_quality_policy']=VERSION
+        result["source_dataset_sha256"]=catalog["runtime_repository"]["dataset_sha256"]
+        result["candidate_search"]=copy.deepcopy(catalog.get("runtime_candidate_search"))
     result.update(summarize(result["meals"], request, catalog))
     # Allocate the original stock once, chronologically; purchases fill shortages.
     remaining = {item["ingredient"]: number(item["quantity"]) for item in request["inventory"]}
@@ -305,16 +329,36 @@ def make_plan(meals, request, catalog):
 
 
 def plan_quantified(catalog, request):
+    # Candidate retrieval is transactional: a failed replan must leave the
+    # displayed/saved plan's catalog snapshot usable in the same UI run.
+    before=copy.deepcopy(catalog) if catalog.get('runtime_repository') else None
+    try:
+        result=_plan_quantified(catalog,request)
+        if result.get('status')=='estimated': validate_plan(result,catalog)
+    except Exception:
+        if before is not None:catalog.clear();catalog.update(before)
+        raise
+    if before is not None and result.get('status')!='estimated':
+        catalog.clear();catalog.update(before)
+    return result
+
+
+def _plan_quantified(catalog, request):
     validate_catalog(catalog)
     request = validate_request(request, catalog)
+    from .planning_repository import prepare_candidates
+    prepare_candidates(catalog,request)
     groups = variants(catalog, request)
     if request.get('complete_lunch'):
         from .complete_lunch import select_menu
-        return select_menu(groups,request,catalog)
+        outcome=select_menu(groups,request,catalog)
+        if catalog.get("runtime_repository") and outcome.get("status")=="infeasible":
+            outcome.update(status="search_limited",message="No menu was found in the bounded candidate pool from the 100,000-recipe source library. Conditions were not relaxed; this is not proof that the full library has no solution.")
+        return outcome
     if len(groups) < request["days"]:
         message = ("Not enough distinct main dishes satisfy your filters and combined main/side nutrient targets. No constraints were relaxed."
                    if catalog.get("language") == "en" else "当前食谱及允许份量范围内，符合所有条件的不同食谱不足；没有放宽目标或排除条件。")
-        return {"status": "infeasible", "message": message,
+        return {"status": "search_limited" if catalog.get("runtime_repository") else "infeasible", "message": message+ (" The candidate pool is bounded; the full repository may contain other solutions." if catalog.get("runtime_repository") else ""),
                 "eligible_recipes": len(groups), "requested_days": request["days"]}
     inventory = {item["ingredient"]: number(item["quantity"]) for item in request["inventory"]}
     from .inventory_priority import inventory_priority
@@ -340,17 +384,29 @@ def plan_quantified(catalog, request):
             distance = sum((abs(number(meal["portion_factor"])-1) for meal in chosen), Decimal(0))
             # Prefer a base portion, then existing stock in the English planner,
             # then purchase types/mass. Mass is NOT price or dietary adequacy.
-            score = (distance, *stock_priority(need), sum(value > 0 for value in shortages), sum(shortages), chosen_ids,
+            from .meal_preferences import menu_preference_score
+            score = (distance, *stock_priority(need), *menu_preference_score(chosen,request), sum(value > 0 for value in shortages), sum(shortages), chosen_ids,
                      tuple(meal["portion_factor"] for meal in chosen))
             if best_key is None or score < best_key:
                 best_key, best = score, chosen
     if best is None:
-        return {'status':'infeasible','message':'No menu can include every required ingredient under the current filters, targets and day count. No constraints were relaxed.'}
+        return {'status':'search_limited' if catalog.get('runtime_repository') else 'infeasible','message':'No menu was found in the searched candidates under the current filters, targets and day count. No constraints were relaxed.'}
     meals = [{**copy.deepcopy(meal), "day": day} for day, meal in enumerate(best, 1)]
     return with_inventory_feedback(make_plan(meals, request, catalog), catalog)
 
 
-def replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingredients=None):
+def replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingredients=None, prefer_simple=None):
+    before=copy.deepcopy(catalog)
+    try:
+        result=_replace_quantified(catalog,plan,day,protein_groups=protein_groups,required_ingredients=required_ingredients,prefer_simple=prefer_simple)
+        if result.get('status')=='replaced': validate_plan(result['plan'],catalog)
+        return result
+    except Exception:
+        catalog.clear();catalog.update(before)
+        raise
+
+
+def _replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingredients=None, prefer_simple=None):
     validate_catalog(catalog)
     validate_plan(plan, catalog)
     if plan.get("schema_version") != "quantified-plan-1" or plan.get("catalog_sha256") != catalog["catalog_sha256"]:
@@ -358,15 +414,30 @@ def replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingr
     if type(day) is not int or day not in [meal["day"] for meal in plan["meals"]]:
         raise ValueError("请选择计划中已有的日期。")
     request = validate_request(plan["request"], catalog)
-    groups = variants(catalog, request)
-    banned = {meal["recipe_id"] for meal in plan["meals"]}
-    for change in plan.get("history", []):
-        banned.update([change["old_recipe_id"], change["new_recipe_id"]])
-    old = next(meal for meal in plan["meals"] if meal["day"] == day)
+    from .planning_repository import prepare_candidates
     allowed_groups = {r.get('group') for r in catalog['recipes']}
+    if catalog.get('catalog_family')=='source_runtime_en_v1':allowed_groups |= MEAT_GROUPS | {'egg','legume'}
     if protein_groups is not None and (not isinstance(protein_groups,list) or any(g not in allowed_groups for g in protein_groups)):
         raise ValueError('Unknown replacement protein group.')
     required_ingredients = {food_id(k,catalog) for k in (required_ingredients or [])}
+    original_catalog=copy.deepcopy(catalog)
+    candidate_request=copy.deepcopy(request)
+    if prefer_simple is not None:
+        if type(prefer_simple) is not bool:raise ValueError('Invalid replacement style')
+        candidate_request['prefer_simple']=prefer_simple
+    if protein_groups is not None:candidate_request["protein_groups"]=protein_groups
+    candidate_request["required_ingredients"]=list(dict.fromkeys([*request.get("required_ingredients",[]),*(required_ingredients or [])]))
+    banned = {meal["recipe_id"] for meal in plan["meals"]}
+    for change in plan.get("history", []):
+        banned.update([change["old_recipe_id"], change["new_recipe_id"]])
+    # Exclude used mains BEFORE retrieval limits, then retain the current menu
+    # snapshot. Repeated swaps must get fresh candidates for every stocked protein.
+    prepare_candidates(catalog,candidate_request,plan,exclude_ids=banned)
+    groups = variants(catalog, request)
+    from .inventory_priority import inventory_priority,stocked_main_coverage
+    stock_priority=inventory_priority(catalog,request["inventory"])
+    coverage=stocked_main_coverage(catalog,request["inventory"])
+    old = next(meal for meal in plan["meals"] if meal["day"] == day)
     recipe_groups = {r['id']:r.get('group') for r in catalog['recipes']}
     candidates = []
     for identifier, choices in groups.items():
@@ -381,10 +452,19 @@ def replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingr
             if not set(request.get('required_ingredients',[])) <= {key for m in meals for key in m['ingredients_g']}:
                 continue
             revised = make_plan(meals, request, catalog)
-            score = (abs(number(choice["portion_factor"])-1), len(revised["shopping_list"]),
+            from .meal_preferences import menu_preference_score
+            from .inventory_priority import inventory_priority
+            stock_score=()
+            if catalog.get('language')=='en':
+                need={}
+                for m in revised['meals']:
+                    for k,v in m['ingredients_g'].items():need[k]=need.get(k,Decimal(0))+number(v)
+                stock_score=(*coverage(revised['meals']),*stock_priority(need))
+            score = (abs(number(choice["portion_factor"])-1), *stock_score, *menu_preference_score([choice],candidate_request), len(revised["shopping_list"]),
                      sum((number(item["purchase_g"]) for item in revised["shopping_list"]), Decimal(0)), identifier)
             candidates.append((score, revised))
     if not candidates:
+        catalog.clear();catalog.update(original_catalog)
         message = ("No unused main dish satisfies the current conditions. Your plan is retained."
                    if catalog.get("language") == "en" else "当前条件下没有未用过的替代食谱，原计划保留。")
         return {"status": "no_alternative", "plan": copy.deepcopy(plan), "message": message}
@@ -403,6 +483,8 @@ def validate_plan(plan, catalog):
     if (not isinstance(plan, dict) or plan.get("status") != "estimated"
             or plan.get("schema_version") != "quantified-plan-1" or plan.get("catalog_sha256") != catalog["catalog_sha256"]):
         raise ValueError("计划与当前营养数据版本不一致，请重新规划。")
+    if catalog.get("runtime_repository") and plan.get("source_dataset_sha256")!=catalog["runtime_repository"]["dataset_sha256"]:
+        raise ValueError("Saved plan source-dataset version differs.")
     request = validate_request(plan["request"], catalog)
     meals = plan["meals"]
     if (len(meals) != request["days"] or sorted(meal["day"] for meal in meals) != list(range(1, request["days"]+1))
@@ -413,6 +495,14 @@ def validate_plan(plan, catalog):
         if meal["recipe_id"] not in recipes or meal["portion_factor"] not in (FACTORS if request["allow_portion_adjustment"] else ("1",)):
             raise ValueError("计划含未知食谱或不允许的份量。")
         recipe = recipes[meal["recipe_id"]]
+        # Older saved snapshots keep their historical contract. Newly generated
+        # source plans carry an explicit quality-policy marker and are checked
+        # independently of candidate retrieval before display/save.
+        if plan.get('source_quality_policy'):
+            from .source_quality import VERSION, HISTORICAL_POLICIES, planning_source_check
+            policy=plan['source_quality_policy']
+            if policy not in HISTORICAL_POLICIES|{VERSION} or policy==VERSION and not planning_source_check(recipe,request,catalog):
+                raise ValueError('Selected source recipe fails the versioned quality/exclusion checks.')
         if (catalog.get("supports_dish_roles") and recipe.get("role") != "protein_dish"
                 or request.get("protein_groups") and recipe.get("group") not in request["protein_groups"]):
             raise ValueError("Saved plan contains a side as its main or violates the selected protein groups.")
@@ -469,6 +559,10 @@ def inventory_feedback(plan,catalog):
         key=item['ingredient']
         days=[m['day'] for m in plan['meals'] if key in m['ingredients_g']]
         all_count=sum(key in r['ingredients'] for r in catalog['recipes'])
+        if catalog.get('runtime_repository'):
+            from .planning_repository import open_db,db_root
+            with open_db(db_root(catalog)) as connection:
+                all_count=connection.execute('SELECT COUNT(*) FROM ingredients WHERE food_id=?',(key,)).fetchone()[0]+sum(key in r['ingredients'] for r in catalog['recipes'] if r['role']=='vegetable_side')
         if plan['request'].get('complete_lunch'):
             all_count += sum(key in r['ingredients_g'] for r in catalog['lunch_composition']['staples'])
         eligible_count=len({m['recipe_id'] for m in eligible if key in m['ingredients_g']})
@@ -476,7 +570,7 @@ def inventory_feedback(plan,catalog):
                   'no_catalog_recipe' if not all_count else 'filtered_out' if not eligible_count else 'not_selected')
         feedback.append({'ingredient':key,'available_g':item['quantity'],'scheduled_days':days,
                          'catalog_recipe_count':all_count,'eligible_main_count':eligible_count,
-                         'required_by_user':key in plan['request'].get('required_ingredients',[]),'reason':reason})
+                         'required_by_user':key in plan['request'].get('required_ingredients',[]),'reason':reason,**({'eligible_count_scope':'bounded_request_candidates'} if catalog.get('runtime_repository') else {})})
     return feedback
 
 

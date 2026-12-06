@@ -1,0 +1,9 @@
+{
+  "scope": "M1 capability probe only; not production provider migration",
+  "num_ctx": 4096,
+  "num_predict": 1024,
+  "thinking": false,
+  "intent_cases": "config/evaluation/local-model-m1.json",
+  "fresh_cases": "config/evaluation/local-model-m1-holdout.json",
+  "acceptance": "All compiled intents validate; at least 7/8 development checks and all 6 frozen holdout checks; no live state changes or cloud calls. Rerunning frozen cases is regression/reproduction, not another fresh evaluation. This is not final independent application accuracy."
+}

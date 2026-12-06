@@ -7,6 +7,11 @@ def refresh_pending_foods(items,catalog,lexicon):
     output={};mapping={}
     for original in items:
         item=copy.deepcopy(original);name=item['ingredient']
+        if (name in catalog['foods'] and item.get('basis_confirmed') and
+                item.get('state')==catalog['foods'][name]['state']):
+            # A saved exact selected profile with an explicit form confirmation
+            # is already resolved; discard its stale pre-confirmation question.
+            item.pop('identity_question',None)
         if name not in catalog['foods'] or item.get('identity_question'):
             match=classify_ingredient(name,lexicon,catalog['foods'])
             if match['status']=='exact' and match['food_id'] in catalog['foods']:

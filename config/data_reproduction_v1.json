@@ -1,0 +1,66 @@
+{
+  "schema_version": "data-reproduction-1",
+  "python": "3.12",
+  "dependency_versions": {
+    "pyarrow": "17.0.0",
+    "numpy": "2.5.5",
+    "python-dotenv": "1.2.4"
+  },
+  "inputs": [
+    {
+      "id": "foodcom",
+      "path": "data/raw/diet-data-check/recipes.parquet",
+      "bytes": 178723234,
+      "sha256": "9f591abe9f8d1c691bbc630b0431ec6613f09fabe93f1789af87a06484aae9fb",
+      "manual_source_page": "https://www.kaggle.com/datasets/irkaal/foodcom-recipes-and-reviews",
+      "note": "Download recipes.parquet from Kaggle; account may be required. Refuse a different version/hash."
+    },
+    {
+      "id": "allrecipes",
+      "path": "data/raw/m5-data/allrecipes/82b989fefb71215c2f1658dd94807413ddd31b16/recipe.csv",
+      "bytes": 64087916,
+      "sha256": "46fa522b43cc29a7adfd04886464501c23fe27b234a20fee3628d02fbe6cce2f",
+      "url": "https://huggingface.co/datasets/Shengtao/recipe/resolve/82b989fefb71215c2f1658dd94807413ddd31b16/recipe.csv"
+    },
+    {
+      "id": "culinary",
+      "path": "data/raw/m5-data/culinary-zenodo-15169428/dataset.csv",
+      "bytes": 110013794,
+      "sha256": "c6f0c2e51c103e7ba44ef14bc9711f964cba2b8e16cb9998f45d4035421ee4df",
+      "url": "https://zenodo.org/api/records/15169428/files/dataset.csv/content"
+    },
+    {
+      "id": "recipenlg",
+      "path": "data/raw/m5-data/recipenlg/e04795278ab2d38327d891ba978f401e124087b6/RecipeNLG_dataset.csv",
+      "bytes": 2294981083,
+      "sha256": "f376ee0bb9f99f323761abf6270d453f4eff2002c3625d04cabcf8b57dca0803",
+      "url": "https://huggingface.co/datasets/innovate-data/RecipeNLG/resolve/e04795278ab2d38327d891ba978f401e124087b6/RecipeNLG_dataset.csv",
+      "note": "Third-party mirror pinned by revision and hash. Identity with original authors archive unverified; research/education source terms apply."
+    },
+    {
+      "id": "usda",
+      "path": "data/raw/diet-data-check/usda_sr_legacy_2018_04.zip",
+      "bytes": 13456312,
+      "sha256": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip"
+    }
+  ],
+  "outputs": {
+    "foodcom": "data/processed/corpus-v2/20261202T042149926430Z",
+    "allrecipes_candidates": "data/processed/m5-data/main-ingredient-candidates-20261202T211822058308Z",
+    "audit": "data/processed/m5-data/recipenlg-full-20261202T220343730387Z",
+    "recovery": "data/processed/m5-data/recipe-recovery-20261202T223205990844Z",
+    "batches": "data/processed/m5-data/recipe-batches-20261202T224207324302Z",
+    "count": "data/processed/m5-data/count-standardized-20261203T024547732463Z",
+    "volume": "data/processed/m5-data/volume-standardized-20261203T030704670431Z",
+    "cohort": "data/processed/m5-data/cohort-reconciliation-reproduced"
+  },
+  "expected_counts": {
+    "historical_union": 83942,
+    "batches": 342806,
+    "count_lines_converted": 328451,
+    "volume_lines_converted": 548193,
+    "direct_mass_lines_nutrient_matched": 14646,
+    "all_major_reference_estimates": 865
+  }
+}
