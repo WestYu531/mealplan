@@ -36,6 +36,7 @@ COPY src/ src/
 COPY scripts/ scripts/
 COPY config/ config/
 COPY deploy/ deploy/
+COPY static/ static/
 COPY .streamlit/config.toml .streamlit/config.toml
 USER 10001:10001
 ENTRYPOINT ["python", "deploy/container_entry.py"]

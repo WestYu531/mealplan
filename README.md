@@ -1,5 +1,7 @@
 # MealPlan — 饮食规划与备餐 Agent
 
+**UI 1–3 integrated on West:** navigation/layout, readable plans, photo banner and welcome card are merged in PR order #11 → #12 → #13. [Merge history, 650-test acceptance and rollback](docs/ui3-merge-and-rollback.md). Static assets are included in Docker packaging; existing deployments need an app-image rebuild and Streamlit restart. The running teammate endpoint was not modified.
+
 **Conversational planning update:** [behavior, acceptance evidence and rollback](docs/conversational-dialogue-improvement.md). Pantry names can be saved before weighing; measured planning asks only for missing details. Simple-language edits retain context, day choices use buttons, new stock is optional by default, and conflicting saved restrictions require an explicit choice. The teammate's running deployment has not been updated by this change.
 
 **M5 deployment preparation:** [status and remaining acceptance](deploy/PREPARATION.md), [GCP deployment runbook](deploy/README.md), [Docker deployment](deploy/DOCKER.md), and [checksum-pinned data checklist](deploy/data-manifest.json). Docker packages the app and self-hosted model separately for Linux/NVIDIA; data, weights and sessions stay outside images. Configuration and preparation checks have passed; GPU/Linux installation and external access still require an explicitly started VM. No paid VM is started by the preparation scripts.
