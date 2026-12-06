@@ -147,7 +147,7 @@ class PendingIdentityUITests(unittest.TestCase):
             slots['items'][0]['identity_question']='Old unresolved food question'
             state['quantity_pending']=slots
             path=session_path(root,'identity-ui');save_session(path,state)
-            with patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(root),'GOOGLE_CLOUD_PROJECT':'offline-test','MEALPLAN_WORKFLOW':'langgraph'}), patch('meal_agent.intent.GeminiIntentParser.parse',side_effect=AssertionError('No live call expected')) as model:
+            with patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(root),'GOOGLE_CLOUD_PROJECT':'offline-test','MEALPLAN_WORKFLOW':'langgraph'}), patch('meal_agent.local_parsers.LocalIntentParser.parse',side_effect=AssertionError('No live call expected')) as model:
                 app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30)
                 app.query_params.update({'session':'identity-ui'})
                 app.run();self.assertFalse(app.exception)

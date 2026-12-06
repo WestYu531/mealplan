@@ -115,6 +115,11 @@ def handle_western_intent(state, intent, catalog):
     updated.update(conversation_family='western_en_v2',language='en')
     slots.setdefault('new_inventory_ids',[])
     slots.setdefault('awaiting_inclusion',[])
+    if q['addition_use'] is True and not slots['new_inventory_ids'] and not slots['awaiting_inclusion']:
+        stock_names={i['ingredient'] for i in slots['items']}
+        slots.setdefault('required_mentions',[])
+        slots['required_mentions']=list(dict.fromkeys([*slots['required_mentions'],
+            *[k for k in state.get('recent_inventory_ids',[]) if k in stock_names and k in catalog['foods']]]))
     if intent['ingredient_context']=='inventory' and not q['items'] and (intent['ingredients'] or intent['ingredient_categories']):
         q['inventory_mode']='patch' if slots['items'] else 'set'
         q['items']=[{'ingredient':name,'operation':'set','quantity':None,'unit':None,'state':None,'basis_confirmed':False,'replaces':None}
@@ -135,7 +140,9 @@ def handle_western_intent(state, intent, catalog):
     for check in verified_claims(slots.get('unsupported_constraints',[]),catalog):
         if any(normalize_name(n)==normalize_name(check['name']) or set(lookup_foods(n,catalog['foods'])) & set(check['candidate_food_ids']) for n in represented):
             slots['unsupported_constraints'].remove(check['label'])
-    _settings(slots,q,catalog)
+    # A day-scoped simplicity edit ranks that replacement only. It must not
+    # change the whole menu's retained preference.
+    _settings(slots,{**q,'prefer_simple':None} if intent['intent']=='replace' else q,catalog)
     preference_resolved=bool(q['required_add'] or q['required_remove'] or q['protein_groups'] is not None or q['side_action']!='keep')
     if preference_resolved:
         slots.pop('preference_pending',None)
@@ -184,13 +191,14 @@ def handle_western_intent(state, intent, catalog):
                or q["clear_targets"] or q["target_scope"] is not None or q["require_meat"] is not None
                or q["excluded_add"] or q["excluded_remove"] or q["allow_portion_adjustment"] is not None
                or intent["days"] is not None or intent["max_minutes"] is not None
-               or q['protein_groups'] is not None or q['side_action']!='keep' or q['required_add'] or q['required_remove'] or q['addition_use'] is not None or q['complete_lunch'] is not None or q['staple_action']!='keep' or q['prefer_simple'] is not None)
+               or q['protein_groups'] is not None or q['side_action']!='keep' or q['required_add'] or q['required_remove'] or q['addition_use'] is not None or q['complete_lunch'] is not None or q['staple_action']!='keep' or q['prefer_simple'] is not None and intent['intent']!='replace')
     # Keep mixed edits and their requested swap together across clarification turns.
     if slots.get('queued_swap') or intent['intent']=='replace' and (changes or state.get('quantity_pending') and slots.get('action')!='replace'):
         queue_swap(slots,intent,q)
         intent=copy.deepcopy(intent)
         intent['intent']='plan'
     if intent["intent"] == "replace":
+        if q['prefer_simple'] is not None: slots['swap_prefer_simple']=q['prefer_simple']
         # Store the target before asking which day; a short day answer must not
         # discard an already-requested fish group or ingredient.
         if q['replacement_groups'] or q['replacement_ingredients']: slots.pop('replacement_component',None)
@@ -241,7 +249,8 @@ def handle_western_intent(state, intent, catalog):
                 return result('clarification',question+' Your saved plan is retained.')
             required.append(key)
         outcome = replace_quantified(catalog,state["quantity_plan"],day,
-            protein_groups=slots.get('replacement_groups'),required_ingredients=required)
+            protein_groups=slots.get('replacement_groups'),required_ingredients=required,
+            prefer_simple=slots.get('swap_prefer_simple'))
         updated["quantity_pending"] = None
         if outcome["status"]=="replaced":
             updated["quantity_plan"] = outcome["plan"]
@@ -418,12 +427,11 @@ def handle_western_intent(state, intent, catalog):
             if unit is None or unit.strip().casefold() not in allowed:
                 questions.append(("Specify the energy target in kcal" if macro=="energy_kcal" else "Specify the macro target in g")+"; target units are not guessed or silently converted.")
     if not questions:
-        additions=[key for key in slots['new_inventory_ids'] if any(e['ingredient']==key and number(e['quantity'])>0 for e in entries)
-                   and key not in slots['catalog_options'].get('required_ingredients',[])]
-        if additions:
-            slots['awaiting_inclusion']=additions
-            questions.append('New stock is recorded: '+', '.join(catalog['foods'][k]['aliases'][0] for k in additions)+
-                '. Must these ingredients appear in at least one lunch, or are they stock only (optional to use)? Reply "include them" or "stock only".')
+        # Owned stock is a soft preference by default, not a mandatory question.
+        # Explicit "use at least once" / addition_use=True still sets a hard rule.
+        if slots['new_inventory_ids']:updated['recent_inventory_ids']=slots['new_inventory_ids'][:]
+        slots['new_inventory_ids']=[]
+        slots['awaiting_inclusion']=[]
     slots["questions"] = deduplicate_questions(questions)
     updated["quantity_pending"] = slots
     if slots["questions"]:

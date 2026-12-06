@@ -191,13 +191,15 @@ def get_recipes(root,ids):
   by.update({r['id']:r for r in reviewed_recipes(root) if r['id'] in ids and r['id'] not in by})
  return [by[k] for k in ids if k in by]
 
-def candidate_ids(root,request,limit=20):
+def candidate_ids(root,request,limit=20,*,exclude_ids=None):
  """Query the whole eligible population; union per-required-food hits before capping."""
  foods=[x['ingredient'] for x in request['inventory'] if Decimal(x['quantity'])>0];required=request.get('required_ingredients',[]);excluded=request['excluded'];groups=request.get('protein_groups',[])
  with open_db(root) as c:
   clauses=["r.role='protein_dish'"];params=[]
   if groups:clauses.append('r.protein_group IN ('+','.join('?' for _ in groups)+')');params+=groups
   if excluded:clauses.append('NOT EXISTS(SELECT 1 FROM ingredients e WHERE e.recipe_id=r.id AND e.food_id IN ('+','.join('?' for _ in excluded)+'))');params+=excluded
+  if exclude_ids:
+   banned=sorted(set(exclude_ids));clauses.append('r.id NOT IN ('+','.join('?' for _ in banned)+')');params+=banned
   where=' AND '.join(clauses);ids=[]
   # Every required food gets a retrieval opportunity; a chicken-heavy global
   # ranking cannot silently hide a newly required fish.
@@ -209,6 +211,14 @@ def candidate_ids(root,request,limit=20):
   for key in foods:
    if key in required or profiles[key]['group'] not in {'poultry','chicken','beef','pork','lamb','duck','fish','shrimp','egg','legume'}:continue
    rows=c.execute("SELECT r.id FROM recipes r JOIN ingredients i ON i.recipe_id=r.id WHERE "+where+" AND i.food_id=? AND r.protein_group IN ('chicken','beef','pork','lamb','duck','fish','shrimp','egg','legume') ORDER BY r.id LIMIT ?",params+[key,max(32,limit*2)]).fetchall()
+   ids.extend(row[0] for row in rows)
+  # Category recall is separate from exact-profile recall. A stocked cut may
+  # have only one compatible source recipe; other beef/fish/etc. variants must
+  # still get a retrieval opportunity, with purchases rather than fake stock use.
+  owned_groups=sorted({('chicken' if profiles[k]['group']=='poultry' else profiles[k]['group']) for k in foods
+                       if profiles[k]['group'] in {'poultry','chicken','beef','pork','lamb','duck','fish','shrimp','egg','legume'}})
+  for group in owned_groups:
+   rows=c.execute('SELECT r.id FROM recipes r WHERE '+where+' AND r.protein_group=? ORDER BY r.id LIMIT ?',params+[group,max(64,limit*4)]).fetchall()
    ids.extend(row[0] for row in rows)
   if foods:
    rows=c.execute('SELECT r.id,COUNT(DISTINCT i.food_id) AS hits FROM recipes r LEFT JOIN ingredients i ON i.recipe_id=r.id AND i.food_id IN ('+','.join('?' for _ in foods)+') WHERE '+where+' GROUP BY r.id ORDER BY hits DESC,r.id LIMIT ?',foods+params+[limit*4]).fetchall()
@@ -232,22 +242,24 @@ def candidate_ids(root,request,limit=20):
  for key in foods:
   if profiles[key]['group'] in {'chicken','beef','pork','lamb','duck','fish','shrimp','egg','legume'}:
    priority.extend(r['id'] for r in [r for r in eligible if key in r['ingredients']][:2])
+ for group in owned_groups:
+  priority.extend(r['id'] for r in [r for r in eligible if r.get('group')==group][:2])
  return list(dict.fromkeys([*priority,*[r['id'] for r in eligible]]))[:max(limit,len(set(required))*3)]
 
-def prepare_candidates(catalog,request,plan=None):
+def prepare_candidates(catalog,request,plan=None,*,exclude_ids=None):
  if not runtime(catalog):return
  from .quantified import catalog_digest
  root=db_root(catalog)
  info=metadata(root)
  if (info["dataset_sha256"]!=catalog["runtime_repository"]["dataset_sha256"] or info["schema_version"]!=catalog["runtime_repository"]["policy_version"]):raise ValueError("Runtime data version changed; preserve the saved plan and reload before editing.")
- ids=candidate_ids(root,request)
+ ids=candidate_ids(root,request,exclude_ids=exclude_ids)
  if plan:ids=list(dict.fromkeys([*ids,*[m['recipe_id'] for m in plan['meals']]]))
  mains=get_recipes(root,ids);sides=[r for r in catalog['recipes'] if r['role']=='vegetable_side']
  if plan:
   saved={r['id']:r for r in catalog['recipes'] if r['id'] in {m['recipe_id'] for m in plan['meals']}}
   mains=[copy.deepcopy(saved.get(r['id'],r)) for r in mains]
  from .reviewed_support import supplement_mains
- supplement=supplement_mains(root,mains,request,catalog)
+ supplement=supplement_mains(root,mains,request,catalog,exclude_ids=exclude_ids)
  existing={r['id'] for r in mains};supplement=[r for r in supplement if r['id'] not in existing]
  catalog['recipes']=[*sides,*mains,*supplement];catalog['runtime_candidate_search']=dict(method='whole_repository_inventory_and_required_food_union',retrieved=len(mains),reviewed_supplements=len(supplement),population=catalog['runtime_repository']['recipe_count'],global_optimum_claimed=False)
  catalog['catalog_sha256']=catalog_digest(catalog)

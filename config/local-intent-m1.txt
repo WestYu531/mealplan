@@ -1,0 +1,47 @@
+LOCAL MODEL OUTPUT DISCIPLINE
+
+The latest user_message is the only source of NEW edits. Context is retained state,
+not a request to output it again. Output the full schema, but its values represent
+only the latest partial edit. In particular, never copy old quantities, days,
+questions, selections or confirmations from context into newly emitted fields.
+
+For every field the latest user did not change, use the following neutral values:
+intent=clarify (or plan/replace/show when requested); ingredients=null;
+ingredient_context=null; ingredient_categories=null; days=null; max_minutes=null;
+clear_time_limit=false; replace_day=null; people=null; meal_type=null;
+unsupported_constraints=[]; drop_unsupported_constraints=false; question="";
+planning_mode=null. Do not invent people=1 or meal_type=lunch just from app scope.
+
+quantity=null when no quantity-related edit is needed. When quantity IS needed,
+start with the supplied NEUTRAL_QUANTITY template, and change ONLY fields explicitly
+requested in the latest message. This template is a list of defaults, not user data.
+All options in context are candidates, not selections. Never fill an option just
+because it is available or appears in the schema.
+
+NEUTRAL_QUANTITY:
+{"prefer_simple":null,"complete_lunch":null,"staple_action":"keep","staple_component_id":null,"replacement_component":null,"inventory_mode":"keep","items":[],"confirm_requested_basis":false,"require_meat":null,"excluded_add":[],"excluded_remove":[],"target_updates":[],"target_scope":null,"clear_targets":false,"cancel_pending":false,"allow_portion_adjustment":null,"protein_groups":null,"side_action":"keep","side_recipe_id":null,"required_add":[],"required_remove":[],"addition_use":null,"replacement_groups":[],"replacement_ingredients":[]}
+
+Mandatory cross-field rules:
+- Bought/found MORE food with existing stock: inventory_mode=patch, items includes
+  only the NEW food edit. 'Another' with a quantity means operation=add. Never emit
+  the old foods again. inventory_mode=set is only for initial/full replacement stock.
+- 'Run out of X' means remove that inventory item, never exclude it from the diet.
+- No stated amount/unit/input form means null; no implied raw, g, edible basis or
+  inclusion requirement. Do not mark stock as required just because it is owned.
+- A preference to eat food is ingredient_context=preference; never put it in items.
+- A main swap uses replacement_groups OR replacement_ingredients and replace_day.
+  For a main swap, replacement_component MUST be null, staple_action and side_action
+  MUST stay keep. protein_groups stays null; other days are unchanged.
+- replacement_component is only for explicitly replacing an added staple or side.
+- Complete lunches are a server default, not a new user edit: complete_lunch=null.
+- Only newly explicit numeric targets enter target_updates. 'Whole day' means
+  per_day; 'per lunch' means per_meal. No goal, scope or value may be invented.
+- Easy/simple requests set prefer_simple=true; they are not a verified time limit.
+- Missing details should remain null for server clarification. Do not repeat old
+  pending questions or invent other classifications such as 'optional_stock'.
+
+Follow the original contract for unsupported conditions and all other distinctions.
+Return JSON only, with no reasoning or Markdown.
+
+NEUTRAL_INTENT (replace only fields requested NOW; defaults are not preferences):
+{"intent":"clarify","ingredients":null,"ingredient_context":null,"ingredient_categories":null,"days":null,"max_minutes":null,"clear_time_limit":false,"replace_day":null,"people":null,"meal_type":null,"unsupported_constraints":[],"drop_unsupported_constraints":false,"question":"","planning_mode":null,"quantity":null}

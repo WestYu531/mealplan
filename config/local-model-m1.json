@@ -1,0 +1,23 @@
+{
+  "milestone": "self-hosted-m1",
+  "runtime": "ollama",
+  "runtime_version": "0.40.21",
+  "macos_archive_url": "https://github.com/ollama/ollama/releases/download/v0.40.21/ollama-darwin.tgz",
+  "macos_archive_sha256": "f6eb3742fafa6ed9bfe337ddcb8047a4fc369bb75f4eb4097761624e19c012ac",
+  "upstream_model": "qwen3:8b",
+  "served_model": "mealplan-qwen3-8b-m1",
+  "frozen_manifest": "config/models/qwen3-8b-m1.manifest.json",
+  "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "quantization": "Q4_K_M",
+  "base_url": "http://127.0.0.1:11435",
+  "num_ctx": 16384,
+  "num_predict": 4096,
+  "temperature": 0,
+  "seed": 42,
+  "think": false,
+  "request_timeout_seconds": 180,
+  "parallel_requests": 1,
+  "keep_alive": "2m",
+  "cloud_inference": false,
+  "production_app_migrated": false
+}

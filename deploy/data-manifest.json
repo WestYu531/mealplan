@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "recipe_records": 100000,
+  "packages": [
+    {
+      "name": "mealplan-100k-v1.tar.gz",
+      "bytes": 266965635,
+      "sha256": "d85572d03a470282872ee7f4baa1b635326269a5a9ea6cad51fbe1e219e38bf3"
+    },
+    {
+      "name": "mealplan-runtime-support-v1.tar.gz",
+      "bytes": 39749,
+      "sha256": "e9ce647c2bad946df7d39820795e0727214823e9e69ebb95dadcccd2f3f36945"
+    }
+  ],
+  "excluded": [
+    ".env",
+    "credentials",
+    "user sessions",
+    "logs",
+    "raw source corpus",
+    "model weights"
+  ],
+  "model_manifest_sha256": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "notes": "100k standardized source recipes, not 100k individually reviewed Western lunches. Nutrition contains tagged estimates."
+}

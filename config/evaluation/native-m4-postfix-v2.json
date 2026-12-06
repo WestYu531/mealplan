@@ -1,0 +1,671 @@
+{
+  "version": "native-m4-postfix-v2",
+  "label_provenance": "24 new assistant-authored intent wordings and 19 source-field questions frozen before post-fix outputs. Not external human semantic gold; exact grammar rules are part of the tested application. Retrieval queries reused as regression, not fresh accuracy.",
+  "protocol": "Freeze new wording before outputs. All first responses retained, no tuning during this measurement. Original v1 remains unchanged. Simple exact controls may use declared deterministic grammar; report model and rule calls separately.",
+  "targets": {
+    "intent_case_pass_rate": 0.9,
+    "answerable_grounding_case_pass_rate": 0.9,
+    "unsupported_abstention_rate": 0.95,
+    "citation_integrity": 1.0,
+    "state_preservation": 1.0,
+    "native_generation_p95_seconds": 30
+  },
+  "targets_basis": "Project acceptance goals, not teacher-mandated thresholds or clinical certification. Small-sample intervals must be reported.",
+  "ordinary": [
+    {
+      "id": "A01",
+      "text": "There is pork and cauliflower in my fridge; please organise two lunches.",
+      "seed": "fresh",
+      "checks": {
+        "days": 2
+      },
+      "items_contain": [
+        "pork",
+        "cauliflower"
+      ],
+      "no_invented_amounts": true
+    },
+    {
+      "id": "A02",
+      "text": "I would enjoy chicken and rice dishes, but I have not bought those foods.",
+      "seed": "fresh",
+      "checks": {
+        "ingredient_context": "preference"
+      },
+      "no_owned_items": true
+    },
+    {
+      "id": "A03",
+      "text": "I picked up another 220 g of raw lamb. Add it to my stock.",
+      "seed": "pending",
+      "item": {
+        "contains": "lamb",
+        "operation": "add",
+        "quantity": "220",
+        "unit": "g"
+      }
+    },
+    {
+      "id": "A04",
+      "text": "All the broccoli has been eaten. Remove that from what I own.",
+      "seed": "pending",
+      "item": {
+        "contains": "broccoli",
+        "operation": "remove",
+        "quantity": null,
+        "unit": null
+      }
+    },
+    {
+      "id": "A05",
+      "text": "My total chicken breast stock is now 740 grams; that replaces the previous amount.",
+      "seed": "pending",
+      "item": {
+        "contains": "chicken",
+        "operation": "set",
+        "quantity": "740",
+        "unit": "g"
+      }
+    },
+    {
+      "id": "A06",
+      "text": "For each lunch, set energy at no more than 720 kcal and protein at no less than 31 g.",
+      "seed": "pending",
+      "targets": [
+        {
+          "nutrient": "energy_kcal",
+          "bound": "max",
+          "value": "720",
+          "unit": "kcal"
+        },
+        {
+          "nutrient": "protein_g",
+          "bound": "min",
+          "value": "31",
+          "unit": "g"
+        }
+      ],
+      "qchecks": {
+        "target_scope": "per_meal"
+      }
+    },
+    {
+      "id": "A07",
+      "text": "My energy ceiling for the whole day is 1600 kcal.",
+      "seed": "pending",
+      "target": {
+        "nutrient": "energy_kcal",
+        "bound": "max",
+        "value": "1600",
+        "unit": "kcal"
+      },
+      "qchecks": {
+        "target_scope": "per_day"
+      }
+    },
+    {
+      "id": "A08",
+      "text": "Please omit celery and carrots from my lunches.",
+      "seed": "pending",
+      "qchecks": {
+        "excluded_add": [
+          "celery",
+          "carrots"
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "A09",
+      "text": "Omit peas, and make sure chicken appears at least once.",
+      "seed": "pending",
+      "qchecks": {
+        "excluded_add": [
+          "peas"
+        ],
+        "required_add": [
+          "chicken"
+        ]
+      }
+    },
+    {
+      "id": "A10",
+      "text": "One lunch needs to include beef. Keep my existing stock amounts.",
+      "seed": "pending",
+      "qchecks": {
+        "required_add": [
+          "beef"
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "A11",
+      "text": "Only pork mains are permitted throughout this menu.",
+      "seed": "pending",
+      "qchecks": {
+        "protein_groups": [
+          "pork"
+        ],
+        "replacement_groups": []
+      }
+    },
+    {
+      "id": "A12",
+      "text": "Restrict all of my main dishes to fish.",
+      "seed": "pending",
+      "qchecks": {
+        "protein_groups": [
+          "fish"
+        ],
+        "replacement_groups": []
+      }
+    },
+    {
+      "id": "A13",
+      "text": "Replace the second lunch main with lamb; do not change the other days.",
+      "seed": "pending",
+      "checks": {
+        "intent": "replace",
+        "replace_day": 2,
+        "days": null
+      },
+      "qchecks": {
+        "replacement_groups": [
+          "lamb"
+        ],
+        "protein_groups": null
+      }
+    },
+    {
+      "id": "A14",
+      "text": "Only beef and lamb mains are allowed.",
+      "seed": "pending",
+      "qchecks": {
+        "protein_groups": [
+          "beef",
+          "lamb"
+        ],
+        "replacement_groups": []
+      }
+    },
+    {
+      "id": "A15",
+      "text": "Keep the main but change day three staple to Plain boiled russet potato.",
+      "seed": "pending",
+      "checks": {
+        "intent": "replace",
+        "replace_day": 3
+      },
+      "component": {
+        "role": "staple",
+        "values": [
+          "ST03",
+          "Plain boiled russet potato"
+        ]
+      }
+    },
+    {
+      "id": "A16",
+      "text": "Please choose simpler lunches with fewer ingredients.",
+      "seed": "pending",
+      "qchecks": {
+        "prefer_simple": true
+      }
+    },
+    {
+      "id": "A17",
+      "text": "Withdraw the requirement to use cod at least once; keep the other conditions.",
+      "seed": "cod",
+      "qchecks": {
+        "required_remove": [
+          "cod"
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "A18",
+      "text": "All preparation and cooking must finish in 19 minutes.",
+      "seed": "pending",
+      "unsupported": true,
+      "checks": {
+        "max_minutes": 19
+      }
+    }
+  ],
+  "prep": [
+    {
+      "id": "B01",
+      "text": "Lunch will stay chilled during my commute and in the office fridge. I also have a microwave and a food thermometer.",
+      "updates": {
+        "cold_chain": true,
+        "microwave": true,
+        "thermometer": true
+      }
+    },
+    {
+      "id": "B02",
+      "text": "I cannot keep lunch cold during the commute, although there is a fridge at work.",
+      "updates": {
+        "cold_chain": false,
+        "freezer": null
+      }
+    },
+    {
+      "id": "B03",
+      "text": "Give me five unique main dishes this week.",
+      "updates": {
+        "repetition": "variety"
+      }
+    },
+    {
+      "id": "B04",
+      "text": "I prefer not to repeat any main dish.",
+      "updates": {
+        "repetition": "variety"
+      }
+    },
+    {
+      "id": "B05",
+      "text": "First lunch is Monday 2026-12-14 at 12:15 in America/Los_Angeles. Prepare on 2026-12-13 from 13:00 to 17:00.",
+      "updates": {
+        "first_lunch_date": "2026-12-14",
+        "lunch_time": "12:15",
+        "timezone": "America/Los_Angeles",
+        "prep_start": "2026-12-13T13:00",
+        "prep_end": "2026-12-13T17:00"
+      }
+    },
+    {
+      "id": "B06",
+      "text": "Swap Friday's main to pork, keeping all the other weekdays.",
+      "checks": {
+        "action": "replace",
+        "swap_day": 5
+      },
+      "qchecks": {
+        "replacement_groups": [
+          "pork"
+        ]
+      }
+    }
+  ],
+  "grounding_searches": [
+    "rosemary pork chops",
+    "beef carrot casserole",
+    "tuna bean salad",
+    "shrimp spinach pasta",
+    "lentil zucchini soup",
+    "egg mushroom omelet",
+    "chicken lemon potatoes",
+    "salmon broccoli"
+  ],
+  "retrieval_label_scope": "Repeated v1 retrieval regression after the explicit input-vocabulary policy; not a new held-out retrieval claim. Automatic source concepts only.",
+  "retrieval": [
+    {
+      "id": "V01",
+      "query": "pork with rosemary and garlic",
+      "ingredients": [
+        "pork",
+        "rosemary",
+        "garlic"
+      ],
+      "concepts": [
+        [
+          "pork"
+        ],
+        [
+          "rosemary"
+        ],
+        [
+          "garlic"
+        ]
+      ]
+    },
+    {
+      "id": "V02",
+      "query": "beef and barley soup",
+      "ingredients": [
+        "beef",
+        "barley"
+      ],
+      "concepts": [
+        [
+          "beef"
+        ],
+        [
+          "barley"
+        ]
+      ]
+    },
+    {
+      "id": "V03",
+      "query": "cod baked with tomato",
+      "ingredients": [
+        "cod",
+        "tomato"
+      ],
+      "concepts": [
+        [
+          "cod"
+        ],
+        [
+          "tomato"
+        ]
+      ]
+    },
+    {
+      "id": "V04",
+      "query": "shrimp garlic pasta",
+      "ingredients": [
+        "shrimp",
+        "garlic",
+        "pasta"
+      ],
+      "concepts": [
+        [
+          "shrimp",
+          "prawn"
+        ],
+        [
+          "garlic"
+        ],
+        [
+          "pasta",
+          "spaghetti",
+          "linguine"
+        ]
+      ]
+    },
+    {
+      "id": "V05",
+      "query": "lentil carrot stew",
+      "ingredients": [
+        "lentil",
+        "carrot"
+      ],
+      "concepts": [
+        [
+          "lentil"
+        ],
+        [
+          "carrot"
+        ]
+      ]
+    },
+    {
+      "id": "V06",
+      "query": "spinach and egg bake",
+      "ingredients": [
+        "spinach",
+        "egg"
+      ],
+      "concepts": [
+        [
+          "spinach"
+        ],
+        [
+          "egg"
+        ]
+      ]
+    },
+    {
+      "id": "V07",
+      "query": "chicken mushroom rice",
+      "ingredients": [
+        "chicken",
+        "mushroom",
+        "rice"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "mushroom"
+        ],
+        [
+          "rice"
+        ]
+      ]
+    },
+    {
+      "id": "V08",
+      "query": "salmon with lemon and dill",
+      "ingredients": [
+        "salmon",
+        "lemon",
+        "dill"
+      ],
+      "concepts": [
+        [
+          "salmon"
+        ],
+        [
+          "lemon"
+        ],
+        [
+          "dill"
+        ]
+      ]
+    },
+    {
+      "id": "V09",
+      "query": "lamb with peas and potatoes",
+      "ingredients": [
+        "lamb",
+        "peas",
+        "potato"
+      ],
+      "concepts": [
+        [
+          "lamb"
+        ],
+        [
+          "pea"
+        ],
+        [
+          "potato"
+        ]
+      ]
+    },
+    {
+      "id": "V10",
+      "query": "chickpea cucumber salad",
+      "ingredients": [
+        "chickpea",
+        "cucumber"
+      ],
+      "concepts": [
+        [
+          "chickpea",
+          "garbanzo"
+        ],
+        [
+          "cucumber"
+        ]
+      ]
+    },
+    {
+      "id": "V11",
+      "query": "tuna sweet corn pasta",
+      "ingredients": [
+        "tuna",
+        "corn",
+        "pasta"
+      ],
+      "concepts": [
+        [
+          "tuna"
+        ],
+        [
+          "corn"
+        ],
+        [
+          "pasta",
+          "macaroni"
+        ]
+      ]
+    },
+    {
+      "id": "V12",
+      "query": "pork cabbage skillet",
+      "ingredients": [
+        "pork",
+        "cabbage"
+      ],
+      "concepts": [
+        [
+          "pork"
+        ],
+        [
+          "cabbage"
+        ]
+      ]
+    },
+    {
+      "id": "V13",
+      "query": "beef bell pepper rice",
+      "ingredients": [
+        "beef",
+        "pepper",
+        "rice"
+      ],
+      "concepts": [
+        [
+          "beef"
+        ],
+        [
+          "pepper"
+        ],
+        [
+          "rice"
+        ]
+      ]
+    },
+    {
+      "id": "V14",
+      "query": "chicken broccoli cheese",
+      "ingredients": [
+        "chicken",
+        "broccoli",
+        "cheese"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "broccoli"
+        ],
+        [
+          "cheese",
+          "cheddar"
+        ]
+      ]
+    },
+    {
+      "id": "V15",
+      "query": "tofu mushrooms noodles",
+      "ingredients": [
+        "tofu",
+        "mushroom",
+        "noodle"
+      ],
+      "concepts": [
+        [
+          "tofu"
+        ],
+        [
+          "mushroom"
+        ],
+        [
+          "noodle"
+        ]
+      ]
+    },
+    {
+      "id": "V16",
+      "query": "eggplant tomato beans",
+      "ingredients": [
+        "eggplant",
+        "tomato",
+        "beans"
+      ],
+      "concepts": [
+        [
+          "eggplant",
+          "aubergine"
+        ],
+        [
+          "tomato"
+        ],
+        [
+          "bean"
+        ]
+      ]
+    },
+    {
+      "id": "V17",
+      "query": "chicken parsley potato",
+      "ingredients": [
+        "chicken",
+        "parsley",
+        "potato"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ],
+        [
+          "parsley"
+        ],
+        [
+          "potato"
+        ]
+      ]
+    },
+    {
+      "id": "V18",
+      "query": "salmon spinach cream",
+      "ingredients": [
+        "salmon",
+        "spinach",
+        "cream"
+      ],
+      "concepts": [
+        [
+          "salmon"
+        ],
+        [
+          "spinach"
+        ],
+        [
+          "cream"
+        ]
+      ]
+    },
+    {
+      "id": "V19",
+      "query": "zzxyrecipezznomatch20261205",
+      "ingredients": [],
+      "concepts": [],
+      "expect_empty": true
+    },
+    {
+      "id": "V20",
+      "query": "chicken under 9 minutes",
+      "ingredients": [
+        "chicken"
+      ],
+      "concepts": [
+        [
+          "chicken"
+        ]
+      ],
+      "max_minutes": 9,
+      "expect_error": true
+    }
+  ]
+}

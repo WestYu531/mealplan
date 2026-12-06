@@ -54,13 +54,12 @@ def _advanced_goal_controls(state,action,save_guidance):
 def render_health_goal(state,action,save_guidance):
     from .nutrition_profile import GOALS,profile_edit,policy
     goal=state.get('health_goal') or {}
-    st.subheader('Your goal')
     options=list(GOALS)
     purpose=goal.get('purpose')
-    selected=st.radio('What would you like help with?',options,index=options.index(purpose) if purpose in options else None,
-        format_func=GOALS.get,horizontal=True,key='health_selected_goal')
+    emoji={'fat_loss':'🔥','maintenance':'⚖️','muscle_gain':'💪','eat_well':'🥗'}
+    selected=st.pills('🎯 Your goal (optional)',options,default=purpose if purpose in options else None,
+        format_func=lambda k:emoji.get(k,'')+' '+GOALS[k],key='health_selected_goal')
     if selected is None:
-        st.caption('Choose a goal, or start with your ingredients below.')
         return
     applied=purpose==selected and applied_to_menu(state)
     if applied:

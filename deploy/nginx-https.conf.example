@@ -1,0 +1,27 @@
+# Replace mealplan.example.org and certificate paths. Template only; NEVER expose Ollama.
+# This map belongs in the nginx http context (sites-enabled is included there on Ubuntu).
+map $http_upgrade $mealplan_connection_upgrade {
+    default upgrade;
+    '' close;
+}
+server {
+    listen 443 ssl;
+    server_name mealplan.example.org;
+    ssl_certificate /etc/letsencrypt/live/mealplan.example.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/mealplan.example.org/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    auth_basic "MealPlan project demo";
+    auth_basic_user_file /etc/nginx/mealplan.htpasswd;
+    location / {
+        proxy_pass http://127.0.0.1:8501;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $mealplan_connection_upgrade;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+        proxy_buffering off;
+    }
+}

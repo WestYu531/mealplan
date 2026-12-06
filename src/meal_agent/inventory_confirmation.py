@@ -11,7 +11,7 @@ UNKNOWN='Other / not sure'
 REMOVE='Remove from inventory'
 
 
-def confirmation_rows(pending,catalog):
+def confirmation_rows(pending,catalog,*,only_missing=False):
     lexicon=get_lexicon(catalog)
     rows=[]
     for item in pending.get('items',[]):
@@ -36,21 +36,31 @@ def confirmation_rows(pending,catalog):
             'basis_confirmed':bool(identity and item.get('basis_confirmed') and item.get('state')==catalog['foods'][identity]['state']),
             'needs_total':bool(item.get('needs_total')),
             'needs_input_weight':(item.get('state')=='cooked' and not (identity and catalog['foods'][identity].get('source_form')=='cooked')) or item.get('unit') not in [None,'g','kg']})
+    if only_missing:
+        def missing(row):
+            if (not row['identity'] or not row['basis_confirmed'] or row['quantity'] is None or
+                    row['unit'] not in ['g','kg'] or row['needs_total'] or row['needs_input_weight']):return True
+            try:grams(str(row['quantity']),row['unit'])
+            except (ValueError,TypeError):return True
+            return False
+        rows=[r for r in rows if missing(r)]
     return rows
 
 
-def confirmation_intent(pending,catalog,selections,days,use_each):
+def confirmation_intent(pending,catalog,selections,days,use_each,*,only_missing=False):
     """Validate the complete form before applying any change to the saved draft."""
     if type(days) is not int or not 1<=days<=3:raise ValueError('Choose 1–3 lunches.')
-    rows=confirmation_rows(pending,catalog)
+    rows=confirmation_rows(pending,catalog,only_missing=only_missing)
     if len(selections)!=len(rows):raise ValueError('The ingredient list changed. Please refresh the form.')
-    q=empty_quantity();q.update(inventory_mode='set',addition_use=use_each)
-    chosen=set()
+    q=empty_quantity();q.update(inventory_mode='patch' if only_missing else 'set',addition_use=use_each)
+    edited={r['original'] for r in rows}
+    chosen={r['identity'] for r in confirmation_rows(pending,catalog) if r['original'] not in edited and r['identity']}
     for row,selection in zip(rows,selections):
         identifier=selection['food']
         if identifier==REMOVE:
             # Explicit removal also clears any requirement referring to that row.
             q['required_remove'].append(row['original'])
+            if only_missing:q['items'].append(dict(ingredient=row['original'],operation='remove',quantity=None,unit=None,state=None,basis_confirmed=False,replaces=None))
             continue
         if identifier not in catalog['foods']:
             raise ValueError('Choose a specific food for '+row['original']+', or remove it from inventory. If unsure, keep the form open and tell me more in chat.')
@@ -73,13 +83,22 @@ def confirmation_intent(pending,catalog,selections,days,use_each):
 
 def render_inventory_confirmation(pending,catalog,action,session_name):
     import streamlit as st
-    rows=confirmation_rows(pending,catalog)
-    if not rows:return
+    rows=confirmation_rows(pending,catalog,only_missing=True)
+    if not rows:
+        if pending.get('inventory_confirmed'):
+            if type(pending.get('days')) is int and st.button('Generate plan',key='stock_ready_plan'):
+                action('Generate the plan with my confirmed ingredients.',empty_intent('plan'));st.rerun()
+            return
+        if st.button('These ingredients are my stock',key='stock_confirm_ownership'):
+            parsed={**empty_intent('plan'),'planning_mode':'quantified','ingredient_context':'inventory'}
+            action('These ingredients are my stock.',parsed);st.rerun()
+        return
     # A changed chat draft gets new widgets; ordinary rerenders retain form edits.
     signature=hashlib.sha256(json.dumps(['related-foods-v2',session_name,pending],sort_keys=True,default=str).encode()).hexdigest()[:12]
     prefix='stock_'+signature
-    st.subheader('Confirm your ingredients')
-    st.caption('Choose the food you actually have and fill in any missing amounts. Your other preferences are kept.')
+    st.subheader('Fill in the missing ingredient details')
+    kept=len(confirmation_rows(pending,catalog))-len(rows)
+    st.caption(('Your '+str(kept)+' confirmed ingredients are kept. ' if kept else '')+'Only missing details are shown below.')
     st.caption('Use grams in the exact selected reference form. Cooked, canned and frozen profiles remain separate from raw inputs; no yield conversion is inferred.' if catalog.get('runtime_repository') else 'Weigh raw edible meat/vegetables without bones, dry grains, and packaged foods as sold.')
     labels={k:f['label'] for k,f in catalog['foods'].items()}
     def label(key):return labels.get(key,key)
@@ -106,14 +125,16 @@ def render_inventory_confirmation(pending,catalog,action,session_name):
             if row['needs_total']:st.caption('Enter the current total for this ingredient; previous amounts were not combined.')
             selections.append({'food':selected,'quantity':amount,'unit':unit})
         days=pending.get('days')
-        days=st.selectbox('Number of lunches',[None,1,2,3],index=days if type(days) is int and 1<=days<=3 else 0,
-            format_func=lambda value:'Choose lunch days' if value is None else str(value),key=prefix+'_days')
+        if type(days) is not int or not 1<=days<=3:
+            days=st.selectbox('Number of lunches',[None,1,2,3],index=0,
+                format_func=lambda value:'Choose lunch days' if value is None else str(value),key=prefix+'_days')
+        else:st.caption(f'{days} lunches · your existing goal and preferences are kept.')
         use_each=st.checkbox('Use each listed ingredient at least once',value=False,key=prefix+'_use_each',
             help='Existing ingredient requirements are retained even when this is unchecked.')
         st.caption('No automatic bone removal or cooked-weight conversion. If your food is not listed, choose Other / not sure and tell me more in chat.')
         submitted=st.form_submit_button('Confirm and plan',type='primary')
     if submitted:
-        try:parsed=confirmation_intent(pending,catalog,selections,days,use_each)
+        try:parsed=confirmation_intent(pending,catalog,selections,days,use_each,only_missing=True)
         except ValueError as exc:st.warning(str(exc));return
         action('Confirm the selected foods, input weights and lunch days; keep my other conditions.',parsed)
         st.rerun()

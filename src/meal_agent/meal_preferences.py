@@ -30,13 +30,16 @@ def simple_utterance(text):
     value = text.strip().casefold().strip('.!?。！？')
     value = re.sub(r'^(?:please |can you |could you )', '', value)
     value = re.sub(r'^help (?:me )?', '', value)
+    if re.fullmatch(r"(?:make (?:it|them) )?(?:less complicated|less of a hassle)|(?:nothing|not too) (?:complicated|fancy)|(?:i (?:want|need) )?something (?:simple|easy)|(?:these|this|that)(?: meals?)? (?:is|are) too (?:complicated|much work)|(?:don't|do not) make (?:it|them) (?:so )?complicated", value):
+        return True
     if re.fullmatch(r'(?:(?:choose|recommend|plan|make|suggest|give me|i want|i would like) )?'
                     r'(?:(?:me|some|a|my|the|these) )*(?:easy|easier|simple|simpler)(?: to (?:cook|make))?'
                     r'(?: (?:meals?|recipes?|lunches|dishes|food|choices))?(?: please)?', value):
         return True
     if re.fullmatch(r'(?:make|keep) (?:it|them|the meals|my meals) (?:simple|simpler|easy|easier)', value):
         return True
-    if value in {'简单一点', '简单点', '做简单一点的饭', '推荐简单的菜', '想要简单一点的饭'}:
+    if value in {'简单一点', '简单点', '做简单一点的饭', '推荐简单的菜', '想要简单一点的饭',
+                 '别这么麻烦', '不要这么麻烦', '太麻烦了，简单一点', '太麻烦了,简单一点', '省事一点', '别太复杂', '随便点', '做点省事的'}:
         return True
     if value in {'clear simplicity preference', 'stop preferring simple recipes', '不用优先简单的菜'}:
         return False

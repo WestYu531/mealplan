@@ -1,0 +1,9 @@
+{
+  "scope": "Frozen after protocol design and before fresh-case inference. Assistant-authored, not external human gold.",
+  "intent": [
+    {"id":"V01","text":"I just bought another 75 grams of broccoli. It is optional; do not require it in the menu.","seed":"pending","qchecks":{"inventory_mode":"patch","addition_use":false,"required_add":[]},"item":{"contains":"broccoli","operation":"add","quantity":"75","unit":"g"},"neutral_allowed":["inventory_mode","items","addition_use"]},
+    {"id":"V02","text":"Could you switch lunch number three to a beef dish? Leave the other lunches alone.","seed":"pending","checks":{"intent":"replace","replace_day":3,"days":null},"qchecks":{"replacement_groups":["beef"],"protein_groups":null},"neutral_allowed":["replacement_groups"]},
+    {"id":"V03","text":"For each lunch, keep energy under 530 kcal and protein above 32 g. Make two lunches.","seed":"fresh","checks":{"intent":"plan","days":2},"qchecks":{"target_scope":"per_meal"},"targets":[{"nutrient":"energy_kcal","bound":"max","value":"530","unit":"kcal"},{"nutrient":"protein_g","bound":"min","value":"32","unit":"g"}],"neutral_allowed":["target_scope","target_updates"]},
+    {"id":"V04","text":"I'd like pork and carrots for two lunches. I haven't bought them yet.","seed":"fresh","checks":{"days":2,"ingredient_context":"preference"},"no_owned_items":true,"neutral_allowed":[]}
+  ]
+}

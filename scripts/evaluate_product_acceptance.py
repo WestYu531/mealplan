@@ -2,7 +2,7 @@
 
 Default: offline registered regressions plus a real-catalog/index UI journey with
 explicit parser fixtures. --live-model replaces those fixtures with at most three
-real Gemini requests. All generated conversations live in a temporary project.
+real self-hosted local requests. All generated conversations live in a temporary project.
 """
 import argparse
 import copy
@@ -23,7 +23,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'src'), str(ROOT / 'tests'), str(ROOT / 'scripts')]
 from evaluate_m3_acceptance import RecordedResult
-from meal_agent.intent import GeminiIntentParser, empty_intent, empty_quantity
+from meal_agent.intent import empty_intent, empty_quantity
+from meal_agent.local_parsers import LocalIntentParser
 from meal_agent.quantified import load_active_catalog, validate_plan
 
 
@@ -60,13 +61,13 @@ def journey(root, live_model=False, runtime_data=False):
         for pattern in ['data/verified/*.json', 'data/processed/sessions/*.json', 'data/processed/quantified-plans/*/plan.json']
         for p in root.glob(pattern)}
     started = time.monotonic()
-    rows = []; calls = []; original_parse = GeminiIntentParser.parse
+    rows = []; calls = []; original_parse = LocalIntentParser.parse
     result = {'kind': 'live_model_development_journey' if live_model else 'fixture_parser_development_journey',
         'passed': False, 'steps': rows, 'catalog_sha256': catalog['catalog_sha256']}
     if live_model:
         from dotenv import load_dotenv
         load_dotenv(root / '.env', override=False)
-        result['model'] = os.getenv('LLM_MODEL', 'gemini-3.8-flash')
+        result['model'] = os.getenv('LLM_MODEL', 'mealplan-qwen3-8b-m1')
     def record(name, detail=None): rows.append({'step': name, 'passed': True, 'detail': detail})
     with tempfile.TemporaryDirectory(prefix='mealplan-product-acceptance-') as folder:
         isolated = Path(folder); shutil.copytree(root / 'config', isolated / 'config')
@@ -79,9 +80,15 @@ def journey(root, live_model=False, runtime_data=False):
         (isolated / 'indexes/corpus-v1').symlink_to(root / 'indexes/corpus-v1', target_is_directory=True)
         def parse(parser, text, state):
             if len(calls) >= 3: raise AssertionError('Three-request model budget exceeded.')
-            calls.append({'query': text, 'actual_cloud_call': live_model})
+            calls.append({'query': text, 'actual_cloud_call': False, 'actual_local_model_call': False})
             if live_model:
-                parsed, usage = original_parse(parser, text, state)
+                saved=parser.client.chat
+                def tracked(*args,**kwargs):
+                    calls[-1]['actual_local_model_call']=True
+                    return saved(*args,**kwargs)
+                parser.client.chat=tracked
+                try:parsed, usage = original_parse(parser, text, state)
+                finally:parser.client.chat=saved
             else:
                 q = empty_quantity()
                 if len(calls) == 1:
@@ -99,7 +106,7 @@ def journey(root, live_model=False, runtime_data=False):
             calls[-1].update(parsed=parsed, usage=usage)
             return parsed, usage
         try:
-            with patch.dict(os.environ, {'MEALPLAN_PROJECT_ROOT': str(isolated), 'MEALPLAN_WORKFLOW': 'langgraph', 'GOOGLE_CLOUD_PROJECT': os.getenv('GOOGLE_CLOUD_PROJECT') or 'offline-acceptance'}), patch('meal_agent.intent.GeminiIntentParser.parse', new=parse):
+            with patch.dict(os.environ, {'MEALPLAN_PROJECT_ROOT': str(isolated), 'MEALPLAN_WORKFLOW': 'langgraph', 'GOOGLE_CLOUD_PROJECT': os.getenv('GOOGLE_CLOUD_PROJECT') or 'offline-acceptance'}), patch('meal_agent.local_parsers.LocalIntentParser.parse', new=parse):
                 app = AppTest.from_file(str(root / 'app.py'), default_timeout=60); app.run()
                 def healthy(): assert not app.exception, 'UI raised an exception.'
                 def send(text):
@@ -169,7 +176,8 @@ def journey(root, live_model=False, runtime_data=False):
         finally:
             result['journey_elapsed_seconds'] = round(time.monotonic() - started, 3)
             result['parser_calls'] = calls
-            result['actual_cloud_calls_attempted'] = len(calls) if live_model else 0
+            result['actual_cloud_calls_attempted'] = 0
+            result['actual_local_model_calls_attempted'] = sum(c['actual_local_model_call'] for c in calls)
             result['production_files_unchanged'] = all((root / name).is_file() and hashlib.sha256((root / name).read_bytes()).hexdigest() == sha for name, sha in before.items())
             result['passed'] = result['passed'] and result['production_files_unchanged']
     return result

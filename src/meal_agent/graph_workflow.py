@@ -99,8 +99,12 @@ def _route(state: TurnState, runtime):
 
 def _quantified(state: TurnState, runtime):
     catalog = load_active_catalog(runtime.context['root'], state['previous'].get('quantity_plan'))
-    outcome = handle_quantity_intent(state['previous'], state['intent'], catalog)
+    from .dialogue_policy import apply_western_turn
+    outcome = (apply_western_turn(state['previous'],state['intent'],catalog,handler=handle_quantity_intent) if catalog.get('language')=='en'
+               else handle_quantity_intent(state['previous'], state['intent'], catalog))
     if catalog.get('language') == 'en':
+        from .dialogue_policy import presentation
+        outcome=presentation(state['text'],state['previous'],state['intent'],outcome)
         outcome['state'].update(conversation_family='western_en_v2', language='en')
         outcome['state'].pop('legacy_requested', None)
     return {'catalog': catalog, 'outcome': outcome, 'trace': _trace(state, 'apply_quantified_edit')}
