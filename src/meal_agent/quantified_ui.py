@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from .quantified import (load_active_catalog, number, parse_inventory_lines, plan_quantified,
+from .quantified import (display_amounts, display_number, display_row, load_active_catalog, number, parse_inventory_lines, plan_quantified,
                          render_quantified, replace_quantified)
 from .quantified_storage import load_quantified, save_quantified
 
@@ -226,12 +226,12 @@ def render_quantified_result(root, catalog, plan, on_replace=None, key_prefix="q
     for meal in plan["meals"]:
         with st.container(border=True):
             st.markdown(f"### Day {meal['day']} · {RECIPE_TEXT.get(meal['title'], meal['title'])}")
-            st.caption(f"Base portion × {meal['portion_factor']} · Raw ingredients for one lunch")
+            st.caption(f"Base portion × {display_number(meal['portion_factor'])} · Raw ingredients for one lunch")
             metrics = st.columns(4)
             for column, key, label, suffix in zip(metrics, ["energy_kcal", "protein_g", "fat_g", "carbohydrate_g"],
                                                   ["Energy", "Protein", "Fat", "Carbs"], ["kcal", "g", "g", "g"]):
-                column.metric(label, f"{float(meal['nutrition'][key]):.1f} {suffix}")
-            st.write(", ".join(f"{food_name(key)} {value} g" for key, value in meal["ingredients_g"].items()))
+                column.metric(label, f"{display_number(meal['nutrition'][key])} {suffix}")
+            st.write(", ".join(f"{food_name(key)} {display_number(value)} g" for key, value in meal["ingredients_g"].items()))
             if st.button("Swap meal and recalculate", key=f"{key_prefix}_replace_{meal['day']}",disabled=replacement_paused,
                          help="Confirm outstanding details in chat before swapping." if replacement_paused else "Recalculate this meal using your saved requirements."):
                 try:
@@ -255,14 +255,14 @@ def render_quantified_result(root, catalog, plan, on_replace=None, key_prefix="q
                 for index, step in enumerate(meal["steps"], 1):
                     st.write(f"{index}. {RECIPE_TEXT.get(step, step)}")
                 st.dataframe([{"Ingredient": food_name(item["ingredient"]), "From inventory (g)": item["from_stock_g"],
-                               "To buy for this meal (g)": item["purchase_g"]} for item in meal["allocation"]], hide_index=True)
+                               "To buy for this meal (g)": item["purchase_g"]} for item in map(display_row, meal["allocation"])], hide_index=True)
     st.subheader("Groceries and remaining inventory")
     st.caption("Stock is allocated in day order. Purchases use edible weights before package rounding or trimming losses. Allocations reserve stock for this plan.")
     st.dataframe([{"Ingredient": food_name(item["ingredient"]), "Required (g)": item["required_g"], "Available (g)": item["available_g"], "Allocated (g)": item["from_stock_g"],
-                   "To buy (g)": item["purchase_g"], "Remaining (g)": item["remaining_g"]} for item in plan["ingredient_balance"]], hide_index=True, width="stretch")
+                   "To buy (g)": item["purchase_g"], "Remaining (g)": item["remaining_g"]} for item in map(display_row, plan["ingredient_balance"])], hide_index=True, width="stretch")
     with st.expander("Targets, totals and data sources"):
         st.write("Your per-lunch targets:", plan["request"]["targets"] or "No targets set. Estimates alone do not assess dietary balance.")
-        st.write("Totals for all lunches:", plan["total_nutrition"])
+        st.write("Totals for all lunches:", display_amounts(plan["total_nutrition"]))
         st.caption("Lunch totals exclude other meals and snacks. Energy uses USDA 2047, or 1008 for older records.")
         used = sorted({key for meal in plan["meals"] for key in meal["ingredients_g"]})
         for key in used:

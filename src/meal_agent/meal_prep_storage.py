@@ -8,6 +8,7 @@ import tempfile
 
 from .meal_prep import validate_prep_plan
 from .meal_prep_data import load_prep_library
+from .quantified import GRAM_FIELDS, display_number
 
 
 def prep_session_path(root,name):
@@ -38,10 +39,10 @@ def render_prep_plan(plan,catalog):
         lines.append('| '+' | '.join([str(meal['day']),handling['eat_at'],meal['title'],handling['storage'],handling['prep_session_id']])+' |')
     lines+=['','## Per-lunch components and estimates','']
     for meal in plan['meals']:
-        lines += [f"### Day {meal['day']} — {meal['title']}",', '.join(k+'='+v for k,v in meal['nutrition'].items())]
+        lines += [f"### Day {meal['day']} — {meal['title']}",', '.join(k+'='+display_number(v) for k,v in meal['nutrition'].items())]
         for component in meal['components']:
             from .provenance import component_sources
-            lines+=['- '+component['role']+': '+component['title']+' — '+', '.join(catalog['foods'][k]['aliases'][0]+' '+v+' g' for k,v in component['ingredients_g'].items())]
+            lines+=['- '+component['role']+': '+component['title']+' — '+', '.join(catalog['foods'][k]['aliases'][0]+' '+display_number(v)+' g' for k,v in component['ingredients_g'].items())]
             lines+=['  '+line for line in component_sources(component)]
     for session in plan['prep_sessions']:
         lines+=['',f"## {session['id']} — {session['window_start']} to {session['window_end']}",
@@ -51,8 +52,8 @@ def render_prep_plan(plan,catalog):
         for batch in [b for b in plan['batches'] if b['session_id']==session['id']]:
             lines+=['',f"### {batch['id']} — {batch['title']}",batch['execution'],
                 'Individual cooking runs: '+str(batch['portion_runs'])+'; serves lunch days '+', '.join(map(str,batch['days'])),
-                'Combined input amounts: '+', '.join(catalog['foods'][k]['aliases'][0]+' '+v+' g' for k,v in batch['total_ingredients_g'].items()),
-                'Input amounts for EACH individual run: '+', '.join(catalog['foods'][k]['aliases'][0]+' '+v+' g' for k,v in batch['per_run_ingredients_g'].items())]
+                'Combined input amounts: '+', '.join(catalog['foods'][k]['aliases'][0]+' '+display_number(v)+' g' for k,v in batch['total_ingredients_g'].items()),
+                'Input amounts for EACH individual run: '+', '.join(catalog['foods'][k]['aliases'][0]+' '+display_number(v)+' g' for k,v in batch['per_run_ingredients_g'].items())]
             if batch.get('rice_handling'):lines+=[batch['rice_handling']]
             lines += [f'{i}. {step}' for i,step in enumerate(batch['per_run_steps'],1)]
     lines+=['','## Portion labels and daily handling','']
@@ -63,10 +64,10 @@ def render_prep_plan(plan,catalog):
         if row.get('rice_handling'):lines+=['  '+row['rice_handling']]
     lines+=['','## Combined inventory and purchases (edible input g)','',
         '| Food | Required | Available | Reserved | Purchase | Remaining |','|---|---:|---:|---:|---:|---:|']
-    lines+=['| '+' | '.join([r['label'],*[r[k] for k in ['required_g','available_g','from_stock_g','purchase_g','remaining_g']]])+' |' for r in plan['ingredient_balance']]
+    lines+=['| '+' | '.join([r['label'],*[display_number(r[k]) for k in GRAM_FIELDS]])+' |' for r in plan['ingredient_balance']]
     for session in plan['prep_sessions']:
         lines+=['','### Purchases for '+session['id']]
-        lines+=['- '+catalog['foods'][r['ingredient']]['aliases'][0]+': '+r['purchase_g']+' g' for r in session['ingredient_requirements'] if r['purchase_g']!='0']
+        lines+=['- '+catalog['foods'][r['ingredient']]['aliases'][0]+': '+display_number(r['purchase_g'])+' g' for r in session['ingredient_requirements'] if r['purchase_g']!='0']
     lines+=['','## Conditions and limitations','']+['- '+s for s in plan['warnings']]
     lines+=['','## Safety and quality sources','']+[f"- [{s['title']}]({s['url']}) — checked {s['checked_on']}. {s['notes']}" for s in plan['guidance']['sources']]
     lines+=['','The 72-hour chilled planning bound is a conservative project policy, not an official replacement for the general three-to-four-day guidance.','',
