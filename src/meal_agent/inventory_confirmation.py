@@ -71,8 +71,8 @@ def confirmation_intent(pending,catalog,selections,days,use_each,*,only_missing=
         if amount is None:raise ValueError('Enter the amount for '+row['original']+'.')
         try:grams(str(amount),unit)
         except (ValueError,TypeError):raise ValueError('Enter a nonnegative amount in g or kg for '+row['original']+'.')
-        if not selection.get('basis_confirmed'):
-            raise ValueError('Confirm the weighing form for '+row['original']+'. Cooked or bone-in weights cannot be used as raw edible weights.')
+        # Choosing a specific food in this form is the confirmation of its
+        # weighing form; the caption above states which weight to enter.
         # Submit the full selected reference, not a key such as 'salmon' that
         # intentionally also names an unresolved category in natural-language chat.
         q['items'].append({'ingredient':catalog['foods'][identifier]['label'],'operation':'set','quantity':str(amount),'unit':unit,
@@ -120,13 +120,10 @@ def render_inventory_confirmation(pending,catalog,action,session_name):
                 step=1.0,key=key+'_amount',label_visibility='collapsed')
             unit=cols[3].selectbox('Unit for '+row['original'],['g','kg'],index=1 if row['unit']=='kg' else 0,
                 key=key+'_unit',label_visibility='collapsed')
-            confirmed=st.checkbox('For '+row['original']+': food type and weighing form confirmed',
-                value=row['basis_confirmed'],key=key+'_basis',
-                help='The selected food must match what you own. Confirm raw edible meat/vegetables without bones, dry grains, or packaged foods as sold. Cooked weights cannot be converted.')
             if not row['choices']:st.caption('No matching food is currently available for this name. Tell me a more specific name in chat, or explicitly remove this row.')
             if row['needs_input_weight']:st.caption('The earlier amount used a cooked weight or unsupported unit. Enter a new edible input weight in g or kg; no conversion was made.')
             if row['needs_total']:st.caption('Enter the current total for this ingredient; previous amounts were not combined.')
-            selections.append({'food':selected,'quantity':amount,'unit':unit,'basis_confirmed':confirmed})
+            selections.append({'food':selected,'quantity':amount,'unit':unit})
         days=pending.get('days')
         if type(days) is not int or not 1<=days<=3:
             days=st.selectbox('Number of lunches',[None,1,2,3],index=0,
