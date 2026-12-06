@@ -3,6 +3,7 @@ import copy
 import json
 import streamlit as st
 from .grounded_answers import answer_question, digest, source_passage_url
+from .source_links import browsable_url
 
 
 def render_grounded_answer(root, *, request=None, plan=None, key_prefix):
@@ -39,7 +40,7 @@ def render_grounded_answer(root, *, request=None, plan=None, key_prefix):
             st.text(p['text'])
             if p['source_url']:
                 st.link_button(f'Open inspiration article [{i}]' if p['kind']=='project_formulation' else f'Open article [{i}]',
-                    p['source_url'], key=f'{key_prefix}_article_{i}')
+                    browsable_url(p['source_url']), key=f'{key_prefix}_article_{i}')
                 if p['kind']=='source_recipe':
                     st.link_button(f'Locate passage on source [{i}]', source_passage_url(p), key=f'{key_prefix}_source_passage_{i}')
                 else:

@@ -13,6 +13,7 @@ from urllib.parse import quote, urlsplit, urlunsplit
 from .discovery_service import execute_search
 from .local_llm import LocalOllama, LocalModelError
 from .model_provider import runtime_config
+from .source_links import browsable_url
 
 VERSION = 'local-extractive-rag-1'
 MAX_EVIDENCE_CHARS = 9000
@@ -202,6 +203,6 @@ def answer_question(root, question, *, request=None, plan=None, client=None):
 
 def source_passage_url(passage):
     """Best-effort browser text fragment; the frozen local anchor is authoritative."""
-    url = safe_url(passage['source_url'])
+    url = browsable_url(safe_url(passage['source_url']))
     p = urlsplit(url)
     return urlunsplit((p.scheme, p.netloc, p.path, p.query, ':~:text=' + quote(passage['text'][:180], safe='')))

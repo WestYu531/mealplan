@@ -10,6 +10,7 @@ import streamlit as st
 from .discovery_service import capabilities, execute_search, DiscoveryUnavailable
 from .workspace_routing import query_draft, pantry_handoff
 from .discovery_conversation import apply_search_turn
+from .source_links import browsable_url
 
 
 LABELS = {'bm25': 'Keyword matching', 'ingredients': 'Pantry ingredient matching',
@@ -190,7 +191,7 @@ def render_recipe_finder(root, *, embedded=False):
                 st.write('Ingredients:', ', '.join(row['ingredient_names']))
                 if response['inventory_ingredients']:
                     st.write('Matched pantry names:', ', '.join(row['matched_inventory_ingredients']) or 'no exact name match')
-                st.link_button('Open original recipe — link not verified', row['source_url'])
+                st.link_button('Open original recipe — link not verified', browsable_url(row['source_url']))
                 with st.expander('Source cooking steps and data notes'):
                     for index, step in enumerate(row['instructions'], 1): st.write(f'{index}. {step}')
                     st.caption('Source reported time: ' + (str(row['total_minutes']) + ' minutes' if row['total_minutes'] is not None else 'unknown') + '; actual preparation time is not verified.')
