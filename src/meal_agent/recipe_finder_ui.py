@@ -194,5 +194,7 @@ def render_recipe_finder(root, *, embedded=False):
                     for index, step in enumerate(row['instructions'], 1): st.write(f'{index}. {step}')
                     st.caption('Source reported time: ' + (str(row['total_minutes']) + ' minutes' if row['total_minutes'] is not None else 'unknown') + '; actual preparation time is not verified.')
                     st.write('Data notes:', ', '.join(row['quality_flags']))
+        from .grounded_answer_ui import render_grounded_answer
+        render_grounded_answer(root, request=state['request'], key_prefix='finder_rag')
         st.download_button('Download recipe ideas and sources', json.dumps(response, ensure_ascii=False, indent=2),
             file_name='recipe-ideas.json', mime='application/json', key='finder_download', on_click='ignore')

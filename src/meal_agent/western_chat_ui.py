@@ -311,4 +311,6 @@ def render_western_chat(root):
                 action(f'Replace the {role} on day {day}; keep the main and other components.',{**empty_intent('replace'),'replace_day':day,'planning_mode':'quantified','quantity':q})
             render_quantified_result(root,catalog,state['quantity_plan'],on_replace=swap,on_component=swap_component,key_prefix='chatq',
                 replacement_paused=bool(pending and pending.get('action')!='replace'))
+            from .grounded_answer_ui import render_grounded_answer
+            render_grounded_answer(root, plan=state['quantity_plan'], key_prefix='planner_rag')
     return True

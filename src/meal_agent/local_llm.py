@@ -1,4 +1,4 @@
-"""Explicit local-only Ollama transport. Not selected by the production app in M1.
+"""Explicit local-only Ollama transport. Selected by the application since M2.
 
 No dotenv loading, cloud SDK, implicit model download, retry, or provider fallback.
 The model's JSON must still pass application-specific semantic validation.

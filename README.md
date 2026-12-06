@@ -1,5 +1,7 @@
 # MealPlan — 饮食规划与备餐 Agent
 
+Current native-model migration: M1/M2 are complete; [M3 evidence answers](docs/self-hosted-model-m3.md) adds local extractive RAG with validated passage citations in recipe exploration and saved lunch plans. Independent native-model evaluation and final deployment remain separate milestones.
+
 **2026-12-05 自部署模型 M2：**普通聊天、英文规划和五日备餐均已接入自己运行的 Qwen3-8B/Ollama，运行时不再选择 Gemini，也不会在故障时转用云端模型。已完成真实页面操作、数据算术核对与断连恢复验收；具体开发检查、缓存回放和独立评估的区别见 [M2 验收报告与启动方法](docs/self-hosted-model-m2.md)。十万条数据和现有计算工具保留，完整的本地模型 RAG 回答与片段引用仍属于 M3。
 
 **2026-12-05 自部署模型 M1：**已安装并验证项目内的 Qwen3-8B（Q4_K_M）与 Ollama 本地服务。原 Gemini 大输出协议直接迁移未通过；小协议探针在开发回归与六条新措辞检查中通过，仍需 M2 扩展全部控制并接入应用。老师要求运行时 LLM 由小组自行部署；M1 提交时网页仍使用原有 Google 配置；当前状态以以上 M2 记录为准。安装、实测限制与新的 M1–M5 迁移路线见 [自部署模型 M1](docs/self-hosted-model-m1.md)。下面旧版验收记录不能当作本地模型的评估结果。
