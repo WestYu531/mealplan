@@ -86,6 +86,10 @@ div[class*="st-key-western_chat_panel"], div[class*="_meal_card_"], div[class*="
 .mp-pill {font-size: 0.8125rem; padding: 1px 10px; border-radius: 999px;}
 .mp-stock {background: #DCE2DA; color: #44584A;}
 .mp-buy {background: #EBDCD8; color: #7D4E48;}
+.mp-more summary {list-style: none; display: inline-block; cursor: pointer; font-size: 0.8125rem; padding: 1px 10px; border-radius: 999px; border: 1px dashed #A9B5A8; color: #44584A; margin: 2px 0;}
+.mp-more summary::-webkit-details-marker {display: none;}
+.mp-more .mp-more-close, .mp-more[open] .mp-more-open {display: none;}
+.mp-more[open] .mp-more-close {display: inline;}
 .st-key-western_chat_panel [data-testid="stChatMessage"] p {font-size: 0.92rem;}
 .mp-neutral {background: #E6EAE3; color: #66706A;}
 @media (max-width: 760px) {.block-container {padding: 1rem;}}

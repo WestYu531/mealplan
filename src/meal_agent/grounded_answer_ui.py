@@ -9,7 +9,7 @@ def render_grounded_answer(root, *, request=None, plan=None, key_prefix):
     # Changing scope/data invalidates displayed answers; the actual plan is never edited.
     context = digest(dict(request=request, plan=plan))
     answer_key = key_prefix + '_answer'
-    with st.expander('Ask the local model · answers with source passages'):
+    with st.expander('🤖 Ask the local model · answers with source passages'):
         st.caption('Read-only questions about these recipes or this saved plan. Answers quote supporting evidence; this does not change your menu.')
         with st.form(key_prefix + '_form'):
             question = st.text_input('Question for the local model', key=key_prefix + '_question', max_chars=1000,
