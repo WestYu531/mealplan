@@ -395,10 +395,10 @@ def _plan_quantified(catalog, request):
     return with_inventory_feedback(make_plan(meals, request, catalog), catalog)
 
 
-def replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingredients=None):
+def replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingredients=None, prefer_simple=None):
     before=copy.deepcopy(catalog)
     try:
-        result=_replace_quantified(catalog,plan,day,protein_groups=protein_groups,required_ingredients=required_ingredients)
+        result=_replace_quantified(catalog,plan,day,protein_groups=protein_groups,required_ingredients=required_ingredients,prefer_simple=prefer_simple)
         if result.get('status')=='replaced': validate_plan(result['plan'],catalog)
         return result
     except Exception:
@@ -406,7 +406,7 @@ def replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingr
         raise
 
 
-def _replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingredients=None):
+def _replace_quantified(catalog, plan, day, *, protein_groups=None, required_ingredients=None, prefer_simple=None):
     validate_catalog(catalog)
     validate_plan(plan, catalog)
     if plan.get("schema_version") != "quantified-plan-1" or plan.get("catalog_sha256") != catalog["catalog_sha256"]:
@@ -422,6 +422,9 @@ def _replace_quantified(catalog, plan, day, *, protein_groups=None, required_ing
     required_ingredients = {food_id(k,catalog) for k in (required_ingredients or [])}
     original_catalog=copy.deepcopy(catalog)
     candidate_request=copy.deepcopy(request)
+    if prefer_simple is not None:
+        if type(prefer_simple) is not bool:raise ValueError('Invalid replacement style')
+        candidate_request['prefer_simple']=prefer_simple
     if protein_groups is not None:candidate_request["protein_groups"]=protein_groups
     candidate_request["required_ingredients"]=list(dict.fromkeys([*request.get("required_ingredients",[]),*(required_ingredients or [])]))
     banned = {meal["recipe_id"] for meal in plan["meals"]}
@@ -457,7 +460,7 @@ def _replace_quantified(catalog, plan, day, *, protein_groups=None, required_ing
                 for m in revised['meals']:
                     for k,v in m['ingredients_g'].items():need[k]=need.get(k,Decimal(0))+number(v)
                 stock_score=(*coverage(revised['meals']),*stock_priority(need))
-            score = (abs(number(choice["portion_factor"])-1), *stock_score, *menu_preference_score([choice],request), len(revised["shopping_list"]),
+            score = (abs(number(choice["portion_factor"])-1), *stock_score, *menu_preference_score([choice],candidate_request), len(revised["shopping_list"]),
                      sum((number(item["purchase_g"]) for item in revised["shopping_list"]), Decimal(0)), identifier)
             candidates.append((score, revised))
     if not candidates:

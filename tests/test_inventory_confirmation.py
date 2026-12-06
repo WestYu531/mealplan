@@ -143,12 +143,8 @@ class InventoryConfirmationUITests(unittest.TestCase):
             with patch.dict(os.environ,{'MEALPLAN_PROJECT_ROOT':str(root),'GOOGLE_CLOUD_PROJECT':'offline-test','MEALPLAN_WORKFLOW':'langgraph'}),patch('meal_agent.local_parsers.LocalIntentParser.parse',side_effect=AssertionError('No model expected')) as model:
                 app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30)
                 app.query_params['session']='beef-loop';app.run();self.assertFalse(app.exception)
-                beef=next(w for w in app.selectbox if w.label=='Specific food for beef_ground')
-                self.assertEqual(beef.value,'beef_ground')
-                self.assertEqual(len(beef.options),3)  # exact profile, unsure, remove
-                broccoli=next(w for w in app.selectbox if w.label=='Specific food for broccoli')
-                self.assertEqual(len(broccoli.options),3)
-                next(b for b in app.button if b.label=='Confirm and plan').click().run()
+                self.assertFalse(any(w.label in ['Specific food for beef_ground','Specific food for broccoli'] for w in app.selectbox))
+                next(b for b in app.button if b.label=='Generate plan').click().run()
                 self.assertFalse(app.exception)
                 result=app.session_state['meal_state'];self.assertIsNone(result['quantity_pending'])
                 plan=result['quantity_plan'];self.assertEqual(len(plan['meals']),3)
@@ -171,8 +167,8 @@ class InventoryConfirmationUITests(unittest.TestCase):
                 app.query_params['session']='stock-form';app.run();self.assertFalse(app.exception)
                 food=next(w for w in app.selectbox if w.label=='Specific food for chicken')
                 self.assertEqual(food.value,UNKNOWN)
-                self.assertEqual(next(w for w in app.number_input if w.label=='Amount for broccoli').value,600)
-                self.assertEqual(next(w for w in app.selectbox if w.label=='Number of lunches').value,3)
+                self.assertFalse(any(w.label=='Amount for broccoli' for w in app.number_input))
+                self.assertFalse(any(w.label=='Number of lunches' for w in app.selectbox))
                 # Missing fields show a useful message and leave persisted draft untouched.
                 next(b for b in app.button if b.label=='Confirm and plan').click().run()
                 self.assertIsNone(app.session_state['meal_state']['quantity_plan'])

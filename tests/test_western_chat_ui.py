@@ -37,13 +37,17 @@ class WesternChatUITests(unittest.TestCase):
         return app
     def send(self,app,text,parsed):
         count=self.model.call_count
+        from meal_agent.dialogue_policy import direct_edit
+        from meal_agent.quantified import load_active_catalog
+        current=app.session_state['meal_state']
+        expected_calls=int(direct_edit(text,current,load_active_catalog(self.root,current.get('quantity_plan'))) is None)
         self.model.side_effect=None;self.model.return_value=(parsed,{'total_tokens':10})
         if app.chat_input:app.chat_input[0].set_value(text).run()
         else:
             app.text_area(key="western_request").set_value(text)
             next(b for b in app.button if b.label=="Send").click().run()
         self.assertEqual([e.message for e in app.exception],[])
-        self.assertEqual(self.model.call_count,count+1)
+        self.assertEqual(self.model.call_count-count,expected_calls)
     def demo(self,app):
         app.button(key='western_chat_example').click().run()
         self.assertEqual([e.message for e in app.exception],[])
@@ -157,17 +161,18 @@ class WesternChatUITests(unittest.TestCase):
         self.model.assert_not_called()
         self.assertEqual(len(restored.get('download_button')),2)
 
-    def test_added_food_pauses_swap_then_confirmation_includes_it(self):
+    def test_confirmed_added_food_replans_without_an_inclusion_question(self):
         app=self.app();old=self.demo(app)
         self.send(app,'I found 200 g raw edible spinach.',intent({'inventory_mode':'patch','items':[item('spinach','200','g','raw',True)]},ingredient_context='inventory'))
-        self.assertEqual(app.session_state['meal_state']['quantity_plan'],old)
-        self.assertTrue(app.button(key='chatq_replace_2').disabled)
-        self.assertTrue(any('stock only' in x.value for x in app.warning))
+        state=app.session_state['meal_state']
+        self.assertIsNone(state['quantity_pending'])
+        self.assertIn('spinach',{i['ingredient'] for i in state['quantity_plan']['request']['inventory']})
+        self.assertNotIn('spinach',state['quantity_plan']['request']['required_ingredients'])
+        self.assertFalse(app.button(key='chatq_replace_2').disabled)
         self.send(app,'Include it.',intent({'addition_use':True}))
         plan=app.session_state['meal_state']['quantity_plan']
         self.assertIn('spinach',plan['request']['required_ingredients'])
         self.assertTrue(any('spinach' in m['ingredients_g'] for m in plan['meals']))
-        self.assertFalse(app.button(key='chatq_replace_2').disabled)
         restored=self.app({'session':app.query_params['session']})
         self.assertEqual(restored.session_state['meal_state']['quantity_plan'],plan)
         self.assertEqual(self.model.call_count,2)

@@ -13,8 +13,9 @@ def route_request(text):
     if vague_style(text): return 'preference_help'
     prefix = re.sub(r'^(?:please\s+|can you\s+|could you\s+)', '', lower)
     search = bool(re.match(r'(?:find|search(?: for)?|look for|recommend|show me)\b.*\brecipes?\b', prefix)
+        or re.fullmatch(r'(?:recommend|suggest|show me|give me)\s+(?:some |a few )?.+?\s+(?:dishes|meals|lunch ideas)', prefix.rstrip('.!?'))
         or re.match(r'(?:what can i (?:cook|make) with|any (?:lunch |recipe )?ideas(?: for| with)?)\b', prefix)
-        or re.match(r'(?:帮我|请)?(?:找|搜索|推荐).*(?:食谱|菜谱)', text))
+        or re.match(r'(?:帮我|请)?(?:找|搜索|推荐).*(?:食谱|菜谱|几道.*菜)', text))
     if search and not re.search(r'\b(?:plan|schedule|swap|replace)\b|规划|安排|换菜', lower):
         return 'recipes'
     editing = bool(re.search(r'\b(?:set|change|update|replace|swap|add|remove|increase|decrease)\b|修改|设置|换|增加|减少', lower))
@@ -74,6 +75,7 @@ def local_answer(route, state, text):
 
 
 def inventory_form_needed(pending, catalog):
+    if pending and pending.get('defer_measurement'): return False
     if not pending or not pending.get('items'): return False
     if type(pending.get('days')) is not int or not 1 <= pending['days'] <= 3: return True
     if not pending.get('inventory_confirmed') or pending.get('awaiting_inclusion') or pending.get('new_inventory_ids'): return True

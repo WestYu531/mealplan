@@ -18,6 +18,8 @@ def queue_swap(slots, intent, quantity):
         queued['groups'] = quantity['replacement_groups'][:]
     if quantity['replacement_ingredients']:
         queued['ingredients'] = quantity['replacement_ingredients'][:]
+    if quantity.get('prefer_simple') is not None and intent['intent']=='replace':
+        queued['prefer_simple']=quantity['prefer_simple']
     slots['action'] = 'plan'
     # These conditions now live in the queued action, not whole-menu filters.
     quantity['replacement_component'] = None
@@ -81,4 +83,5 @@ def apply_queued_swap(plan, slots, catalog, resolve):
         return replace_component(catalog,plan,queued['day'],component['role'],identity)
     required = [resolve(name, catalog, slots)[0] for name in queued['ingredients']]
     return replace_quantified(catalog, plan, queued['day'],
-                              protein_groups=queued['groups'], required_ingredients=required)
+                              protein_groups=queued['groups'], required_ingredients=required,
+                              prefer_simple=queued.get('prefer_simple'))

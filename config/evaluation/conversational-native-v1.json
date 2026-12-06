@@ -1,0 +1,90 @@
+{
+  "version": "conversational-native-v1",
+  "provenance": "New wording checks authored by coding assistant, frozen before outputs; not independent human accuracy. No retries; failed first outputs retained.",
+  "cases": [
+    {
+      "id": "N01",
+      "text": "Could we make these lunches a little less complicated, keeping my ingredients?",
+      "intent": "plan",
+      "q": {
+        "prefer_simple": true,
+        "inventory_mode": "keep"
+      }
+    },
+    {
+      "id": "N02",
+      "text": "Please change lunch number two, but leave the others alone.",
+      "intent": "replace",
+      "replace_day": 2
+    },
+    {
+      "id": "N03",
+      "text": "Let's stop requiring zucchini, but don't remove it from my pantry.",
+      "intent": "plan",
+      "q": {
+        "required_remove": [
+          "zucchini"
+        ],
+        "inventory_mode": "keep"
+      }
+    },
+    {
+      "id": "N04",
+      "text": "Please leave mushrooms out of these lunches, keeping everything else the same.",
+      "intent": "plan",
+      "q": {
+        "excluded_add": [
+          "mushrooms"
+        ],
+        "inventory_mode": "keep"
+      }
+    },
+    {
+      "id": "N05",
+      "text": "I found another 0.2 kg of broccoli; add that to what I already have.",
+      "intent": "plan",
+      "q": {
+        "inventory_mode": "patch"
+      },
+      "stock_edit": {
+        "operation": "add",
+        "quantity": "0.2",
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "N06",
+      "text": "第二天的主菜给我换个鱼肉的，其他两天别动。",
+      "intent": "replace",
+      "replace_day": 2,
+      "q": {
+        "replacement_groups": [
+          "fish"
+        ]
+      }
+    },
+    {
+      "id": "N07",
+      "text": "Make the lunches simpler, and keep onions out.",
+      "intent": "plan",
+      "q": {
+        "prefer_simple": true,
+        "excluded_add": [
+          "onions"
+        ],
+        "inventory_mode": "keep"
+      }
+    },
+    {
+      "id": "N08",
+      "text": "For the mains, I would rather stick to fish only throughout the plan.",
+      "intent": "plan",
+      "q": {
+        "protein_groups": [
+          "fish"
+        ],
+        "inventory_mode": "keep"
+      }
+    }
+  ]
+}

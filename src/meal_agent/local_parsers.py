@@ -77,7 +77,10 @@ def scoped_schema(text,context):
     This gates wire fields, not ingredient identities, numeric values or defaults.
     All supported controls remain representable; unknown wording fails closed.
     """
-    t=text.casefold();qkeys=set();top=set()
+    # Keep compact semantic controls representable even for unseen wording.
+    # Their values still require explicit user evidence; this is not consent
+    # to fill them. Day/component controls remain separately scoped.
+    t=text.casefold();qkeys={'excluded_add','excluded_remove','required_add','required_remove','protein_groups'};top=set()
     def has(pattern):return bool(re.search(pattern,t,re.I))
     if has(r'\b(?:staple|carb|pasta|potato|rice|barley|quinoa|couscous)\b|主食') and has(r'swap|replace|change|default|prefer|choose|use|换|改|主食'):
         qkeys.update(['replacement_component','staple_action','staple_component_id'])
@@ -87,7 +90,7 @@ def scoped_schema(text,context):
     if has(r'\b(?:only|allowed|restrict|filter)\b|只能|只吃|限定'):qkeys.add('protein_groups')
     if has(r'\bmeat\b|肉|荤'):qkeys.add('require_meat')
     if has(r'portion|serving size|份量'):qkeys.add('allow_portion_adjustment')
-    if has(r"do not use|don't use|avoid|exclude|exclusion|ban|leave out|omit|skip|without|keep .{0,60} out|no (?:onion|mushroom|fish|beef|chicken)|不吃|不要|禁|过敏"):
+    if has(r"do not use|don't use|don't want|do not want|tired of|avoid|exclude|exclusion|ban|leave out|omit|skip|without|keep .{0,60} out|no (?:onion|mushroom|fish|beef|chicken)|不吃|不要|不想吃|禁|过敏"):
         qkeys.update(['excluded_add','excluded_remove'])
     if has(r'at least (?:once|one|1)|at minimum (?:one|1)|must (?:use|include)|use .*once|require .*once|(?:one|a single) (?:lunch|meal|day).{0,40}(?:use|include|contain)|(?:use|include).{0,60}(?:somewhere|one of)|withdraw.*require|至少|必须|取消.*必须'):
         qkeys.update(['required_add','required_remove'])
@@ -250,6 +253,10 @@ def _pending_context(slots):
 def ordinary_context(root,state):
     slots=state.get('quantity_pending') or (state.get('quantity_plan') or {}).get('request',{})
     context=_pending_context(slots)
+    options=slots.get('catalog_options',slots)
+    context.update(days=slots.get('days'),required_foods=slots.get('required_mentions',options.get('required_ingredients',[])),
+                   excluded_foods=slots.get('excluded',[]),allowed_main_groups=options.get('protein_groups',[]),
+                   recent_inventory_names=state.get('recent_inventory_ids',[]))
     context.update(active_mode=state.get('active_mode'),legacy_requested=bool(state.get('legacy_requested')),
                    pending_type_action=(state.get('pending') or {}).get('action'))
     from .quantified import load_active_catalog
@@ -315,6 +322,14 @@ class LocalIntentParser:
 
     def parse(self,text,state):
         if not isinstance(text,str) or not text.strip() or len(text)>4000:raise ValueError('Enter 1–4000 characters.')
+        from .dialogue_policy import direct_edit
+        if not state.get('legacy_requested'):
+            from .quantified import load_active_catalog
+            try:dialogue_catalog=load_active_catalog(self.root,state.get('quantity_plan'))
+            except (OSError,ValueError,KeyError,TypeError):dialogue_catalog=None
+            conversational=direct_edit(text,state,dialogue_catalog)
+            if conversational is not None:
+                return validate_intent(conversational),{'provider':'local_rules','model_calls':0,'protocol':'conversational-edit-1'}
         direct=ordinary_literal(text,state)
         if direct is not None:return validate_intent(direct),{'provider':'local_rules','model_calls':0,'protocol':'explicit-literal-edit-1'}
         context=ordinary_context(self.root,state)
@@ -331,7 +346,17 @@ class LocalIntentParser:
             if 'quantity' in extra:_keys(extra['quantity'],schema['properties']['extra']['properties']['quantity']['properties'],'inactive quantity')
             parsed=legacy_compat(compile_extended(raw,text),state)
             if parsed['intent']!='replace' and (parsed.get('quantity') or {}).get('replacement_groups'):
-                raise ValueError('A day-replacement field cannot silently become a plan-wide condition.')
+                q=parsed['quantity']
+                # The model can redundantly emit the same explicit whole-menu
+                # restriction in both fields. Remove only that exact duplicate;
+                # a lone/mismatched swap group still fails closed.
+                global_scope=re.search(r'\b(?:throughout|across|only)\b|全部|都只|只吃',text,re.I)
+                swap_scope=re.search(r'\b(?:replace|swap|change.*day)\b|换|替换',text,re.I)
+                if (parsed['intent']=='plan' and parsed['replace_day'] is None and global_scope and not swap_scope
+                        and q['protein_groups'] and sorted(q['protein_groups'])==sorted(q['replacement_groups'])):
+                    q['replacement_groups']=[]
+                    usage['normalized_duplicate_global_group']=True
+                else:raise ValueError('A day-replacement field cannot silently become a plan-wide condition.')
             projected=project_owned_literals(parsed,text)
             if projected:usage['source_literal_fields']=projected
             items=(parsed.get('quantity') or {}).get('items',[])
@@ -355,6 +380,10 @@ class LocalPrepParser:
     def parse(self,text,state,catalog,library):
         from .meal_prep_conversation import PREP_SCHEMA,PREP_PROMPT
         if not isinstance(text,str) or not text.strip() or len(text)>4000:raise ValueError('Enter 1–4000 characters.')
+        from .meal_preferences import simple_utterance
+        simple=simple_utterance(text)
+        if simple is not None:
+            return compile_prep({'action':'plan','quantity':{'prefer_simple':simple}},text),{'provider':'local_rules','model_calls':0,'protocol':'conversational-style-1'}
         component=component_literal(text,_options(catalog),prep=True)
         if component is not None:
             parsed=compile_prep({'action':'replace','swap_day':component['day'],'quantity':{'replacement_component':{'role':component['role'],'id':component['id']}}},text)

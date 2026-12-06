@@ -114,7 +114,15 @@ class GraphWorkflowTests(unittest.TestCase):
         for index, parsed in enumerate(cases):
             with self.subTest(turn=index):
                 results = {name: self.turn(name, state, parsed) for name, state in states.items()}
-                self.assertEqual(comparable(results['legacy']), comparable(results['langgraph']))
+                # The retained legacy service keeps its original wording. New
+                # stage/presentation metadata must not mask business differences.
+                def business(value):
+                    value=copy.deepcopy(value);value.pop('message',None)
+                    value['state'].pop('messages',None)
+                    if value['state'].get('quantity_pending'):
+                        value['state']['quantity_pending'].pop('measurement_requested',None)
+                    return comparable(value)
+                self.assertEqual(business(results['legacy']),business(results['langgraph']))
                 for name, result in results.items():
                     states[name] = result['state']
                     path = self.root / ('graph' if name == 'langgraph' else 'legacy') / 'data/processed/sessions/test.json'
@@ -202,7 +210,8 @@ class GraphWorkflowTests(unittest.TestCase):
 
     def test_switch_backends_during_a_pending_question_preserves_inventory(self):
         first = self.turn('langgraph', self.ready(), intent({'inventory_mode': 'patch', 'items': [item('spinach', '200', 'g', 'raw', True)]}))
-        self.assertEqual(first['status'], 'clarification')
+        self.assertEqual(first['status'], 'planned')
+        self.assertIsNone(first['state']['quantity_pending'])
         second = self.turn('legacy', first['state'], intent({'addition_use': True}))
         self.assertEqual(second['status'], 'planned')
         third = self.turn('langgraph', second['state'], intent(days=2))

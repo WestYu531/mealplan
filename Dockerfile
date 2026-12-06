@@ -31,7 +31,7 @@ CMD ["/opt/ollama/bin/ollama", "serve"]
 FROM base AS app
 COPY requirements-langgraph-lock.txt ./
 RUN python -m pip install --no-cache-dir -r requirements-langgraph-lock.txt
-COPY app.py pyproject.toml ./
+COPY app.py ./
 COPY src/ src/
 COPY scripts/ scripts/
 COPY config/ config/

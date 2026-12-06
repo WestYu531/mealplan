@@ -153,10 +153,9 @@ def render_western_chat(root):
     st.query_params.pop('view', None)
     def action(text,parsed=None):
         if parsed is None:
-            from .meal_preferences import simple_utterance
-            simple=simple_utterance(text)
-            if simple is not None:
-                parsed={**empty_intent('plan'),'planning_mode':'quantified','quantity':{**empty_quantity(),'prefer_simple':simple}}
+            from .dialogue_policy import direct_edit
+            current=st.session_state['meal_state']
+            parsed=direct_edit(text,current,load_active_catalog(root,current.get('quantity_plan')))
         if parsed is None:
             route = route_request(text)
             if route == 'recipes':
@@ -180,7 +179,7 @@ def render_western_chat(root):
             from .health_guidance import mentioned_goal
             if mentioned_goal(text):st.session_state['reset_health_goal_widgets']=True
             if outcome.get('quantity_changed'): st.query_params['qplan']=outcome['state']['quantity_plan_id']
-            st.session_state['western_notice']=('success' if outcome['status'] in ['planned','replaced','shown','cancelled'] else 'warning',outcome['message'])
+            st.session_state['western_notice']=('success' if outcome['status'] in ['planned','replaced','shown','cancelled','recorded'] else 'warning',outcome['message'])
         except IntentResponseError:
             st.session_state['western_notice']=('warning','The local model reply was incomplete or invalid, or the service is unavailable. Your previous plan and conditions are retained. Start the local model service and retry this message.')
         except (OSError,ValueError,KeyError,TypeError):
@@ -241,6 +240,25 @@ def render_western_chat(root):
         st.caption('The example uses confirmed test inputs; your own amounts are never guessed.')
     with right:
         pending=state.get('quantity_pending')
+        conflict=state.get('dialogue_conflict')
+        if conflict:
+            st.warning(conflict['message'])
+            st.caption('Allowing updates the named saved restriction; other conditions remain. A day swap keeps other dishes when still valid.')
+            accept,decline=st.columns(2)
+            if accept.button('Allow this change and retry',key='western_allow_conflict'):
+                action('I approve changing the named conflicting restriction.',conflict['approved_intent']);st.rerun()
+            if decline.button('Keep current conditions',key='western_keep_conditions'):
+                kept=copy.deepcopy(state);kept.pop('dialogue_conflict',None)
+                kept['messages']=[*kept['messages'],{'role':'assistant','text':'Kept your current conditions. Your menu and stock are unchanged.'}][-8:]
+                save_guidance(kept);st.rerun()
+        if pending and pending.get('defer_measurement'):
+            st.info('Ingredients saved. No weighing is needed for recipe ideas.')
+            if st.button('Plan with these ingredients',key='western_start_measuring'):
+                action('Plan lunches with these ingredients.',empty_intent('plan'));st.rerun()
+            if st.button('Show recipe ideas for my ingredients',key='western_draft_ideas'):
+                names=[i['ingredient'] for i in pending['items']]
+                st.session_state['finder_pending_query']='Find recipes with '+', '.join(names)
+                st.session_state['next_planner_task']='ideas';st.rerun()
         if pending:
             from .food_lookup import verified_claims,bare_food_list
             catalog_for_check=load_active_catalog(root,state.get('quantity_plan'))
@@ -271,6 +289,16 @@ def render_western_chat(root):
             st.rerun()
         if inventory_form_needed(pending, load_active_catalog(root, state.get('quantity_plan'))):
             render_inventory_confirmation(pending,load_active_catalog(root,state.get('quantity_plan')),action,name)
+        from .dialogue_policy import missing_day_choices
+        days=missing_day_choices(pending,state.get('quantity_plan'),load_active_catalog(root,state.get('quantity_plan')))
+        if days:
+            choosing_swap=pending.get('action')=='replace' or bool(pending.get('queued_swap'))
+            st.write('Which lunch should change?' if choosing_swap else 'How many lunches?')
+            for day,column in zip(days,st.columns(len(days))):
+                if column.button(f'Day {day}' if choosing_swap else f'{day} lunches',key=f'western_choose_day_{day}'):
+                    parsed={**empty_intent('replace' if choosing_swap else 'plan'),'planning_mode':'quantified',
+                            ('replace_day' if choosing_swap else 'days'):day}
+                    action(f'Day {day}' if choosing_swap else f'{day} lunches',parsed);st.rerun()
         if pending and pending.get('questions'):
             with st.expander('Other pending questions'):
                 st.warning(' '.join(pending['questions']))
@@ -310,7 +338,7 @@ def render_western_chat(root):
                 q={**empty_quantity(),'replacement_component':{'role':role,'id':identifier}}
                 action(f'Replace the {role} on day {day}; keep the main and other components.',{**empty_intent('replace'),'replace_day':day,'planning_mode':'quantified','quantity':q})
             render_quantified_result(root,catalog,state['quantity_plan'],on_replace=swap,on_component=swap_component,key_prefix='chatq',
-                replacement_paused=bool(pending and pending.get('action')!='replace'))
+                replacement_paused=bool(pending and not pending.get('defer_measurement') and pending.get('action')!='replace'))
             from .grounded_answer_ui import render_grounded_answer
             render_grounded_answer(root, plan=state['quantity_plan'], key_prefix='planner_rag')
     return True

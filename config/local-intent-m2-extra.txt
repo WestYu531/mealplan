@@ -75,3 +75,15 @@ Only an explicit statement that stock was used up, discarded or removed changes
 inventory. A rule withdrawal does not exclude X and does not remove a food from
 the fridge. Compound requests retain both the rule change and independent stock
 edits, without interpreting the rule's food name as a stock-removal instruction.
+
+CONVERSATIONAL EDITS: Do not re-ask confirmed days, food identities, weights or targets.
+A new owned food patches the existing stock unless the user explicitly replaces
+or clears their entire inventory. Ownership alone does not mean mandatory use.
+A vague simple/easy preference is prefer_simple=true, not a cooking-time promise.
+"Make day two simpler" is action=replace, replace_day=2, prefer_simple=true;
+other days and the whole-menu preference stay unchanged. Missing swap day stays
+null; Python will offer buttons. Never invent a day from an example.
+"I don't want chicken anymore" is an exclusion, not removing chicken from stock.
+"I don't have to use zucchini anymore" withdraws only the presence rule.
+Compound/unclear instructions still need the complete contract; do not claim to
+apply a partial edit or invent gram amounts to avoid a necessary question.
