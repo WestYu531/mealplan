@@ -6,7 +6,7 @@ catalog format need updating here rather than in every rendering function.
 from decimal import Decimal
 import re
 
-from .quantified import number
+from .quantified import display_number, number
 
 
 def food_name(catalog, key):
@@ -19,10 +19,6 @@ def food_name(catalog, key):
         names={'catsup':'Ketchup','cheese, cheddar':'Cheddar cheese'}
         return names.get(name.casefold(),name) or key.replace('_',' ')
     return key.replace("_", " ")
-
-
-def _whole(value):
-    return int(number(value).to_integral_value())
 
 
 def meal_card(meal, catalog):
@@ -44,11 +40,11 @@ def meal_card(meal, catalog):
     return {
         "day": meal["day"],
         "title": meal["title"],
-        "energy_kcal": _whole(nutrition.get("energy_kcal", 0)),
-        "protein_g": _whole(nutrition.get("protein_g", 0)),
-        "carbohydrate_g": _whole(nutrition.get("carbohydrate_g", 0)),
-        "fat_g": _whole(nutrition.get("fat_g", 0)),
-        "portion_factor": meal.get("portion_factor"),
+        "energy_kcal": display_number(nutrition.get("energy_kcal", 0)),
+        "protein_g": display_number(nutrition.get("protein_g", 0)),
+        "carbohydrate_g": display_number(nutrition.get("carbohydrate_g", 0)),
+        "fat_g": display_number(nutrition.get("fat_g", 0)),
+        "portion_factor": display_number(meal["portion_factor"]) if meal.get("portion_factor") is not None else None,
         "ingredients": ingredients,
     }
 
@@ -56,11 +52,11 @@ def meal_card(meal, catalog):
 def week_summary(plan):
     meals = plan.get("meals", [])
     if not meals:
-        return {"lunches": 0, "avg_energy_kcal": 0, "avg_protein_g": 0}
+        return {"lunches": 0, "avg_energy_kcal": "0.00", "avg_protein_g": "0.00"}
     count = Decimal(len(meals))
     energy = sum((number(m["nutrition"]["energy_kcal"]) for m in meals), Decimal(0)) / count
     protein = sum((number(m["nutrition"]["protein_g"]) for m in meals), Decimal(0)) / count
-    return {"lunches": len(meals), "avg_energy_kcal": _whole(energy), "avg_protein_g": _whole(protein)}
+    return {"lunches": len(meals), "avg_energy_kcal": display_number(energy), "avg_protein_g": display_number(protein)}
 
 
 def protein_rows(plan):
@@ -72,7 +68,7 @@ def protein_rows(plan):
 
 
 def shopping_items(plan, catalog):
-    return [{"name": food_name(catalog, item["ingredient"]), "grams": _whole(item["purchase_g"])}
+    return [{"name": food_name(catalog, item["ingredient"]), "grams": display_number(item["purchase_g"])}
             for item in plan.get("shopping_list", [])]
 
 

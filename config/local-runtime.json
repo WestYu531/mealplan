@@ -1,0 +1,10 @@
+{
+  "base_config": "config/local-model-m1.json",
+  "num_ctx": 8192,
+  "num_predict": 2048,
+  "request_timeout_seconds": 90,
+  "provider": "ollama",
+  "production_app_migrated": true,
+  "cloud_fallback": false,
+  "protocol": "sparse-partial-edit-1"
+}

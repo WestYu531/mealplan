@@ -11,7 +11,8 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 from .intent import empty_quantity,IntentResponseError
-from .meal_prep_conversation import empty_prep_intent,PrepIntentParser
+from .meal_prep_conversation import empty_prep_intent
+from .model_provider import prep_parser
 from .meal_prep_data import load_prep_library,review_markdown
 from .meal_prep_storage import load_prep_state,prep_session_path,render_prep_plan
 from .meal_prep_workflow import execute_prep_turn
@@ -298,7 +299,7 @@ def render_meal_prep(root):
     st.query_params['prep_session']=name
     def action(text,intent=None,request=None):
         class Parser:
-            def parse(self,*args):return PrepIntentParser(root).parse(*args)
+            def parse(self,*args):return prep_parser(root).parse(*args)
         try:
             with st.spinner('Updating meals, preparation groups and storage…'):
                 outcome=execute_prep_turn(text,st.session_state['prep_state'],Parser(),root,prep_session_path(root,name),direct_intent=intent,form_request=request)
@@ -309,7 +310,6 @@ def render_meal_prep(root):
         except (OSError,ValueError,KeyError,TypeError) as exc:st.session_state['prep_notice']=('error',str(exc)+' The saved prep plan is retained.')
         except Exception as exc:st.session_state['prep_notice']=('error',f'The model or local operation is unavailable ({type(exc).__name__}). Your saved prep plan is retained.')
     title,new=st.columns([4,1],vertical_alignment='bottom')
-    title.subheader('Five-day meal prep')
     title.caption('Cook once or twice, then eat Monday to Friday. One person; chilled or frozen lunches reheated at work.')
     if new.button('New prep plan',key='p4_new',width='stretch'):
         st.query_params['prep_session']='prep-'+uuid.uuid4().hex[:12]

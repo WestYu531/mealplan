@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys
 import unittest
+import copy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
@@ -24,9 +25,20 @@ class ViewModelTests(unittest.TestCase):
         card = meal_card(meal(1, '44.6', allocation=[
             {'ingredient': 'chicken_breast', 'from_stock_g': '150', 'purchase_g': '0'},
             {'ingredient': 'spinach', 'from_stock_g': '20', 'purchase_g': '60'}]), CATALOG)
-        self.assertEqual(card['protein_g'], 45)
-        self.assertEqual(card['fat_g'], 21)
+        self.assertEqual(card['protein_g'], '44.60')
+        self.assertEqual(card['fat_g'], '20.60')
         self.assertEqual(card['ingredients'], [{'name': 'chicken breast', 'kind': 'stock'}, {'name': 'spinach', 'kind': 'buy'}])
+
+    def test_display_precision_does_not_mutate_saved_plan(self):
+        plan = {'meals': [meal(1, '2.675')],
+                'shopping_list': [{'ingredient': 'spinach', 'purchase_g': '133.333333333'}]}
+        before = copy.deepcopy(plan)
+        card = meal_card(plan['meals'][0], CATALOG)
+        self.assertEqual(card['protein_g'], '2.68')
+        self.assertEqual(card['portion_factor'], '1.00')
+        self.assertEqual(shopping_items(plan, CATALOG)[0]['grams'], '133.33')
+        self.assertEqual(week_summary(plan)['avg_protein_g'], '2.68')
+        self.assertEqual(plan, before)
 
     def test_card_without_allocation_is_neutral(self):
         card = meal_card(meal(2, '40'), CATALOG)
@@ -34,7 +46,7 @@ class ViewModelTests(unittest.TestCase):
 
     def test_week_summary_and_protein_target(self):
         plan = {'meals': [meal(2, '40', '580'), meal(1, '44', '640')], 'request': {'targets': {'protein_g': {'min': '35'}}}}
-        self.assertEqual(week_summary(plan), {'lunches': 2, 'avg_energy_kcal': 610, 'avg_protein_g': 42})
+        self.assertEqual(week_summary(plan), {'lunches': 2, 'avg_energy_kcal': '610.00', 'avg_protein_g': '42.00'})
         rows, target = protein_rows(plan)
         self.assertEqual([r['day'] for r in rows], ['Day 1', 'Day 2'])
         self.assertEqual(target, 35.0)

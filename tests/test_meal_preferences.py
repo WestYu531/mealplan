@@ -77,7 +77,8 @@ class MealPreferenceTests(unittest.TestCase):
     def test_continued_inventory_targets_swaps_and_clear_keep_preference(self):
         out=self.turn(self.seed(),{'prefer_simple':True});state=out['state']
         out=self.turn(state,{'inventory_mode':'patch','items':[item('chicken breast','500','g','raw',True)]})
-        self.assertEqual(out['status'],'clarification')
+        self.assertEqual(out['status'],'planned')
+        self.assertIsNone(out['state']['quantity_pending'])
         out=self.turn(out['state'],{'addition_use':True})
         self.assertEqual(out['status'],'planned');state=out['state']
         out=self.turn(state,{'target_updates':[{'nutrient':'protein_g','bound':'min','value':'20','unit':'g'}],

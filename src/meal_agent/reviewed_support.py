@@ -36,23 +36,32 @@ def search_ids(root,request):
     rows=recipes(root)
     if request.get('lunch_only',True):rows=[r for r in rows if r['role']=='protein_dish']
     if request.get('category'):rows=[r for r in rows if r['group']==request['category']]
-    words=set(tokens(request.get('query','')))
+    from .planning_discovery import query_terms
+    words=set(query_terms(request))
+    # Supplements must have actual query evidence, not fill an empty search with
+    # arbitrary reviewed mains. Known positive concepts can match via aliases.
+    from .recipe_conditions import compile_conditions
+    contract=compile_conditions(request)
+    positive=any(contract.get(k) for k in ['foods','specs','methods','formats','required'])
+    if words and not positive:
+        rows=[r for r in rows if words & set(tokens(r['title']+' '+' '.join(r['original_ingredients'])))]
     rows.sort(key=lambda r:(-len(words & set(tokens(r['title']+' '+' '.join(r['original_ingredients'])))),r['id']))
     ids,_=compatible_candidates(rows,request)
     return ids
 
-def supplement_mains(root,source_mains,request,runtime_catalog):
+def supplement_mains(root,source_mains,request,runtime_catalog,*,exclude_ids=None):
     """Fill real coverage gaps, without making reviewed recipes mandatory."""
-    have={k for r in source_mains for k in r['ingredients']}
+    banned=set(exclude_ids or [])
+    have={k for r in source_mains if r['id'] not in banned for k in r['ingredients']}
     required=set(request.get('required_ingredients',[]))
     stock={i['ingredient'] for i in request.get('inventory',[]) if float(i['quantity'])>0}
     primary={'chicken','beef','pork','lamb','duck','fish','shrimp','egg','legume'}
     missing=required-have
     missing|={k for k in stock-have if runtime_catalog['foods'][k]['group'] in primary}
     groups=set(request.get('protein_groups',[]))
-    needed_groups=groups-{r['group'] for r in source_mains}
-    if not missing and not needed_groups and len(source_mains)>=request['days']:return []
-    rows=[r for r in recipes(root) if r['role']=='protein_dish'
+    needed_groups=groups-{r['group'] for r in source_mains if r['id'] not in banned}
+    if not missing and not needed_groups and sum(r['id'] not in banned for r in source_mains)>=request['days']:return []
+    rows=[r for r in recipes(root) if r['role']=='protein_dish' and r['id'] not in banned
           and (not groups or r['group'] in groups)
           and not set(r['ingredients']) & set(request.get('excluded',[]))]
     rows.sort(key=lambda r:(-len(missing & set(r['ingredients'])),-int(r['group'] in needed_groups),-len(stock & set(r['ingredients'])),r['id']))

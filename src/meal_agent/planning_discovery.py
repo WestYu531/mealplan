@@ -38,6 +38,31 @@ def conditions(request):
  for term in request.get('excluded',[]):clauses.append("source_contains(f.ingredients||' '||r.title||' '||f.methods, ?)=0");params.append(term)
  return ' AND '.join(clauses),params,pattern
 
+QUERY_STOP={'i','have','some','what','can','cook','with','and','the','a','an','please','recipes','recipe','find','me','for','show','would','like','to'}
+
+def query_terms(request):
+ text=request.get('query','') or ' '.join(request.get('ingredients',[]))
+ return [w for w in dict.fromkeys(re.findall('[a-z0-9]+',text.casefold())) if w not in QUERY_STOP]
+
+
+def query_evidence(root,request):
+ """Conservative input eligibility, not a dense-score relevance threshold.
+
+ A query needs a recognized positive food/method concept or a token present in
+ the source FTS vocabulary. Unsupported vocabulary yields an explicit empty
+ response for every method. This can reject semantic-only synonyms with no
+ indexed token; it is disclosed rather than pretending to infer their meaning.
+ """
+ terms=query_terms(request)
+ if not terms:return True  # Empty/stopword-only query remains explicit browsing.
+ from .recipe_conditions import compile_conditions
+ contract=compile_conditions(request)
+ if any(contract.get(k) for k in ['foods','specs','methods','formats','required']):return True
+ expression=' OR '.join('"'+w+'"' for w in terms[:128])
+ with open_db(root) as c:
+  return c.execute('SELECT 1 FROM recipe_fts WHERE recipe_fts MATCH ? LIMIT 1',(expression,)).fetchone() is not None
+
+
 def lexical_ids(root,request,limit=20):
  where,params,pattern=conditions(request);method=request.get('method','bm25');query=request.get('query','') or ' '.join(request.get('ingredients',[]));terms=re.findall('[a-z0-9]+',query.casefold())
  stop={'i','have','some','what','can','cook','with','and','the','a','an','please','recipes','recipe','find','me','for'};terms=[x for x in terms if x not in stop]
@@ -48,7 +73,7 @@ def lexical_ids(root,request,limit=20):
   elif terms:
    expression=' OR '.join('"'+x+'"' for x in dict.fromkeys(terms));rows=c.execute('SELECT r.id,bm25(recipe_fts) AS rank FROM recipe_fts JOIN recipes r ON r.rowid=recipe_fts.rowid WHERE recipe_fts MATCH ? AND '+where.replace('f.','recipe_fts.')+' ORDER BY rank,r.id LIMIT ?',[expression]+params+[limit]).fetchall()
   else:rows=c.execute('SELECT r.id,0 FROM recipes r JOIN recipe_fts f ON f.rowid=r.rowid WHERE '+where+' ORDER BY r.id LIMIT ?',params+[limit]).fetchall()
- return [(r[0],float(r[1])) for r in rows]
+ return [(r[0],float(r[1])) for r in rows if not (method=='ingredients' and request.get('ingredients')) or r[1]>0]
 
 def constrained_lexical_ids(root,request,limit=600):
  """Add a conjunctive recall branch before bounded source checks.
@@ -103,13 +128,16 @@ def rows_for(root,ids,request):
 
 def search(root,request,worker=False):
  started=time.monotonic();request=validate_request(request);method=request.get('method','bm25');m=metadata(root)
- if method in {'semantic','hybrid'} and not worker:
+ if method in {'semantic','hybrid'} and not worker and not semantic_available(root):raise ValueError('The semantic index for this data version is not ready; no fallback was applied.')
+ covered=query_evidence(root,request)
+ if covered and method in {'semantic','hybrid'} and not worker:
   if not semantic_available(root):raise ValueError('The semantic index for this data version is not ready; no fallback was applied.')
   env={k:v for k,v in os.environ.items() if k in {'PATH','LANG','LC_ALL','TMPDIR','SYSTEMROOT','TEMP','TMP'}};env.update(HF_HUB_OFFLINE='1',HF_HUB_DISABLE_TELEMETRY='1',PYTHONNOUSERSITE='1')
   p=subprocess.run([str(Path(root)/'.venv-retrieval/bin/python'),str(Path(__file__).resolve().parents[2]/'scripts/planning_discovery_worker.py'),'--root',str(root)],input=json.dumps(request),capture_output=True,text=True,timeout=45,env=env)
   if p.returncode:raise ValueError('Source recipe semantic search failed; saved plans are retained and no fallback was applied.')
   data=json.loads(p.stdout);data['application_elapsed_seconds']=round(time.monotonic()-started,6);return data
- if method in {'semantic','hybrid'}:
+ if not covered:ranked=[]
+ elif method in {'semantic','hybrid'}:
   from .planning_vectors import ranked_ids
   ranked=ranked_ids(root,request)
  else:
@@ -119,7 +147,7 @@ def search(root,request,worker=False):
  from .recipe_conditions import compatible_candidates
  ranked,screening=compatible_candidates(get_recipes(root,ranked),request)
  supplement=[]
- if len(ranked)<request.get('limit',5):
+ if covered and len(ranked)<request.get('limit',5):
   from .reviewed_support import search_ids,recipes as reviewed_recipes
   supplement=[k for k in search_ids(root,request) if k not in ranked][:request.get('limit',5)-len(ranked)]
   ranked.extend(supplement)
@@ -133,7 +161,10 @@ def search(root,request,worker=False):
   elapsed_seconds=round(time.monotonic()-started,6),dataset='mealplan-100k-v1',quantity_basis='project_input_estimates')
  result['condition_screening']=screening
  result['reviewed_formulation_supplements']=len(supplement)
+ result['query_vocabulary_covered']=covered
+ result['query_eligibility_policy']='recognized positive source concept or at least one indexed query token; semantic-only out-of-vocabulary synonyms may be rejected'
  result['result_status']='matched' if len(rows)==request.get('limit',5) else 'limited_matches'
  result['message']=('Results passed supported source-text checks; amounts remain estimates.' if result['result_status']=='matched' else
   'Fewer compatible recipes were found in the bounded search pool. No supported condition was relaxed. Simplify a condition explicitly or choose a different ingredient; this is not proof the full library has no match.')
+ if not covered:result['message']='No positive query concept or query token was found in the indexed recipe vocabulary. Use a dish or ingredient name; no unrelated recipes were substituted. Semantic-only out-of-vocabulary synonyms are not inferred.'
  result['application_elapsed_seconds']=result['elapsed_seconds'];return result

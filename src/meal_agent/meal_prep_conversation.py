@@ -176,11 +176,13 @@ def apply_prep_intent(state,intent,catalog,library,*,form_request=None):
         item['identity_question']=question
         if new and before.get('plan'):additions.append(key)
     state['items']=list(by_name.values())
+    if additions:state['recent_inventory_ids']=additions[:]
     if q['addition_use'] is True:
-        state['required_mentions']=list(dict.fromkeys([*state['required_mentions'],*state['awaiting_inclusion'],*additions]))
+        state['required_mentions']=list(dict.fromkeys([*state['required_mentions'],*state['awaiting_inclusion'],*additions,
+            *[k for k in state.get('recent_inventory_ids',[]) if k in by_name]]))
         state['awaiting_inclusion']=[]
     elif q['addition_use'] is False:state['awaiting_inclusion']=[]
-    else:state['awaiting_inclusion']=list(dict.fromkeys([*state['awaiting_inclusion'],*additions]))
+    else:state['awaiting_inclusion']=[]  # Stock is optional unless explicitly required.
     for kind,add,remove in [('required_mentions','required_add','required_remove'),('excluded_mentions','excluded_add','excluded_remove')]:
         state[kind]=list(dict.fromkeys([*state[kind],*q[add]]))
         rule_items=[*state['items'],*[{'ingredient':n,'state':catalog['foods'][n]['state'],'basis_confirmed':True} for n in state[kind] if n in catalog['foods']]]

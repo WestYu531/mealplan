@@ -46,7 +46,7 @@ class WebAppTests(unittest.TestCase):
         build_index(source, self.root / "indexes/recipes.sqlite", self.aliases)
         self.environment = patch.dict(os.environ, {"MEALPLAN_PROJECT_ROOT": str(self.root), "GOOGLE_CLOUD_PROJECT": "offline-test-project"})
         self.environment.start()
-        self.model = patch("meal_agent.intent.GeminiIntentParser.parse", side_effect=AssertionError("Unexpected paid model request"))
+        self.model = patch("meal_agent.local_parsers.LocalIntentParser.parse", side_effect=AssertionError("Unexpected paid model request"))
         self.mock_model = self.model.start()
 
     def tearDown(self):

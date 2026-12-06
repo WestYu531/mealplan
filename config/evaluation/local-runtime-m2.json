@@ -1,0 +1,31 @@
+{
+  "scope": "Assistant-authored M2 integration development checks, frozen before this run; M1 wording is reused regression. No independent human accuracy claim.",
+  "reuse_m1_and_holdout": true,
+  "ordinary": [
+    {"id":"X01","text":"Do not use mushrooms, and use chicken at least once.","seed":"pending","qchecks":{"excluded_add":["mushrooms"],"required_add":["chicken"]}},
+    {"id":"X02","text":"Only fish mains are allowed for the whole menu.","seed":"pending","qchecks":{"protein_groups":["fish"],"replacement_groups":[]}},
+    {"id":"X03","text":"Cancel the pending changes and keep my saved menu.","seed":"pending","checks":{"intent":"plan"},"qchecks":{"cancel_pending":true}},
+    {"id":"X04","text":"Use Plain Long-Grain Brown Rice as the default staple for all lunches.","seed":"pending","qchecks":{"staple_action":"set"},"choice":{"field":"staple_component_id","values":["ST05","Plain Long-Grain Brown Rice"]}},
+    {"id":"X05","text":"Keep the main but swap day two's added staple to Plain boiled russet potato.","seed":"pending","checks":{"intent":"replace","replace_day":2,"days":null},"component":{"role":"staple","values":["ST03","Plain boiled russet potato"]},"qchecks":{"replacement_groups":[],"items":[]}},
+    {"id":"X06","text":"The cod is raw Atlantic cod. Keep its existing weight.","seed":"cod","qchecks":{"inventory_mode":"patch"},"item":{"contains":"cod","operation":"set","replaces":"cod","quantity":null,"unit":null}},
+    {"id":"X07","text":"I want at least 40 protein per lunch.","seed":"pending","target":{"nutrient":"protein_g","bound":"min","value":"40","unit":null},"qchecks":{"target_scope":"per_meal"}},
+    {"id":"X08","text":"Cooking must take at most 17 minutes.","seed":"pending","checks":{"max_minutes":17},"unsupported":true},
+    {"id":"X09","text":"第二天换成牛肉，其他条件保留。","seed":"pending","checks":{"intent":"replace","replace_day":2,"days":null},"qchecks":{"replacement_groups":["beef"],"items":[]}},
+    {"id":"X10","text":"Every lunch must include meat, and you may adjust portion sizes.","seed":"pending","qchecks":{"require_meat":true,"allow_portion_adjustment":true}},
+    {"id":"X11","text":"Remove all numeric nutrient targets. Keep all stock and the menu length.","seed":"pending","qchecks":{"clear_targets":true,"inventory_mode":"keep","items":[]},"checks":{"days":null}},
+    {"id":"X12","text":"Make this a dish-only plan, without automatic staple or vegetable additions.","seed":"pending","qchecks":{"complete_lunch":false}},
+    {"id":"X13","text":"Only update the protein maximum unit to grams; retain its value.","seed":"unit","target":{"nutrient":"protein_g","bound":"max","value":null,"unit":"g"}},
+    {"id":"X14","text":"Yes, I confirm the raw edible weighing basis you asked about.","seed":"basis","qchecks":{"confirm_requested_basis":true}},
+    {"id":"X15","text":"Keep the main, but change day one's added vegetable side to any other side.","seed":"pending","checks":{"intent":"replace","replace_day":1},"component":{"role":"vegetable_side","values":[null]},"qchecks":{"replacement_groups":[],"items":[]}}
+  ],
+  "prep": [
+    {"id":"P01","text":"I have an oven and a hob, and a freezer. Use a weekend-only session for five weekday lunches. I prefer moderate repetition.","updates":{"equipment":["hob","oven"],"freezer":true,"strategy":"weekend_only","repetition":"moderate","cold_chain":null,"microwave":null,"thermometer":null}},
+    {"id":"P02","text":"First lunch is Monday 2026-12-07 at 12:30 in America/Los_Angeles. Prepare on 2026-12-06 from 14:00 to 16:00.","updates":{"first_lunch_date":"2026-12-07","lunch_time":"12:30","timezone":"America/Los_Angeles","prep_start":"2026-12-06T14:00","prep_end":"2026-12-06T16:00"}},
+    {"id":"P03","text":"I can keep lunch chilled during transport and at work. I have a microwave and a food thermometer.","updates":{"cold_chain":true,"microwave":true,"thermometer":true,"freezer":null}},
+    {"id":"P04","text":"Replace Thursday's added staple with Plain boiled russet potato; keep the main.","checks":{"action":"replace","swap_day":4},"component":{"role":"staple","values":["ST03","Plain boiled russet potato"]}},
+    {"id":"P05","text":"Cancel the pending changes.","checks":{"action":"cancel"}},
+    {"id":"P06","text":"Each lunch must contain no more than 700 kcal and at least 35 g protein.","targets":[{"nutrient":"energy_kcal","bound":"max","value":"700","unit":"kcal"},{"nutrient":"protein_g","bound":"min","value":"35","unit":"g"}],"qchecks":{"target_scope":"per_meal"}},
+    {"id":"P07","text":"I will only use the oven. Keep the other preparation conditions.","updates":{"equipment":["oven"],"freezer":null,"cold_chain":null}},
+    {"id":"P08","text":"I bought another 150 g of cod; keep it optional stock.","qchecks":{"inventory_mode":"patch","addition_use":false},"item":{"contains":"cod","operation":"add","quantity":"150","unit":"g"}}
+  ]
+}

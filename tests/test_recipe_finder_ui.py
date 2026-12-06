@@ -33,7 +33,7 @@ class RecipeFinderUITests(unittest.TestCase):
             json.loads((self.root / 'config/corpus_retrieval_policy.json').read_text()))
         self.environment = patch.dict(os.environ, {'MEALPLAN_PROJECT_ROOT': str(self.root), 'GOOGLE_CLOUD_PROJECT': 'offline-test'})
         self.environment.start()
-        self.parser = patch('meal_agent.intent.GeminiIntentParser.parse', side_effect=AssertionError('Unexpected paid model call'))
+        self.parser = patch('meal_agent.local_parsers.LocalIntentParser.parse', side_effect=AssertionError('Unexpected paid model call'))
         self.model = self.parser.start()
 
     def tearDown(self):
@@ -62,9 +62,9 @@ class RecipeFinderUITests(unittest.TestCase):
     def test_one_planner_entry_and_legacy_recipe_link(self):
         app = self.app()
         self.assertEqual(app.session_state['planner_task'], 'plan')
-        self.assertNotIn('Find recipes', app.radio(key='planning_workspace').options)
+        self.assertNotIn('Find recipes', app.button_group(key='top_nav').options)
         self.assertTrue(app.button(key='western_chat_example'))
-        app.radio(key='planner_task').set_value('ideas').run()
+        app.button_group(key='top_nav').set_value('ideas').run()
         self.assertTrue(app.text_area(key='finder_query'))
         self.assertEqual(app.session_state['planning_workspace'], '对话规划')
         app.button(key='finder_return').click().run()
@@ -84,10 +84,10 @@ class RecipeFinderUITests(unittest.TestCase):
         self.find(app)
         response = copy.deepcopy(app.session_state['finder_state']['response'])
         self.find(app, 'vegan salmon')
-        app.radio(key='planner_task').set_value('plan').run()
+        app.button_group(key='top_nav').set_value('plan').run()
         self.assertEqual(app.session_state['meal_state'], before)
         self.assertEqual(path.read_bytes(), saved)
-        app.radio(key='planner_task').set_value('ideas').run()
+        app.button_group(key='top_nav').set_value('ideas').run()
         self.assertEqual(app.session_state['finder_state']['response'], response)
         self.assertEqual(app.text_area(key='finder_query').value, 'vegan salmon')
         self.assertEqual(app.session_state['meal_state'], before)
@@ -127,8 +127,7 @@ class RecipeFinderUITests(unittest.TestCase):
 
     def test_recipe_ideas_from_empty_planner_and_pending_handoff_return(self):
         app = self.app()
-        app.text_area(key='western_request').set_value('What can I cook with chicken and broccoli?')
-        next(b for b in app.button if b.label == 'Send').click().run()
+        app.chat_input(key='western_chat').set_value('What can I cook with chicken and broccoli?').run()
         self.assertEqual([e.message for e in app.exception], [])
         self.assertEqual(app.session_state['planner_task'], 'ideas')
         self.assertTrue(app.session_state['finder_state']['response']['results'])
@@ -138,7 +137,7 @@ class RecipeFinderUITests(unittest.TestCase):
         self.assertEqual([e.message for e in app.exception], [])
         pending = copy.deepcopy(app.session_state['meal_state'])
         self.assertTrue(pending['quantity_pending'])
-        app.radio(key='planner_task').set_value('ideas').run()
+        app.button_group(key='top_nav').set_value('ideas').run()
         app.chat_input(key='finder_chat').set_value('Go back to my plan').run()
         self.assertEqual(app.session_state['planner_task'], 'plan')
         self.assertEqual(app.session_state['meal_state'], pending)
