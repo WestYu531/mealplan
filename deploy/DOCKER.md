@@ -1,5 +1,7 @@
 # Docker deployment: Linux x86_64 + NVIDIA
 
+> **Looking for the one-command demo?** A plain `docker build -t mealplan . && docker run --rm -p 8501:8501 mealplan` builds the `demo` stage, the last stage in the Dockerfile. It fetches and verifies the data at build time, needs no GPU, and serves on `0.0.0.0:8501` without the model. See the README quick start. Everything below is the separate GPU deployment (`compose.yaml`, stages `app` and `model`), and the demo stage does not change it.
+
 This is an alternative to `bootstrap_linux.sh` + systemd. **Choose one stack per host.** They use the same private ports and must not run together.
 This configuration targets the existing GCP L4 VM after explicit startup, not the Mac's local trial services. It does not create/start any cloud resources.
 The host needs Docker Engine, Compose v2, a working NVIDIA driver and [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). Follow the official installation instructions and record installed versions. Verify host `nvidia-smi` first.

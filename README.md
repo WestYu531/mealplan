@@ -13,6 +13,18 @@ cd mealplan
 
 The repository is private; request repository access from the project team before cloning. `main` is the submission branch; `West` is the integration branch. Record `git rev-parse HEAD` when reproducing a result.
 
+## Quick start with Docker (one command, no GPU)
+
+```bash
+docker build -t mealplan .
+docker run --rm -p 8501:8501 mealplan
+# open http://localhost:8501
+```
+
+The default image needs only Docker and internet access during the build. It downloads the two pinned data archives, verifies their sizes and SHA-256 checksums against [deploy/data-manifest.json](deploy/data-manifest.json), and builds the 100k-recipe runtime database inside the image (about 1 GB of downloads and build output). No manual data step, `.env` or GPU is needed. The container serves Streamlit on `0.0.0.0:8501`, runs as a non-root user and has a Docker `HEALTHCHECK` on `/_stcore/health`.
+
+This image does not include the self-hosted model. The planner UI, recipe data and saved plans work; chat messages that need the model show a "model unavailable" notice and keep the current plan. For full chat, use the GPU deployment in [deploy/DOCKER.md](deploy/DOCKER.md) or the macOS local trial below.
+
 ## Required data
 
 Download both archives from the [Google Drive release folder](https://drive.google.com/drive/folders/1-dOeC3xvSPZsosd-kP8-eXmII0IghZFV) and place the original `.tar.gz` files in `data/delivery/`:
@@ -33,6 +45,7 @@ Choose one route; do not start two stacks on the same ports.
 | Route | Requirements and instructions |
 | --- | --- |
 | macOS local trial | Python 3.12, the two data archives, and internet for first-time model downloads. Follow [local setup](docs/local-setup.md). Validated on Apple Silicon with 18 GB memory. |
+| Docker demo (default) | Docker only. `docker build -t mealplan . && docker run --rm -p 8501:8501 mealplan`. Data is fetched and verified during the build; no model, so chat replies show a "model unavailable" notice. See [Quick start](#quick-start-with-docker-one-command-no-gpu). |
 | Docker server | Linux x86_64, Docker Engine/Compose v2, NVIDIA GPU/driver and NVIDIA Container Toolkit. Follow [Docker setup](deploy/DOCKER.md). Python dependencies are packaged inside the images. |
 
 **Docker status:** application-image build and app-only container checks passed on Apple Silicon through Linux x86_64 emulation, including reading the 100k index, rendering the UI, generating the three-lunch example and serving the banner. Model-image build, Compose initialization, NVIDIA inference and external access still require acceptance; this is not a completed GPU deployment.

@@ -41,3 +41,27 @@ COPY .streamlit/config.toml .streamlit/config.toml
 USER 10001:10001
 ENTRYPOINT ["python", "deploy/container_entry.py"]
 CMD ["python", "-m", "streamlit", "run", "app.py", "--server.address=127.0.0.1", "--server.port=8501", "--server.headless=true"]
+
+# ---------------------------------------------------------------------------
+# Self-contained demo image (default target of a plain `docker build .`).
+#   docker build -t mealplan . && docker run -p 8501:8501 mealplan
+# Downloads the two pinned archives at build time, checks them against
+# deploy/data-manifest.json, and builds the 100k runtime DB inside the image.
+# No GPU or model container: the planner UI, recipe data and saved plans work;
+# chat replies that need the self-hosted model show a clear "model unavailable"
+# notice. The GPU deployment above (compose.yaml: app + model) is unchanged.
+# ---------------------------------------------------------------------------
+FROM app AS demo-data
+USER root
+RUN python deploy/fetch_data.py --cleanup
+
+FROM app AS demo
+USER root
+COPY --from=demo-data --chown=10001:10001 /app/data /app/data
+COPY --from=demo-data --chown=10001:10001 /app/indexes /app/indexes
+USER 10001:10001
+EXPOSE 8501
+HEALTHCHECK --interval=20s --timeout=8s --start-period=40s --retries=6 \
+    CMD python -c "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health',timeout=5).status==200"
+ENTRYPOINT []
+CMD ["python", "-m", "streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
