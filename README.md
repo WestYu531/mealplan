@@ -4,6 +4,8 @@ A conversational meal-planning course project. Use ingredients you already have,
 
 **Stack:** Streamlit · LangGraph · SQLite retrieval · self-hosted Qwen3-8B (Q4_K_M) through Ollama. Runtime inference does not use Gemini or a paid inference API.
 
+**Live demo (full system with the self-hosted model):** http://8.231.227.57:8501, hosted on a GCP VM with one NVIDIA L4 while the VM is running.
+
 ## Get the project
 
 ```bash
@@ -48,7 +50,7 @@ Choose one route; do not start two stacks on the same ports.
 | Docker demo (default) | Docker only. `docker build -t mealplan . && docker run --rm -p 8501:8501 mealplan`. Data is fetched and verified during the build; no model, so chat replies show a "model unavailable" notice. See [Quick start](#quick-start-with-docker-one-command-no-gpu). |
 | Docker server | Linux x86_64, Docker Engine/Compose v2, NVIDIA GPU/driver and NVIDIA Container Toolkit. Follow [Docker setup](deploy/DOCKER.md). Python dependencies are packaged inside the images. |
 
-**Docker status:** application-image build and app-only container checks passed on Apple Silicon through Linux x86_64 emulation, including reading the 100k index, rendering the UI, generating the three-lunch example and serving the banner. Model-image build, Compose initialization, NVIDIA inference and external access still require acceptance; this is not a completed GPU deployment.
+**Docker status:** the default demo image (`docker build .`) was built and run on December 7, 2026 for both arm64 and linux/amd64 (emulated): the build fetched and verified both archives and indexed 100,000 recipes, the container became healthy in about 9 s, `/_stcore/health` and the page returned 200, and the planner rendered with no errors (chat showed the expected "model unavailable" notice). For the GPU stack: application-image build and app-only container checks passed on Apple Silicon through Linux x86_64 emulation, including reading the 100k index, rendering the UI, generating the three-lunch example and serving the banner. Model-image build, Compose initialization, NVIDIA inference and external access still require acceptance; this is not a completed GPU deployment.
 
 After first-time macOS setup, start without opening a browser:
 
