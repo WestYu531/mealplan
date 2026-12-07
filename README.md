@@ -13,7 +13,7 @@ git clone https://github.com/WestYu531/mealplan.git
 cd mealplan
 ```
 
-The repository is private; request repository access from the project team before cloning. `main` is the submission branch; `West` is the integration branch. Record `git rev-parse HEAD` when reproducing a result.
+The repository is public; no access request is needed. `main` is the submission branch; `West` is the integration branch. Record `git rev-parse HEAD` when reproducing a result.
 
 ## Quick start with Docker (one command, no GPU)
 
