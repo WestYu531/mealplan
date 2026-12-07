@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "note": "Public, read-only Google Drive copies of the two archives pinned in data-manifest.json. Checksums come from data-manifest.json, never from this file.",
+  "packages": {
+    "mealplan-100k-v1.tar.gz": "https://drive.usercontent.google.com/download?id=1MbDX6KJN4nCCwGMfDG-sogfhM1gn_38D&export=download&confirm=t",
+    "mealplan-runtime-support-v1.tar.gz": "https://drive.usercontent.google.com/download?id=1Iq_T4n-bexOmIhuEzb1uxGKGNsm36QVu&export=download&confirm=t"
+  }
+}
