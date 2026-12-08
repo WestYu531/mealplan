@@ -50,7 +50,7 @@ Choose one route; do not start two stacks on the same ports.
 | Docker demo (default) | Docker only. `docker build -t mealplan . && docker run --rm -p 8501:8501 mealplan`. Data is fetched and verified during the build; no model, so chat replies show a "model unavailable" notice. See [Quick start](#quick-start-with-docker-one-command-no-gpu). |
 | Docker server | Linux x86_64, Docker Engine/Compose v2, NVIDIA GPU/driver and NVIDIA Container Toolkit. Follow [Docker setup](deploy/DOCKER.md). Python dependencies are packaged inside the images. |
 
-**Docker status:** the default demo image (`docker build .`) was built and run on December 7, 2026 for both arm64 and linux/amd64 (emulated): the build fetched and verified both archives and indexed 100,000 recipes, the container became healthy in about 9 s, `/_stcore/health` and the page returned 200, and the planner rendered with no errors (chat showed the expected "model unavailable" notice). For the GPU stack: application-image build and app-only container checks passed on Apple Silicon through Linux x86_64 emulation, including reading the 100k index, rendering the UI, generating the three-lunch example and serving the banner. Model-image build, Compose initialization, NVIDIA inference and external access still require acceptance; this is not a completed GPU deployment.
+**Docker status:** the default demo image (`docker build .`) was built and run on December 7, 2026 for both arm64 and linux/amd64 (emulated): the build fetched and verified both archives and indexed 100,000 recipes, the container became healthy in about 9 s, `/_stcore/health` and the page returned 200, and the planner rendered with no errors (chat showed the expected "model unavailable" notice). For the GPU stack: application-image build and app-only container checks passed on Apple Silicon through Linux x86_64 emulation, including reading the 100k index, rendering the UI, generating the three-lunch example and serving the banner. The Compose GPU stack (model image, Compose initialization, NVIDIA inference) has not been accepted end to end. The live demo above does not use it: it runs the same code with native systemd services on a GCP `g2-standard-8` VM (one NVIDIA L4). On that endpoint the 41-case native-model suite measured median 1.96 s and P95 3.08 s per case.
 
 After first-time macOS setup, start without opening a browser:
 
@@ -88,7 +88,13 @@ The planner prioritizes existing stock; it may add missing ingredients to the sh
 - **Connection refused:** check service status; starting only the web page does not install a model. See [local setup](docs/local-setup.md).
 - **Missing data:** obtain both archives, verify their checksums, then unpack/build once in a fresh checkout. Do not overwrite existing sessions to retry setup.
 - **First model startup:** installation downloads approximately 5.23 GB of model assets; generation can take time. The app has no cloud-model fallback.
-- **Remote access:** a loopback URL is not a public server. Presentation-day access must be configured and tested from another computer. An IP address is sufficient; DNS is not required by the course. The team-provided endpoint must be checked against the selected release before submission.
+- **Remote access:** a loopback URL is not a public server. The public demo is http://8.231.227.57:8501 while the GCP VM is running. If you deploy your own copy, open the app port to your audience and test it from another computer; an IP address is enough, and no DNS is needed.
+
+## Where cloud models were used
+
+The submitted runtime uses only the self-hosted Qwen3 model. `src/meal_agent/model_provider.py` rejects any `LLM_PROVIDER` other than `ollama` and any model other than the pinned alias, and `tests/test_local_runtime.py` checks that the app entry points do not construct the legacy Gemini parsers or import `google.genai`. Building the 100k data release makes no model calls ([data reproduction](docs/data-reproduction.md)).
+
+Earlier milestones used Gemini on Vertex AI as the intent parser and in some offline evaluation and review scripts. That code (`GeminiIntentParser` in `src/meal_agent/intent.py` and the `scripts/` files that import `google.genai`) is kept only so those historical results can be reproduced. The app does not call it.
 
 ## Documentation
 
