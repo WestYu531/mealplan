@@ -92,8 +92,9 @@ gcloud compute ssh cs6120-lab71 --zone=us-west1-b --project=cs6120-fall-2026 -- 
 ```
 
 Open `http://127.0.0.1:8502` on the operator's computer. This private tunnel is **not** the teacher's final accessible endpoint.
-For group/teacher access, obtain a real hostname, DNS mapping and valid TLS certificate, configure `nginx-https.conf.example`, generate a local `htpasswd` file and validate `sudo nginx -t` before reload. Share the demo password privately. Only HTTPS port 443 should be opened to the intended audience. Keep 8501 and 11435 private and preserve restricted SSH/IAP access. Do not install the placeholder nginx template unchanged.
-Firewall/DNS/TLS changes and public endpoint validation remain tomorrow's work; no hostname or external URL is currently claimed.
+**Course demo (current):** the demo is served at a plain public IP, http://8.231.227.57:8501, over HTTP on port 8501, with no DNS, TLS or password. This is a deliberate choice so graders can open it without credentials, and the course only requires an IP address. Keep the model port 11435 private in every setup; the app reaches the model only over loopback.
+
+**Optional hardening (not configured on the demo VM):** for a longer-lived deployment, obtain a real hostname, DNS mapping and valid TLS certificate, configure `nginx-https.conf.example`, generate a local `htpasswd` file and validate `sudo nginx -t` before reload. Share the password privately, open only HTTPS port 443 to the intended audience, close 8501 to the public and preserve restricted SSH/IAP access. Do not install the placeholder nginx template unchanged.
 
 Acceptance evidence to collect:
 

@@ -1,6 +1,8 @@
 # M5 preparation status
 
-Prepared for the next explicitly authorized VM startup. This is not a claim of completed cloud deployment.
+> **Status, December 7, 2026:** the public demo is live at http://8.231.227.57:8501 on a GCP `g2-standard-8` VM with one NVIDIA L4. It runs the native systemd services (not the Compose stack). The checklist below is the original preparation record; item 4 is resolved for the demo, and the Compose GPU stack is still not accepted end to end.
+
+Prepared for the next explicitly authorized VM startup.
 
 ## Completed
 
@@ -20,7 +22,7 @@ Prepared for the next explicitly authorized VM startup. This is not a claim of c
 1. Confirm cost and bounded usage window, refresh quotas and start the existing L4 VM when authorized. Capacity is not guaranteed by quota.
 2. Validate NVIDIA driver, disk headroom and Docker/NVIDIA Container Toolkit (or choose native systemd installation).
 3. Build images / install Linux dependencies; verify frozen model generation uses the GPU and core user flows work. Mac Docker daemon was unavailable during preparation, so Docker build/run is untested.
-4. Configure real hostname, HTTPS certificate, demo authentication and restricted firewall; verify group/teacher access on another computer. No public endpoint exists yet.
+4. Configure real hostname, HTTPS certificate, demo authentication and restricted firewall; verify group/teacher access on another computer. *Resolved for the demo:* the app is served over HTTP on port 8501 at http://8.231.227.57:8501.
 5. Collect Linux/GPU acceptance evidence and execute agreed demonstration queries. Stop the VM without deleting it after use.
 
 Instructions: [GCP runbook](README.md), [Docker runbook](DOCKER.md). Retain data and model assets outside GitHub and container images. Optional static semantic assets are not included in the minimum deployment.
